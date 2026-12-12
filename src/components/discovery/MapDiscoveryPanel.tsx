@@ -55,22 +55,6 @@ interface MapDiscoveryPanelProps {
   }) => Promise<void>;
 }
 
-const WS_COLOR: Record<string, string> = {
-  NONE: '#E07A5F',
-  BROKEN: '#F87171',
-  UNDER_CONSTRUCTION: '#FB923C',
-  OUTDATED: '#60A5FA',
-  WORKING: '#68D391',
-};
-
-const WS_TONE: Record<string, 'warning' | 'danger' | 'info' | 'success' | 'neutral'> = {
-  NONE: 'warning',
-  BROKEN: 'danger',
-  UNDER_CONSTRUCTION: 'danger',
-  OUTDATED: 'info',
-  WORKING: 'success',
-};
-
 function makeCenterPinIcon(): L.DivIcon {
   return L.divIcon({
     className: 'gs-map-pin',
@@ -90,8 +74,8 @@ function makeEndpointIcon(label: 'A' | 'B'): L.DivIcon {
   });
 }
 
-function makeBusinessPinIcon(score: number, status: string, isActive: boolean): L.DivIcon {
-  const color = WS_COLOR[status] || '#E07A5F';
+function makeBusinessPinIcon(score: number, hasWebsite: boolean, isActive: boolean): L.DivIcon {
+  const color = hasWebsite ? '#68D391' : '#E07A5F';
   const ring = isActive ? '0 0 0 4px rgba(244,235,217,0.75),' : '';
   return L.divIcon({
     className: 'gs-map-pin',
@@ -324,8 +308,9 @@ export const MapDiscoveryPanel: React.FC<MapDiscoveryPanelProps> = ({
     leads.forEach((lead) => {
       if (typeof lead.meta.lat !== 'number' || typeof lead.meta.lng !== 'number') return;
       const isActive = lead.business.id === activeLeadId;
+      const hasSite = lead.business.hasWebsite && lead.meta.websiteStatus !== 'NONE';
       const marker = L.marker([lead.meta.lat, lead.meta.lng], {
-        icon: makeBusinessPinIcon(lead.computedScore, lead.meta.websiteStatus, isActive),
+        icon: makeBusinessPinIcon(lead.computedScore, hasSite, isActive),
       }).addTo(group);
 
       marker.on('click', () => {
@@ -648,9 +633,11 @@ export const MapDiscoveryPanel: React.FC<MapDiscoveryPanelProps> = ({
                 <Star className="w-3 h-3 fill-[#D4A373] text-[#D4A373]" />
                 {activeLead.business.rating.toFixed(1)} ({activeLead.business.reviewCount})
               </span>
-              <Badge tone={WS_TONE[activeLead.meta.websiteStatus] || 'neutral'}>
-                {activeLead.meta.websiteStatus}
-              </Badge>
+              {activeLead.business.hasWebsite && activeLead.meta.websiteStatus !== 'NONE' ? (
+                <Badge tone="success">Has Website</Badge>
+              ) : (
+                <Badge tone="warning">No Website</Badge>
+              )}
               {typeof activeLead.meta.distanceKm === 'number' && (
                 <span className="font-mono text-[#D4A373]">{activeLead.meta.distanceKm} km</span>
               )}
@@ -695,18 +682,12 @@ export const MapDiscoveryPanel: React.FC<MapDiscoveryPanelProps> = ({
 
       {/* Bottom Legend Bar */}
       <div className="px-4 py-2.5 border-t border-[#26211C] bg-[#14110E] flex flex-wrap items-center justify-between gap-3 text-[11px] text-[#8C7F73]">
-        <div className="flex flex-wrap items-center gap-3">
+        <div className="flex flex-wrap items-center gap-4">
           <span className="inline-flex items-center gap-1.5">
             <span className="w-2.5 h-2.5 rounded-full bg-[#E07A5F]" /> No Website
           </span>
           <span className="inline-flex items-center gap-1.5">
-            <span className="w-2.5 h-2.5 rounded-full bg-[#F87171]" /> Broken
-          </span>
-          <span className="inline-flex items-center gap-1.5">
-            <span className="w-2.5 h-2.5 rounded-full bg-[#60A5FA]" /> Outdated
-          </span>
-          <span className="inline-flex items-center gap-1.5">
-            <span className="w-2.5 h-2.5 rounded-full bg-[#68D391]" /> Working
+            <span className="w-2.5 h-2.5 rounded-full bg-[#68D391]" /> Has Website
           </span>
         </div>
         <span className="font-mono text-[#C4B5A5]">

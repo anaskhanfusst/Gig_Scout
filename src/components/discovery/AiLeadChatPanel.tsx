@@ -271,10 +271,11 @@ export const AiLeadChatPanel: React.FC<AiLeadChatPanelProps> = ({
                                 <Star className="w-3 h-3 fill-[#D4A373] text-[#D4A373]" />
                                 {live.business.rating.toFixed(1)} ({live.business.reviewCount})
                               </span>
-                              <Badge tone={WS_TONE[live.meta.websiteStatus] || 'neutral'}>
-                                {live.meta.websiteStatus}
-                              </Badge>
-                              {live.meta.saved && <Badge tone="success">Saved</Badge>}
+                              {live.business.hasWebsite && live.meta.websiteStatus !== 'NONE' ? (
+                                <Badge tone="success">Has Website</Badge>
+                              ) : (
+                                <Badge tone="warning">No Website</Badge>
+                              )}
                             </div>
 
                             {live.meta.aiReason && (

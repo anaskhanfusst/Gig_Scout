@@ -224,10 +224,10 @@ export function computeOpportunityScore(
     total,
     factors: [
       {
-        label: 'Website status',
+        label: 'Website',
         points: websitePoints,
         max: weights.noWebsite,
-        note: meta.websiteStatus === 'NONE' ? 'No website found — highest priority' : `Status: ${meta.websiteStatus}`,
+        note: b.hasWebsite && meta.websiteStatus !== 'NONE' ? 'Has Website' : 'No Website — highest priority',
       },
       { label: 'Google rating', points: ratingPoints, max: weights.rating, note: `${b.rating.toFixed(1)}★ rating` },
       { label: 'Review activity', points: reviewPoints, max: weights.reviews, note: `${b.reviewCount} reviews` },

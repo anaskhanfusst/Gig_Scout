@@ -496,7 +496,6 @@ export const DiscoverBusinessesPage: React.FC = () => {
                   <th className="p-3">Rating</th>
                   <th className="p-3">Website</th>
                   <th className="p-3">Score</th>
-                  <th className="p-3">Status</th>
                   <th className="p-3 text-right">Actions</th>
                 </tr>
               </thead>
@@ -545,7 +544,11 @@ export const DiscoverBusinessesPage: React.FC = () => {
                         </span>
                       </td>
                       <td className="p-3">
-                        <Badge tone={WS_TONE[meta.websiteStatus] || 'neutral'}>{meta.websiteStatus}</Badge>
+                        {business.hasWebsite && meta.websiteStatus !== 'NONE' ? (
+                          <Badge tone="success">Has Website</Badge>
+                        ) : (
+                          <Badge tone="warning">No Website</Badge>
+                        )}
                       </td>
                       <td className="p-3">
                         <button
@@ -555,18 +558,7 @@ export const DiscoverBusinessesPage: React.FC = () => {
                           {computedScore}/100 <Info className="w-3 h-3" />
                         </button>
                       </td>
-                      <td className="p-3">
-                        {meta.saved ? <Badge tone="success">Saved</Badge> : <Badge tone="neutral">New</Badge>}
-                      </td>
-                      <td className="p-3 text-right whitespace-nowrap space-x-1.5">
-                        {!meta.saved && (
-                          <button
-                            onClick={() => handleSaveSingle(business.id)}
-                            className="px-2.5 py-1 rounded bg-[#68D391]/15 hover:bg-[#68D391]/25 text-[#68D391] border border-[#68D391]/30 cursor-pointer"
-                          >
-                            Save
-                          </button>
-                        )}
+                      <td className="p-3 text-right whitespace-nowrap">
                         <button
                           onClick={() => navigate(`/f/studio/${business.id}`)}
                           className="px-2.5 py-1 rounded bg-[#241E19] hover:bg-[#332A22] text-[#F4EBD9] cursor-pointer"
