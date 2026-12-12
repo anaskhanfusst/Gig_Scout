@@ -1,9 +1,10 @@
 import React, { useEffect, useState } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
 import {
-  Sparkles, Save, History, Globe, Eye, EyeOff, ExternalLink, RotateCcw,
+  Save, History, Globe, Eye, EyeOff, ExternalLink, RotateCcw,
   Monitor, Tablet, Smartphone, Send,
 } from 'lucide-react';
+import { BrandLogo } from '../../components/BrandLogo.tsx';
 import { useAuth } from '../../hooks/useAuth.tsx';
 import { useToast } from '../../hooks/useToast.tsx';
 import { useDb } from '../../services/mockDb.ts';
@@ -207,7 +208,7 @@ export const FreelancerStudioPage: React.FC = () => {
               className="w-full px-3 py-2 rounded-lg bg-[#12100E] border border-[#332A22] text-xs"
             />
             <button onClick={handleGenerate} disabled={generating} className="w-full flex items-center justify-center gap-1.5 py-2 rounded-lg bg-[#E07A5F] text-[#12100E] text-xs font-bold cursor-pointer disabled:opacity-60">
-              <Sparkles className="w-3.5 h-3.5" /> {generating ? 'Generating...' : draft ? 'Regenerate Draft' : 'Generate Demo Draft'}
+              <BrandLogo className="w-4 h-4" tone="dark" /> {generating ? 'Generating...' : draft ? 'Regenerate Draft' : 'Generate Demo Draft'}
             </button>
           </div>
 

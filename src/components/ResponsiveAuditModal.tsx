@@ -13,6 +13,7 @@ import {
   Check, 
   Sliders
 } from 'lucide-react';
+import { BrandLogo } from './BrandLogo.tsx';
 import { LibraryWebsite } from '../types.ts';
 
 interface ResponsiveAuditModalProps {
@@ -213,7 +214,7 @@ export const ResponsiveAuditModal: React.FC<ResponsiveAuditModalProps> = ({
                 onClick={handleApplyAutoOptimization}
                 className="px-3 py-1.5 rounded-lg bg-[#E07A5F] hover:bg-[#D46B50] text-[#12100E] font-bold flex items-center gap-1.5 transition-all shadow-sm cursor-pointer"
               >
-                <Sparkles className="w-3.5 h-3.5" />
+                <BrandLogo className="w-4 h-4" tone="dark" />
                 <span>Auto-Optimize (Boost to 100%)</span>
               </button>
             )}

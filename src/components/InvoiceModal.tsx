@@ -1,6 +1,7 @@
 import React from 'react';
 import { X, Printer, Download, CheckCircle2, DollarSign } from 'lucide-react';
 import { Invoice } from '../types.ts';
+import { BrandLogoBadge } from './BrandLogo.tsx';
 
 interface InvoiceModalProps {
   invoice: Invoice;
@@ -57,9 +58,7 @@ export const InvoiceModal: React.FC<InvoiceModalProps> = ({
           <div className="flex justify-between items-start border-b border-[#E6E1D6] pb-6">
             <div>
               <div className="flex items-center gap-2">
-                <div className="w-7 h-7 rounded bg-[#181512] text-white flex items-center justify-center font-serif font-bold text-sm">
-                  G
-                </div>
+                <BrandLogoBadge size="sm" light />
                 <span className="font-serif text-lg font-bold text-[#181512]">Gig Scout Digital Web Studio</span>
               </div>
               <p className="text-[11px] text-[#6B5E55] mt-1">Autonomous Digital Agency & Edge Web Systems</p>

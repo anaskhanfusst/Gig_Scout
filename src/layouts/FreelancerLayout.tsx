@@ -1,10 +1,11 @@
 import React, { useState } from 'react';
 import { NavLink, Outlet, useNavigate, useLocation } from 'react-router-dom';
 import {
-  LayoutDashboard, Compass, BookmarkCheck, GitCommitVertical, Globe, Sparkles,
+  LayoutDashboard, Compass, BookmarkCheck, GitCommitVertical, Globe,
   Send, Inbox, Briefcase, FolderKanban, Receipt, Wallet, User, Sliders, LogOut,
   Menu, X, Bell, ExternalLink,
 } from 'lucide-react';
+import { BrandLogo, BrandLogoBadge } from '../components/BrandLogo.tsx';
 import { useAuth } from '../hooks/useAuth.tsx';
 import { useDb } from '../services/mockDb.ts';
 import { notificationService } from '../services/marketplaceServices.ts';
@@ -45,7 +46,7 @@ export const FreelancerLayout: React.FC = () => {
         { to: '/f/leads', label: 'My Leads', icon: BookmarkCheck, badge: savedLeadsCount || undefined },
         { to: '/f/pipeline', label: 'Pipeline', icon: GitCommitVertical },
         { to: '/f/studio', label: 'Website Studio', icon: Globe },
-        { to: '/f/library', label: 'Website Library', icon: Sparkles },
+        { to: '/f/library', label: 'Website Library', icon: BrandLogo },
         { to: '/f/outreach', label: 'Outreach', icon: Send },
         { to: '/f/inbox', label: 'Inbox & Follow-ups', icon: Inbox },
       ],
@@ -91,9 +92,7 @@ export const FreelancerLayout: React.FC = () => {
     <div className="flex flex-col h-full bg-[#14110E] text-[#F4EBD9]">
       <div className="p-5 flex items-center justify-between border-b border-[#241E19]">
         <button onClick={() => navigate('/f')} className="flex items-center gap-2.5 text-left cursor-pointer">
-          <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-[#E07A5F] to-[#C58940] flex items-center justify-center font-serif font-bold text-[#12100E]">
-            G
-          </div>
+          <BrandLogoBadge size="md" />
           <div>
             <div className="flex items-center gap-1.5">
               <span className="font-semibold text-sm">Gig Scout</span>

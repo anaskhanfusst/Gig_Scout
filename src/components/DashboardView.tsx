@@ -11,6 +11,7 @@ import {
   TrendingUp,
   Clock
 } from 'lucide-react';
+import { BrandLogo } from './BrandLogo.tsx';
 import { Business, PlatformSettings, BusinessStatus } from '../types.ts';
 
 interface DashboardViewProps {
@@ -161,7 +162,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
       <div className="bg-[#181512] border border-[#2B241D] rounded-xl p-6 space-y-4">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <Sparkles className="w-4 h-4 text-[#E07A5F]" />
+            <BrandLogo className="w-4 h-4" />
             <h3 className="text-sm font-semibold text-[#F4EBD9]">Gemini 3.8 Intelligence Usage</h3>
           </div>
           <span className="text-xs font-mono text-[#8C7F73]">Shared with agency autonomous runners</span>

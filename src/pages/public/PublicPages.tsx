@@ -10,6 +10,7 @@ import { reviewService } from '../../services/marketplaceServices.ts';
 import { useDb } from '../../services/mockDb.ts';
 import { LiveWebsiteRenderer } from '../../components/LiveWebsiteRenderer.tsx';
 import { Avatar, Badge, RatingStars, formatMoney } from '../../components/ui/index.tsx';
+import { BrandLogoBadge } from '../../components/BrandLogo.tsx';
 
 export const LandingPage: React.FC = () => {
   const { session } = useAuth();
@@ -20,7 +21,7 @@ export const LandingPage: React.FC = () => {
       <header className="border-b border-[#26211C]">
         <div className="max-w-6xl mx-auto px-5 h-16 flex items-center justify-between">
           <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-[#E07A5F] to-[#C58940] flex items-center justify-center font-serif font-bold text-[#12100E]">G</div>
+            <BrandLogoBadge size="md" />
             <span className="font-semibold tracking-tight">Gig Scout</span>
           </div>
           <div className="flex items-center gap-2.5">
@@ -115,7 +116,7 @@ export const LoginPage: React.FC = () => {
       <div className="w-full max-w-md space-y-5">
         <div className="text-center">
           <Link to="/" className="inline-flex items-center gap-2 mb-4">
-            <div className="w-9 h-9 rounded-lg bg-[#E07A5F] text-[#12100E] font-serif font-bold flex items-center justify-center text-lg">G</div>
+            <BrandLogoBadge size="lg" />
             <span className="font-semibold text-lg">Gig Scout</span>
           </Link>
           <h1 className="text-2xl font-serif font-bold">Sign in</h1>
@@ -210,7 +211,7 @@ export const RegisterPage: React.FC = () => {
       <div className="w-full max-w-md space-y-5">
         <div className="text-center">
           <Link to="/" className="inline-flex items-center gap-2 mb-4">
-            <div className="w-9 h-9 rounded-lg bg-[#E07A5F] text-[#12100E] font-serif font-bold flex items-center justify-center text-lg">G</div>
+            <BrandLogoBadge size="lg" />
             <span className="font-semibold text-lg">Gig Scout</span>
           </Link>
           <h1 className="text-2xl font-serif font-bold">Create your account</h1>
@@ -343,7 +344,7 @@ export const DevProfilePublicPage: React.FC = () => {
       <header className="bg-white border-b border-[#E6DDD0]">
         <div className="max-w-5xl mx-auto px-4 h-14 flex items-center justify-between">
           <Link to="/" className="font-semibold text-sm flex items-center gap-2">
-            <span className="w-7 h-7 rounded-lg bg-[#E07A5F] text-white font-serif font-bold flex items-center justify-center">G</span>
+            <BrandLogoBadge size="sm" light />
             Gig Scout
           </Link>
           <Link to="/c/developers" className="text-xs font-semibold text-[#C2593F] hover:underline">Browse all developers</Link>

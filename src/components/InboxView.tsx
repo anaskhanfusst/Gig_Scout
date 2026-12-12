@@ -12,6 +12,7 @@ import {
   MessageSquare,
   Check
 } from 'lucide-react';
+import { BrandLogo } from './BrandLogo.tsx';
 import { Business, FollowUpItem } from '../types.ts';
 
 interface InboxViewProps {
@@ -207,7 +208,7 @@ export const InboxView: React.FC<InboxViewProps> = ({
                           disabled={isDraftingAi}
                           className="px-3 py-1.5 rounded-lg bg-[#241E18] hover:bg-[#2F2620] border border-[#3D3228] text-xs text-[#E07A5F] font-semibold flex items-center gap-1.5 transition-colors cursor-pointer"
                         >
-                          <Sparkles className="w-3.5 h-3.5" />
+                          <BrandLogo className="w-4 h-4" />
                           <span>{isDraftingAi ? 'Drafting AI Response...' : 'Draft a reply with AI'}</span>
                         </button>
                       </div>

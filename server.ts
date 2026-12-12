@@ -949,6 +949,39 @@ Answer concisely with professional agency authority. If the user asks to execute
     });
   });
 
+  // Freelancer AI Lead Discovery Chat endpoint (uses Gemini if configured, graceful fallback otherwise)
+  app.post('/api/ai/discover-leads', async (req, res) => {
+    const { prompt, intent, leads } = req.body || {};
+    if (!prompt) {
+      return res.status(400).json({ success: false, error: 'Prompt is required' });
+    }
+
+    if (ai && Array.isArray(leads) && leads.length > 0) {
+      try {
+        const sys = `You are Gig Scout AI Lead Finder helping a freelance web developer find the highest-converting local businesses that need a website or redesign.
+Reply in the same language style as the user (English or Roman Urdu). Keep it concise (2-3 crisp sentences), highlight the #1 top match by name with its score/rating, and give one practical outreach tip. Do NOT invent businesses outside the provided list.`;
+        const leadSummary = leads
+          .map(
+            (l: any, i: number) =>
+              `#${i + 1} ${l.name} (${l.category}) — ${l.rating}★, ${l.reviews} reviews, website: ${l.websiteStatus}, distance: ${l.distanceKm ?? '?'} km, opportunity score: ${l.score}/100`
+          )
+          .join('\n');
+        const aiRes = await ai.models.generateContent({
+          model: 'gemini-2.5-flash',
+          contents: `Freelancer request: "${prompt}"\nSearch criteria: ${JSON.stringify(intent)}\nMatched top businesses:\n${leadSummary}`,
+          config: { systemInstruction: sys },
+        });
+        if (aiRes.text) {
+          return res.json({ success: true, reply: aiRes.text.trim(), source: 'gemini' });
+        }
+      } catch (e) {
+        console.warn('Gemini discover-leads fallback:', e);
+      }
+    }
+
+    return res.json({ success: true, reply: null, source: 'fallback' });
+  });
+
   const httpServer = http.createServer(app);
 
   // Mount Vite in development

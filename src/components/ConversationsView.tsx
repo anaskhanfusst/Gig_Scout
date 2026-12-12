@@ -10,6 +10,7 @@ import {
   Code2,
   FileText
 } from 'lucide-react';
+import { BrandLogo } from './BrandLogo.tsx';
 import { PlatformSettings } from '../types.ts';
 
 interface ConversationsViewProps {
@@ -163,7 +164,7 @@ export const ConversationsView: React.FC<ConversationsViewProps> = ({
               onClick={() => handleSubmit(undefined, q)}
               className="px-3 py-1.5 rounded-lg bg-[#181512] hover:bg-[#241E19] border border-[#2B241D] text-xs text-[#C4B5A5] hover:text-[#F4EBD9] transition-colors cursor-pointer flex items-center gap-1.5"
             >
-              <Sparkles className="w-3 h-3 text-[#E07A5F]" />
+              <BrandLogo className="w-3.5 h-3.5" />
               <span>{q}</span>
             </button>
           ))}

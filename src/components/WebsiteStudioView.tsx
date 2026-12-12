@@ -17,6 +17,7 @@ import {
   Code2,
   X
 } from 'lucide-react';
+import { BrandLogo } from './BrandLogo.tsx';
 import { Business, WebsiteData } from '../types.ts';
 import { LiveWebsiteRenderer } from './LiveWebsiteRenderer.tsx';
 
@@ -162,7 +163,7 @@ export const WebsiteStudioView: React.FC<WebsiteStudioViewProps> = ({
                 : 'bg-[#221B16] text-[#C4B5A5] hover:text-[#F4EBD9] border-[#332A22]'
             }`}
           >
-            <Sparkles className="w-3.5 h-3.5 text-[#E07A5F]" />
+            <BrandLogo className="w-4 h-4" tone={isEditorOpen ? 'dark' : 'brand'} />
             <span>AI Editor</span>
           </button>
 
@@ -214,7 +215,7 @@ export const WebsiteStudioView: React.FC<WebsiteStudioViewProps> = ({
           <div className="absolute top-8 right-8 w-80 bg-[#161310] border border-[#2B241D] rounded-xl shadow-2xl p-5 text-[#F4EBD9] space-y-4 z-40">
             <div className="flex items-center justify-between pb-3 border-b border-[#26211C]">
               <div className="flex items-center gap-2">
-                <Sparkles className="w-4 h-4 text-[#E07A5F]" />
+                <BrandLogo className="w-4 h-4" />
                 <h4 className="text-xs font-semibold">AI Natural Language Editor</h4>
               </div>
               <button onClick={() => setIsEditorOpen(false)} className="text-[#8C7F73] hover:text-[#F4EBD9]">
@@ -238,7 +239,7 @@ export const WebsiteStudioView: React.FC<WebsiteStudioViewProps> = ({
                 disabled={isAiWorking}
                 className="w-full py-2 rounded-lg bg-[#E07A5F] hover:bg-[#D46B50] text-[#12100E] font-semibold text-xs transition-all flex items-center justify-center gap-2 cursor-pointer shadow-sm"
               >
-                {isAiWorking ? <RefreshCw className="w-3.5 h-3.5 animate-spin" /> : <Sparkles className="w-3.5 h-3.5" />}
+                {isAiWorking ? <RefreshCw className="w-3.5 h-3.5 animate-spin" /> : <BrandLogo className="w-4 h-4" tone="dark" />}
                 <span>{isAiWorking ? 'Synthesizing changes...' : 'Apply with Gemini'}</span>
               </button>
             </form>

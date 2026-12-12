@@ -6,6 +6,7 @@ import {
 } from 'lucide-react';
 import { useAuth } from '../hooks/useAuth.tsx';
 import { Avatar } from '../components/ui/index.tsx';
+import { BrandLogoBadge } from '../components/BrandLogo.tsx';
 
 export const AdminLayout: React.FC = () => {
   const { session, logout } = useAuth();
@@ -32,7 +33,7 @@ export const AdminLayout: React.FC = () => {
     <div className="flex flex-col h-full bg-[#14110E] text-[#F4EBD9]">
       <div className="p-5 flex items-center justify-between border-b border-[#241E19]">
         <div className="flex items-center gap-2.5">
-          <div className="w-8 h-8 rounded-lg bg-[#C58940] text-[#12100E] font-serif font-bold flex items-center justify-center">G</div>
+          <BrandLogoBadge size="md" />
           <div>
             <div className="text-sm font-semibold">Gig Scout Admin</div>
             <div className="text-[10px] text-[#8C7F73]">Operations Console</div>

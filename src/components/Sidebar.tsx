@@ -10,10 +10,10 @@ import {
   Receipt, 
   Sliders, 
   HelpCircle,
-  Sparkles,
   ShieldCheck,
   X
 } from 'lucide-react';
+import { BrandLogo, BrandLogoBadge } from './BrandLogo.tsx';
 import { PlatformSettings } from '../types.ts';
 
 export type ActiveTab = 
@@ -57,7 +57,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
     { id: 'find-leads' as ActiveTab, label: 'Find leads', icon: Compass },
     { id: 'runs' as ActiveTab, label: 'Runs', icon: PlayCircle, badge: runningJobsCount > 0 ? runningJobsCount : undefined },
     { id: 'website-studio' as ActiveTab, label: 'Website Studio', icon: Globe },
-    { id: 'website-library' as ActiveTab, label: 'Website Library', icon: Sparkles, badge: templateCount },
+    { id: 'website-library' as ActiveTab, label: 'Website Library', icon: BrandLogo, badge: templateCount },
     { id: 'conversations' as ActiveTab, label: 'Conversations', icon: MessageSquareCode },
     { id: 'clients' as ActiveTab, label: 'Clients & Billing', icon: Receipt },
     { id: 'settings' as ActiveTab, label: 'Settings', icon: Sliders },
@@ -75,9 +75,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
         {/* Brand Header */}
         <div className="p-6 flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-lg bg-gradient-to-br from-[#E07A5F] to-[#C58940] flex items-center justify-center shadow-lg shadow-[#E07A5F]/20 text-white font-bold text-lg font-serif">
-              G
-            </div>
+            <BrandLogoBadge size="lg" />
             <div>
               <div className="flex items-center gap-1.5">
                 <span className="font-semibold text-base text-[#F4EBD9] tracking-tight">Gig Scout</span>
@@ -141,7 +139,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
         </p>
         <div className="mt-3 pt-2.5 border-t border-[#2B241D] flex items-center justify-between text-[11px]">
           <div className="flex items-center gap-1.5 text-[#9E9084]">
-            <Sparkles className="w-3 h-3 text-[#E07A5F]" />
+            <BrandLogo className="w-3.5 h-3.5" />
             <span className="font-mono text-[10px] text-[#C4B5A5]">{settings.geminiModel}</span>
           </div>
           <span className="text-[10px] font-mono text-[#68D391]">Active</span>

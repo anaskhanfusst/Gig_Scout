@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import { CheckCircle2, Send, Sparkles, Clock } from 'lucide-react';
+import { CheckCircle2, Send, Clock } from 'lucide-react';
+import { BrandLogo } from '../../components/BrandLogo.tsx';
 import confetti from 'canvas-confetti';
 import { useAuth } from '../../hooks/useAuth.tsx';
 import { useToast } from '../../hooks/useToast.tsx';
@@ -118,7 +119,7 @@ export const FreelancerOutreachPage: React.FC = () => {
             <div className="text-[11px] text-[#8C7F73]">{active.business.category} · {active.business.location}</div>
           </div>
           <button onClick={handleDraft} disabled={drafting} className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#241E19] hover:bg-[#332A22] text-xs font-medium cursor-pointer disabled:opacity-60">
-            <Sparkles className="w-3.5 h-3.5 text-[#E07A5F]" /> {drafting ? 'Drafting...' : 'Generate Draft'}
+            <BrandLogo className="w-4 h-4" /> {drafting ? 'Drafting...' : 'Generate Draft'}
           </button>
         </div>
 

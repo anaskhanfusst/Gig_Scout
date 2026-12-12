@@ -31,3 +31,30 @@
 ::-webkit-scrollbar-thumb:hover {
   background: rgba(224, 122, 95, 0.5);
 }
+
+/* Dark theme Leaflet controls */
+.leaflet-container {
+  background: #12100E;
+  font-family: var(--font-sans);
+}
+.leaflet-control-zoom a {
+  background-color: #181512 !important;
+  color: #F4EBD9 !important;
+  border-color: #2B241D !important;
+}
+.leaflet-control-zoom a:hover {
+  background-color: #29221C !important;
+  color: #E07A5F !important;
+}
+.leaflet-control-attribution {
+  background: rgba(18, 16, 14, 0.78) !important;
+  color: #8C7F73 !important;
+  font-size: 10px !important;
+}
+.leaflet-control-attribution a {
+  color: #C4B5A5 !important;
+}
+.gs-map-pin {
+  background: transparent;
+  border: none;
+}

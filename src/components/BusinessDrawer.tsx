@@ -14,6 +14,7 @@ import {
   Send,
   FileText
 } from 'lucide-react';
+import { BrandLogo } from './BrandLogo.tsx';
 import { Business, BusinessStatus, PlatformSettings } from '../types.ts';
 
 interface BusinessDrawerProps {
@@ -215,7 +216,7 @@ export const BusinessDrawer: React.FC<BusinessDrawerProps> = ({
           onClick={() => onAskAI(`What is the best pitch angle for ${business.name} based on its reviews and business model?`)}
           className="w-full py-2.5 rounded-lg bg-[#241E19] hover:bg-[#2F2620] border border-[#3D3228] text-xs text-[#F4EBD9] font-medium flex items-center justify-center gap-2 transition-colors cursor-pointer"
         >
-          <Sparkles className="w-3.5 h-3.5 text-[#E07A5F]" />
+          <BrandLogo className="w-4 h-4" />
           <span>Ask Gig Scout about them</span>
         </button>
       </div>

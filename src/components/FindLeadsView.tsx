@@ -12,6 +12,7 @@ import {
   CheckCircle2,
   ExternalLink
 } from 'lucide-react';
+import { BrandLogo } from './BrandLogo.tsx';
 import { Business, LeadStream } from '../types.ts';
 
 interface FindLeadsViewProps {
@@ -113,7 +114,7 @@ export const FindLeadsView: React.FC<FindLeadsViewProps> = ({
               onClick={handleRandomPick}
               className="px-5 py-2.5 rounded-xl bg-[#1F1915] hover:bg-[#29221C] border border-[#332A22] text-[#C4B5A5] text-xs font-medium transition-all flex items-center gap-2 cursor-pointer"
             >
-              <Sparkles className="w-3.5 h-3.5 text-[#E07A5F]" />
+              <BrandLogo className="w-4 h-4" />
               <span>Let Gig Scout pick</span>
             </button>
           </div>
@@ -242,7 +243,7 @@ export const FindLeadsView: React.FC<FindLeadsViewProps> = ({
                       }}
                       className="px-3 py-1.5 rounded-lg bg-[#29221C] hover:bg-[#3D3228] text-[#F4EBD9] text-xs font-medium transition-colors border border-[#3D3228] flex items-center gap-1.5"
                     >
-                      <Sparkles className="w-3 h-3 text-[#E07A5F]" />
+                      <BrandLogo className="w-3.5 h-3.5" />
                       <span>Build their site</span>
                     </button>
                   </div>

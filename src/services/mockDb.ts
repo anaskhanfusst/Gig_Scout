@@ -29,6 +29,11 @@ export interface LeadMeta {
   hasPhotos: boolean;
   saved: boolean;
   searchArea?: string;
+  lat?: number;
+  lng?: number;
+  distanceKm?: number;
+  discoveryMethod?: 'FILTER' | 'MAP_RADIUS' | 'MAP_TWO_POINT' | 'AI_CHAT';
+  aiReason?: string;
 }
 
 export interface DbShape {

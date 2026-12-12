@@ -1,12 +1,36 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Search, CheckSquare, Square, BookmarkCheck, Globe, Send, Info, LayoutGrid, List, Star } from 'lucide-react';
+import {
+  Search,
+  CheckSquare,
+  Square,
+  BookmarkCheck,
+  Globe,
+  Send,
+  Info,
+  LayoutGrid,
+  List,
+  Star,
+  Map as MapIcon,
+  Radar,
+  MapPin,
+  SlidersHorizontal,
+} from 'lucide-react';
+import { BrandLogo } from '../../components/BrandLogo.tsx';
 import { useAuth } from '../../hooks/useAuth.tsx';
 import { useToast } from '../../hooks/useToast.tsx';
 import { useDb } from '../../services/mockDb.ts';
-import { leadService, computeOpportunityScore } from '../../services/leadService.ts';
+import {
+  leadService,
+  computeOpportunityScore,
+  resolveGeoCenter,
+  type EnrichedLead,
+  type LatLng,
+} from '../../services/leadService.ts';
 import type { BusinessStatus } from '../../types/index.ts';
 import { Badge, EmptyState, ErrorState, LoadingSkeleton, Modal } from '../../components/ui/index.tsx';
+import { MapDiscoveryPanel } from '../../components/discovery/MapDiscoveryPanel.tsx';
+import { AiLeadChatPanel } from '../../components/discovery/AiLeadChatPanel.tsx';
 
 const WS_TONE: Record<string, 'warning' | 'danger' | 'info' | 'success' | 'neutral'> = {
   NONE: 'warning',
@@ -16,6 +40,15 @@ const WS_TONE: Record<string, 'warning' | 'danger' | 'info' | 'success' | 'neutr
   WORKING: 'success',
 };
 
+const SOURCE_BADGE: Record<string, { label: string; tone: 'info' | 'warning' | 'success' | 'neutral' }> = {
+  FILTER: { label: 'Radius Filter', tone: 'neutral' },
+  MAP_RADIUS: { label: 'Map Radius', tone: 'info' },
+  MAP_TWO_POINT: { label: 'A → B Zone', tone: 'warning' },
+  AI_CHAT: { label: 'AI Pick', tone: 'success' },
+};
+
+type DiscoveryMode = 'FILTER' | 'MAP' | 'AI_CHAT';
+
 export const DiscoverBusinessesPage: React.FC = () => {
   const { session } = useAuth();
   const db = useDb();
@@ -23,29 +56,114 @@ export const DiscoverBusinessesPage: React.FC = () => {
   const navigate = useNavigate();
   const fpId = session!.freelancerProfile!.id;
 
+  const [discoveryMode, setDiscoveryMode] = useState<DiscoveryMode>('FILTER');
   const [country, setCountry] = useState('Pakistan');
   const [city, setCity] = useState('Lahore');
   const [area, setArea] = useState('DHA');
   const [category, setCategory] = useState('Restaurants');
+  const [radiusKm, setRadiusKm] = useState<number>(5);
+  const [mapCenter, setMapCenter] = useState<LatLng>(() => {
+    const p = resolveGeoCenter('Pakistan', 'Lahore', 'DHA');
+    return { lat: p.lat, lng: p.lng };
+  });
+
   const [searching, setSearching] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const [scoreModalBizId, setScoreModalBizId] = useState<string | null>(null);
-  const [sortBy, setSortBy] = useState<'score' | 'rating' | 'reviews'>('score');
+  const [sortBy, setSortBy] = useState<'score' | 'rating' | 'reviews' | 'distance'>('score');
+  const [latestResultIds, setLatestResultIds] = useState<string[] | null>(null);
+  const [latestSearchSummary, setLatestSearchSummary] = useState<string | null>(null);
+  const [resultScope, setResultScope] = useState<'LATEST' | 'ALL'>('ALL');
 
   const categories = db.skillCategories.filter((c) => c.type === 'BUSINESS_CATEGORY').map((c) => c.name);
   const allLeads = leadService.listForFreelancer(fpId);
-  const sorted = [...allLeads].sort((a, b) =>
-    sortBy === 'rating' ? b.business.rating - a.business.rating : sortBy === 'reviews' ? b.business.reviewCount - a.business.reviewCount : b.computedScore - a.computedScore
-  );
+
+  const visibleLeads =
+    resultScope === 'LATEST' && latestResultIds
+      ? allLeads.filter((l) => latestResultIds.includes(l.business.id))
+      : allLeads;
+
+  const sorted = [...visibleLeads].sort((a, b) => {
+    if (sortBy === 'rating') return b.business.rating - a.business.rating;
+    if (sortBy === 'reviews') return b.business.reviewCount - a.business.reviewCount;
+    if (sortBy === 'distance') return (a.meta.distanceKm ?? 999) - (b.meta.distanceKm ?? 999);
+    return b.computedScore - a.computedScore;
+  });
+
+  const applyDiscoveryResults = (leads: EnrichedLead[], summary: string) => {
+    setLatestResultIds(leads.map((l) => l.business.id));
+    setLatestSearchSummary(summary);
+    setResultScope('LATEST');
+  };
 
   const handleSearch = async (e: React.FormEvent) => {
     e.preventDefault();
     setSearching(true);
     setError(null);
     try {
-      const res = await leadService.searchBusinesses(fpId, { country, city, area, category });
-      toast(`Found ${res.length} mock businesses in ${area || city} (sample data, no real API call)`, 'success');
+      const res = await leadService.searchBusinesses(fpId, {
+        country,
+        city,
+        area,
+        category,
+        radiusKm,
+      });
+      setMapCenter(res.center);
+      const areaText = area ? `${area}, ${city}` : city;
+      applyDiscoveryResults(
+        res.leads,
+        `${res.leads.length} ${category === 'All' ? 'businesses' : category} within ${res.radiusKm} km of ${areaText}`
+      );
+      toast(`Found ${res.leads.length} businesses within ${res.radiusKm} km of ${areaText}`, 'success');
+    } catch (err: any) {
+      setError(err.message);
+    } finally {
+      setSearching(false);
+    }
+  };
+
+  const handleMapRadiusSearch = async (params: {
+    center: LatLng;
+    radiusKm: number;
+    category: string;
+    areaLabel?: string;
+    country?: string;
+    city?: string;
+  }) => {
+    setSearching(true);
+    setError(null);
+    try {
+      const res = await leadService.searchByMapRadius(fpId, params);
+      setMapCenter(res.center);
+      applyDiscoveryResults(
+        res.leads,
+        `Map Radius: ${res.leads.length} businesses within ${res.radiusKm} km of ${res.areaLabel}`
+      );
+      toast(`Found ${res.leads.length} businesses within ${res.radiusKm} km on map`, 'success');
+    } catch (err: any) {
+      setError(err.message);
+    } finally {
+      setSearching(false);
+    }
+  };
+
+  const handleMapTwoPointSearch = async (params: {
+    pointA: LatLng;
+    pointB: LatLng;
+    mode: 'CORRIDOR' | 'BOX';
+    corridorKm: number;
+    category: string;
+  }) => {
+    setSearching(true);
+    setError(null);
+    try {
+      const res = await leadService.searchByMapTwoPoints(fpId, params);
+      applyDiscoveryResults(
+        res.leads,
+        `Map A → B (${res.spanKm} km): ${res.leads.length} businesses in ${res.areaLabel}`
+      );
+      toast(`Found ${res.leads.length} businesses between Point A & Point B (${res.spanKm} km)`, 'success');
     } catch (err: any) {
       setError(err.message);
     } finally {
@@ -57,6 +175,16 @@ export const DiscoverBusinessesPage: React.FC = () => {
     setSelectedIds((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]));
   };
 
+  const toggleSelectAllVisible = () => {
+    const visibleIds = sorted.map((l) => l.business.id);
+    const allSelected = visibleIds.length > 0 && visibleIds.every((id) => selectedIds.includes(id));
+    if (allSelected) {
+      setSelectedIds((prev) => prev.filter((id) => !visibleIds.includes(id)));
+    } else {
+      setSelectedIds((prev) => Array.from(new Set([...prev, ...visibleIds])));
+    }
+  };
+
   const handleSaveSelected = async () => {
     if (selectedIds.length === 0) return;
     await leadService.saveSelectedLeads(selectedIds);
@@ -64,57 +192,272 @@ export const DiscoverBusinessesPage: React.FC = () => {
     setSelectedIds([]);
   };
 
+  const handleSaveSingle = async (businessId: string) => {
+    await leadService.saveSelectedLeads([businessId]);
+    toast('Saved lead to My Leads', 'success');
+  };
+
+  const handleSaveMany = async (businessIds: string[]) => {
+    if (businessIds.length === 0) return;
+    await leadService.saveSelectedLeads(businessIds);
+    toast(`Saved ${businessIds.length} AI-recommended lead(s) to My Leads`, 'success');
+  };
+
   const scoreLead = scoreModalBizId ? leadService.getById(scoreModalBizId) : null;
   const breakdown = scoreLead ? computeOpportunityScore(scoreLead.business, scoreLead.meta, db.scoringWeights) : null;
+  const allVisibleSelected = sorted.length > 0 && sorted.every((l) => selectedIds.includes(l.business.id));
 
   return (
     <div className="p-4 sm:p-6 max-w-7xl mx-auto space-y-5">
-      <div className="rounded-xl bg-[#201A14] border border-[#E07A5F]/30 px-4 py-2.5 text-xs text-[#E5D7C3]">
-        <strong>Mock Discovery Mode:</strong> Search results are generated from local sample data — no external Google Places API call is made.
+      {/* Discovery Mode Switcher */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div className="inline-flex flex-wrap items-center gap-1.5 p-1 rounded-2xl bg-[#181512] border border-[#2B241D]">
+          <button
+            type="button"
+            onClick={() => setDiscoveryMode('FILTER')}
+            className={`flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
+              discoveryMode === 'FILTER'
+                ? 'bg-[#E07A5F] text-[#12100E] shadow-sm'
+                : 'text-[#9E9084] hover:text-[#F4EBD9]'
+            }`}
+          >
+            <SlidersHorizontal className="w-3.5 h-3.5" />
+            Category & KM Range
+          </button>
+          <button
+            type="button"
+            onClick={() => setDiscoveryMode('MAP')}
+            className={`flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
+              discoveryMode === 'MAP'
+                ? 'bg-[#E07A5F] text-[#12100E] shadow-sm'
+                : 'text-[#9E9084] hover:text-[#F4EBD9]'
+            }`}
+          >
+            <MapIcon className="w-3.5 h-3.5" />
+            Map Search (Radius / 2-Point)
+          </button>
+          <button
+            type="button"
+            onClick={() => setDiscoveryMode('AI_CHAT')}
+            className={`flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
+              discoveryMode === 'AI_CHAT'
+                ? 'bg-[#E07A5F] text-[#12100E] shadow-sm'
+                : 'text-[#9E9084] hover:text-[#F4EBD9]'
+            }`}
+          >
+            <BrandLogo className="w-4 h-4" tone={discoveryMode === 'AI_CHAT' ? 'dark' : 'brand'} />
+            AI Lead Finder Chat
+          </button>
+        </div>
+
+        <div className="text-[11px] text-[#8C7F73] flex items-center gap-1.5">
+          <Radar className="w-3.5 h-3.5 text-[#E07A5F]" />
+          <span>Freelancer Discovery · Sample Local Geo Data</span>
+        </div>
       </div>
 
-      <form onSubmit={handleSearch} className="rounded-2xl bg-[#181512] border border-[#2B241D] p-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 items-end">
-        <div>
-          <label className="block text-[11px] text-[#8C7F73] mb-1">Country</label>
-          <select value={country} onChange={(e) => setCountry(e.target.value)} className="w-full px-3 py-2 rounded-lg bg-[#12100E] border border-[#332A22] text-xs">
-            <option>Pakistan</option>
-            <option>United States</option>
-            <option>United Kingdom</option>
-          </select>
-        </div>
-        <div>
-          <label className="block text-[11px] text-[#8C7F73] mb-1">City</label>
-          <input value={city} onChange={(e) => setCity(e.target.value)} className="w-full px-3 py-2 rounded-lg bg-[#12100E] border border-[#332A22] text-xs" placeholder="Lahore" />
-        </div>
-        <div>
-          <label className="block text-[11px] text-[#8C7F73] mb-1">Area / Neighborhood</label>
-          <input value={area} onChange={(e) => setArea(e.target.value)} className="w-full px-3 py-2 rounded-lg bg-[#12100E] border border-[#332A22] text-xs" placeholder="DHA" />
-        </div>
-        <div>
-          <label className="block text-[11px] text-[#8C7F73] mb-1">Business Category</label>
-          <select value={category} onChange={(e) => setCategory(e.target.value)} className="w-full px-3 py-2 rounded-lg bg-[#12100E] border border-[#332A22] text-xs">
-            <option>All</option>
-            {categories.map((c) => <option key={c}>{c}</option>)}
-          </select>
-        </div>
-        <button disabled={searching} className="flex items-center justify-center gap-2 py-2.5 rounded-lg bg-[#E07A5F] hover:bg-[#D46B50] text-[#12100E] text-xs font-bold cursor-pointer disabled:opacity-60">
-          <Search className="w-3.5 h-3.5" /> {searching ? 'Searching...' : 'Search Businesses'}
-        </button>
-      </form>
+      {/* Mode 1: Category + KM Radius Filter Bar */}
+      {discoveryMode === 'FILTER' && (
+        <form
+          onSubmit={handleSearch}
+          className="rounded-2xl bg-[#181512] border border-[#2B241D] p-4 space-y-3"
+        >
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3 items-end">
+            <div>
+              <label className="block text-[11px] text-[#8C7F73] mb-1">Country</label>
+              <select
+                value={country}
+                onChange={(e) => setCountry(e.target.value)}
+                className="w-full px-3 py-2 rounded-lg bg-[#12100E] border border-[#332A22] text-xs"
+              >
+                <option>Pakistan</option>
+                <option>United States</option>
+                <option>United Kingdom</option>
+              </select>
+            </div>
+            <div>
+              <label className="block text-[11px] text-[#8C7F73] mb-1">City</label>
+              <input
+                value={city}
+                onChange={(e) => setCity(e.target.value)}
+                className="w-full px-3 py-2 rounded-lg bg-[#12100E] border border-[#332A22] text-xs"
+                placeholder="Lahore"
+              />
+            </div>
+            <div>
+              <label className="block text-[11px] text-[#8C7F73] mb-1">Area / Neighborhood</label>
+              <input
+                value={area}
+                onChange={(e) => setArea(e.target.value)}
+                className="w-full px-3 py-2 rounded-lg bg-[#12100E] border border-[#332A22] text-xs"
+                placeholder="DHA"
+              />
+            </div>
+            <div>
+              <label className="block text-[11px] text-[#8C7F73] mb-1">Business Category</label>
+              <select
+                value={category}
+                onChange={(e) => setCategory(e.target.value)}
+                className="w-full px-3 py-2 rounded-lg bg-[#12100E] border border-[#332A22] text-xs"
+              >
+                <option>All</option>
+                {categories.map((c) => (
+                  <option key={c}>{c}</option>
+                ))}
+              </select>
+            </div>
+            <div>
+              <label className="block text-[11px] text-[#8C7F73] mb-1">Range (KM)</label>
+              <select
+                value={radiusKm}
+                onChange={(e) => setRadiusKm(Number(e.target.value))}
+                className="w-full px-3 py-2 rounded-lg bg-[#12100E] border border-[#332A22] text-xs font-mono text-[#E07A5F]"
+              >
+                <option value={1}>Within 1 km</option>
+                <option value={2}>Within 2 km</option>
+                <option value={3}>Within 3 km</option>
+                <option value={5}>Within 5 km</option>
+                <option value={10}>Within 10 km</option>
+                <option value={15}>Within 15 km</option>
+                <option value={25}>Within 25 km</option>
+                <option value={50}>Within 50 km</option>
+              </select>
+            </div>
+            <button
+              disabled={searching}
+              className="flex items-center justify-center gap-2 py-2.5 px-4 rounded-lg bg-[#E07A5F] hover:bg-[#D46B50] text-[#12100E] text-xs font-bold cursor-pointer disabled:opacity-60"
+            >
+              <Search className="w-3.5 h-3.5" /> {searching ? 'Searching...' : 'Search Businesses'}
+            </button>
+          </div>
+
+          <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[#241E19] text-[11px] text-[#8C7F73]">
+            <div className="flex flex-wrap items-center gap-1.5">
+              <span>Quick KM Range:</span>
+              {[1, 3, 5, 10, 25].map((km) => (
+                <button
+                  key={km}
+                  type="button"
+                  onClick={() => setRadiusKm(km)}
+                  className={`px-2 py-0.5 rounded font-mono cursor-pointer transition-colors ${
+                    radiusKm === km
+                      ? 'bg-[#E07A5F]/20 text-[#E07A5F] border border-[#E07A5F]/40 font-bold'
+                      : 'bg-[#12100E] text-[#9E9084] border border-[#2B241D] hover:text-[#F4EBD9]'
+                  }`}
+                >
+                  {km} km
+                </button>
+              ))}
+            </div>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => setDiscoveryMode('MAP')}
+                className="text-[#D4A373] hover:text-[#E07A5F] inline-flex items-center gap-1 cursor-pointer"
+              >
+                <MapIcon className="w-3 h-3" /> Pick on Map instead
+              </button>
+              <span>·</span>
+              <button
+                type="button"
+                onClick={() => setDiscoveryMode('AI_CHAT')}
+                className="text-[#E07A5F] hover:underline inline-flex items-center gap-1 cursor-pointer"
+              >
+                <BrandLogo className="w-3.5 h-3.5" /> Ask AI Chat
+              </button>
+            </div>
+          </div>
+        </form>
+      )}
+
+      {/* Mode 2: Interactive Map Discovery (Radius Circle + 2-Point A->B) */}
+      {discoveryMode === 'MAP' && (
+        <MapDiscoveryPanel
+          categories={categories}
+          leads={visibleLeads}
+          selectedIds={selectedIds}
+          searching={searching}
+          initialCenter={mapCenter}
+          initialCategory={category}
+          initialRadiusKm={radiusKm}
+          onToggleSelect={toggle}
+          onSaveLead={handleSaveSingle}
+          onOpenStudio={(id) => navigate(`/f/studio/${id}`)}
+          onSearchRadius={handleMapRadiusSearch}
+          onSearchTwoPoints={handleMapTwoPointSearch}
+        />
+      )}
+
+      {/* Mode 3: AI Conversational Lead Finder */}
+      {discoveryMode === 'AI_CHAT' && (
+        <AiLeadChatPanel
+          freelancerId={fpId}
+          selectedIds={selectedIds}
+          onToggleSelect={toggle}
+          onSaveLead={handleSaveSingle}
+          onSaveMany={handleSaveMany}
+          onOpenStudio={(id) => navigate(`/f/studio/${id}`)}
+          onLeadsDiscovered={(leads, summary) => {
+            applyDiscoveryResults(leads, summary);
+          }}
+        />
+      )}
 
       {error && <ErrorState message={error} onRetry={() => handleSearch({ preventDefault() {} } as any)} />}
 
+      {/* Results Toolbar */}
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-3 text-xs text-[#9E9084]">
-          <span>{sorted.length} businesses</span>
-          <select value={sortBy} onChange={(e) => setSortBy(e.target.value as any)} className="px-2.5 py-1.5 rounded-lg bg-[#181512] border border-[#2B241D] text-xs text-[#F4EBD9]">
+        <div className="flex flex-wrap items-center gap-2.5 text-xs text-[#9E9084]">
+          {latestResultIds && (
+            <div className="inline-flex rounded-lg bg-[#181512] border border-[#2B241D] p-0.5">
+              <button
+                type="button"
+                onClick={() => setResultScope('LATEST')}
+                className={`px-2.5 py-1 rounded text-[11px] cursor-pointer ${
+                  resultScope === 'LATEST'
+                    ? 'bg-[#E07A5F] text-[#12100E] font-bold'
+                    : 'text-[#9E9084] hover:text-[#F4EBD9]'
+                }`}
+              >
+                Latest Search ({latestResultIds.length})
+              </button>
+              <button
+                type="button"
+                onClick={() => setResultScope('ALL')}
+                className={`px-2.5 py-1 rounded text-[11px] cursor-pointer ${
+                  resultScope === 'ALL'
+                    ? 'bg-[#E07A5F] text-[#12100E] font-bold'
+                    : 'text-[#9E9084] hover:text-[#F4EBD9]'
+                }`}
+              >
+                All Discovered ({allLeads.length})
+              </button>
+            </div>
+          )}
+
+          <span>
+            {resultScope === 'LATEST' && latestSearchSummary
+              ? latestSearchSummary
+              : `${sorted.length} businesses`}
+          </span>
+
+          <select
+            value={sortBy}
+            onChange={(e) => setSortBy(e.target.value as any)}
+            className="px-2.5 py-1.5 rounded-lg bg-[#181512] border border-[#2B241D] text-xs text-[#F4EBD9]"
+          >
             <option value="score">Sort: Opportunity score</option>
+            <option value="distance">Sort: Nearest (KM)</option>
             <option value="rating">Sort: Rating</option>
             <option value="reviews">Sort: Reviews</option>
           </select>
         </div>
+
         {selectedIds.length > 0 && (
-          <button onClick={handleSaveSelected} className="flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#68D391] text-[#12100E] text-xs font-bold cursor-pointer">
+          <button
+            onClick={handleSaveSelected}
+            className="flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#68D391] text-[#12100E] text-xs font-bold cursor-pointer"
+          >
             <BookmarkCheck className="w-4 h-4" /> Save {selectedIds.length} Selected to My Leads
           </button>
         )}
@@ -126,7 +469,7 @@ export const DiscoverBusinessesPage: React.FC = () => {
         <EmptyState
           icon={<Search className="w-5 h-5" />}
           title="No businesses discovered yet"
-          description="Pick a country, city, area, and category above, then run Search Businesses to generate sample leads you can select."
+          description="Use Category & KM Range, pick an area or 2 points on the Map, or chat with AI Lead Finder to discover top local leads."
         />
       ) : (
         <div className="rounded-2xl bg-[#181512] border border-[#2B241D] overflow-hidden">
@@ -134,8 +477,22 @@ export const DiscoverBusinessesPage: React.FC = () => {
             <table className="w-full text-xs text-left">
               <thead className="bg-[#14110E] text-[#8C7F73] uppercase text-[10px] tracking-wider border-b border-[#2B241D]">
                 <tr>
-                  <th className="p-3 w-10"></th>
+                  <th className="p-3 w-10">
+                    <button
+                      type="button"
+                      onClick={toggleSelectAllVisible}
+                      className="text-[#E07A5F] cursor-pointer"
+                      aria-label="Select all visible businesses"
+                    >
+                      {allVisibleSelected ? (
+                        <CheckSquare className="w-4 h-4" />
+                      ) : (
+                        <Square className="w-4 h-4 text-[#6F6358]" />
+                      )}
+                    </button>
+                  </th>
                   <th className="p-3">Business</th>
+                  <th className="p-3">Distance</th>
                   <th className="p-3">Rating</th>
                   <th className="p-3">Website</th>
                   <th className="p-3">Score</th>
@@ -146,25 +503,55 @@ export const DiscoverBusinessesPage: React.FC = () => {
               <tbody className="divide-y divide-[#241E19]">
                 {sorted.map(({ business, meta, computedScore }) => {
                   const checked = selectedIds.includes(business.id);
+                  const src = meta.discoveryMethod ? SOURCE_BADGE[meta.discoveryMethod] : null;
                   return (
                     <tr key={business.id} className="hover:bg-[#1E1915]">
                       <td className="p-3">
-                        <button onClick={() => toggle(business.id)} className="text-[#E07A5F] cursor-pointer" aria-label={`Select ${business.name}`}>
-                          {checked ? <CheckSquare className="w-4 h-4" /> : <Square className="w-4 h-4 text-[#6F6358]" />}
+                        <button
+                          onClick={() => toggle(business.id)}
+                          className="text-[#E07A5F] cursor-pointer"
+                          aria-label={`Select ${business.name}`}
+                        >
+                          {checked ? (
+                            <CheckSquare className="w-4 h-4" />
+                          ) : (
+                            <Square className="w-4 h-4 text-[#6F6358]" />
+                          )}
                         </button>
                       </td>
                       <td className="p-3">
-                        <div className="font-semibold text-[#F4EBD9]">{business.name}</div>
-                        <div className="text-[11px] text-[#8C7F73]">{business.category} · {business.location}</div>
+                        <div className="flex items-center gap-2 flex-wrap">
+                          <span className="font-semibold text-[#F4EBD9]">{business.name}</span>
+                          {src && <Badge tone={src.tone}>{src.label}</Badge>}
+                        </div>
+                        <div className="text-[11px] text-[#8C7F73]">
+                          {business.category} · {business.location}
+                        </div>
+                      </td>
+                      <td className="p-3 whitespace-nowrap font-mono text-[11px] text-[#D4A373]">
+                        {typeof meta.distanceKm === 'number' ? (
+                          <span className="inline-flex items-center gap-1">
+                            <MapPin className="w-3 h-3 text-[#E07A5F]" />
+                            {meta.distanceKm} km
+                          </span>
+                        ) : (
+                          <span className="text-[#6F6358]">—</span>
+                        )}
                       </td>
                       <td className="p-3 whitespace-nowrap">
-                        <span className="inline-flex items-center gap-1"><Star className="w-3 h-3 fill-[#D4A373] text-[#D4A373]" />{business.rating.toFixed(1)} ({business.reviewCount})</span>
+                        <span className="inline-flex items-center gap-1">
+                          <Star className="w-3 h-3 fill-[#D4A373] text-[#D4A373]" />
+                          {business.rating.toFixed(1)} ({business.reviewCount})
+                        </span>
                       </td>
                       <td className="p-3">
                         <Badge tone={WS_TONE[meta.websiteStatus] || 'neutral'}>{meta.websiteStatus}</Badge>
                       </td>
                       <td className="p-3">
-                        <button onClick={() => setScoreModalBizId(business.id)} className="inline-flex items-center gap-1 font-mono font-bold text-[#E07A5F] hover:underline cursor-pointer">
+                        <button
+                          onClick={() => setScoreModalBizId(business.id)}
+                          className="inline-flex items-center gap-1 font-mono font-bold text-[#E07A5F] hover:underline cursor-pointer"
+                        >
                           {computedScore}/100 <Info className="w-3 h-3" />
                         </button>
                       </td>
@@ -172,7 +559,18 @@ export const DiscoverBusinessesPage: React.FC = () => {
                         {meta.saved ? <Badge tone="success">Saved</Badge> : <Badge tone="neutral">New</Badge>}
                       </td>
                       <td className="p-3 text-right whitespace-nowrap space-x-1.5">
-                        <button onClick={() => navigate(`/f/studio/${business.id}`)} className="px-2.5 py-1 rounded bg-[#241E19] hover:bg-[#332A22] text-[#F4EBD9] cursor-pointer">
+                        {!meta.saved && (
+                          <button
+                            onClick={() => handleSaveSingle(business.id)}
+                            className="px-2.5 py-1 rounded bg-[#68D391]/15 hover:bg-[#68D391]/25 text-[#68D391] border border-[#68D391]/30 cursor-pointer"
+                          >
+                            Save
+                          </button>
+                        )}
+                        <button
+                          onClick={() => navigate(`/f/studio/${business.id}`)}
+                          className="px-2.5 py-1 rounded bg-[#241E19] hover:bg-[#332A22] text-[#F4EBD9] cursor-pointer"
+                        >
                           Demo
                         </button>
                       </td>
@@ -199,11 +597,18 @@ export const DiscoverBusinessesPage: React.FC = () => {
               {breakdown.factors.map((f) => (
                 <div key={f.label} className="space-y-1">
                   <div className="flex justify-between text-xs">
-                    <span>{f.label} <span className="text-[#8C7F73]">· {f.note}</span></span>
-                    <span className="font-mono font-semibold">{f.points}/{f.max}</span>
+                    <span>
+                      {f.label} <span className="text-[#8C7F73]">· {f.note}</span>
+                    </span>
+                    <span className="font-mono font-semibold">
+                      {f.points}/{f.max}
+                    </span>
                   </div>
                   <div className="h-1.5 rounded-full bg-[#2B241D] overflow-hidden">
-                    <div className="h-full bg-[#E07A5F]" style={{ width: `${f.max ? Math.min(100, (f.points / f.max) * 100) : 0}%` }} />
+                    <div
+                      className="h-full bg-[#E07A5F]"
+                      style={{ width: `${f.max ? Math.min(100, (f.points / f.max) * 100) : 0}%` }}
+                    />
                   </div>
                 </div>
               ))}

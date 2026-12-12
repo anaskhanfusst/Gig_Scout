@@ -8,6 +8,7 @@ import { useAuth } from '../hooks/useAuth.tsx';
 import { useDb } from '../services/mockDb.ts';
 import { notificationService } from '../services/marketplaceServices.ts';
 import { Avatar } from '../components/ui/index.tsx';
+import { BrandLogoBadge } from '../components/BrandLogo.tsx';
 
 export const CustomerLayout: React.FC = () => {
   const { session, logout } = useAuth();
@@ -36,9 +37,7 @@ export const CustomerLayout: React.FC = () => {
       <header className="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-[#E6DDD0]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
           <button onClick={() => navigate('/c')} className="flex items-center gap-2.5 cursor-pointer shrink-0">
-            <div className="w-8 h-8 rounded-lg bg-[#E07A5F] text-white font-serif font-bold flex items-center justify-center">
-              G
-            </div>
+            <BrandLogoBadge size="md" light />
             <div className="text-left">
               <div className="font-bold text-sm text-[#2B241D] leading-tight">Gig Scout</div>
               <div className="text-[10px] text-[#7A6E62]">Hire Developers</div>

@@ -1,6 +1,7 @@
 import React from 'react';
-import { X, Check, ArrowRight, Sparkles, Star, Smartphone, Zap, ShieldCheck } from 'lucide-react';
+import { X, Check, ArrowRight, Star, Smartphone, Zap, ShieldCheck } from 'lucide-react';
 import { LibraryWebsite } from '../types.ts';
+import { BrandLogo } from './BrandLogo.tsx';
 
 interface TemplateComparisonModalProps {
   templates: LibraryWebsite[];
@@ -21,7 +22,7 @@ export const TemplateComparisonModal: React.FC<TemplateComparisonModalProps> = (
         {/* Modal Header */}
         <div className="px-6 py-4 bg-[#14110E] border-b border-[#26211C] flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <Sparkles className="w-4 h-4 text-[#E07A5F]" />
+            <BrandLogo className="w-5 h-5" />
             <h3 className="text-base font-bold text-[#F4EBD9] font-serif">
               Template & Design Architecture Comparison ({templates.length} Selected)
             </h3>

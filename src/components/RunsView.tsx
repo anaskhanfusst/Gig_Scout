@@ -11,6 +11,7 @@ import {
   ExternalLink,
   ChevronRight
 } from 'lucide-react';
+import { BrandLogo } from './BrandLogo.tsx';
 import { AutomationRun } from '../types.ts';
 
 interface RunsViewProps {
@@ -162,7 +163,7 @@ export const RunsView: React.FC<RunsViewProps> = ({
                   onClick={onViewPitchModal}
                   className="px-3 py-1 rounded bg-[#E07A5F] hover:bg-[#D46B50] text-[#12100E] text-xs font-semibold transition-all shadow-sm flex items-center gap-1.5"
                 >
-                  <Sparkles className="w-3 h-3" />
+                  <BrandLogo className="w-3.5 h-3.5" tone="dark" />
                   <span>Review Pitch Approval</span>
                 </button>
               )}

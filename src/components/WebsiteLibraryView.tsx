@@ -1,6 +1,5 @@
 import React, { useState } from 'react';
 import { 
-  Sparkles, 
   Search, 
   Filter, 
   Grid, 
@@ -26,6 +25,7 @@ import {
   CheckCircle2,
   Trash2
 } from 'lucide-react';
+import { BrandLogo } from './BrandLogo.tsx';
 import { 
   LibraryWebsite, 
   ReusableComponent, 
@@ -449,7 +449,7 @@ export const WebsiteLibraryView: React.FC<WebsiteLibraryViewProps> = ({
                         onClick={() => onUseAsStartingPoint(tpl)}
                         className="w-full py-2 rounded-lg bg-[#E07A5F] hover:bg-[#D46B50] text-[#12100E] font-semibold text-xs transition-all shadow-sm flex items-center justify-center gap-1.5 cursor-pointer"
                       >
-                        <Sparkles className="w-3.5 h-3.5" />
+                        <BrandLogo className="w-4 h-4" tone="dark" />
                         <span>Use as Starting Point</span>
                       </button>
                     </div>

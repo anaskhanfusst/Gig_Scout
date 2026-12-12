@@ -1,7 +1,6 @@
 import React, { useState } from 'react';
 import { 
   X, 
-  Sparkles, 
   Share2, 
   MessageSquare, 
   Send, 
@@ -13,6 +12,7 @@ import {
   CheckCircle2,
   RefreshCw
 } from 'lucide-react';
+import { BrandLogo } from './BrandLogo.tsx';
 import { LibraryWebsite } from '../types.ts';
 import { LiveWebsiteRenderer } from './LiveWebsiteRenderer.tsx';
 
@@ -239,7 +239,7 @@ export const ClientDemoPresentationModal: React.FC<ClientDemoPresentationModalPr
                       : 'bg-[#29221C] text-[#8C7F73] cursor-not-allowed'
                   }`}
                 >
-                  {isSubmitting ? <RefreshCw className="w-3.5 h-3.5 animate-spin" /> : <Sparkles className="w-3.5 h-3.5" />}
+                  {isSubmitting ? <RefreshCw className="w-3.5 h-3.5 animate-spin" /> : <BrandLogo className="w-4 h-4" tone={feedbackInput.trim() ? 'dark' : 'brand'} />}
                   <span>{isSubmitting ? 'Synthesizing Revisions...' : 'Apply AI Revisions (Create v' + (parseFloat(website.version) + 0.1).toFixed(1) + ')'}</span>
                 </button>
               </form>
