@@ -63,12 +63,13 @@ export default function App() {
               <Route index element={<FreelancerDashboardPage />} />
               <Route path="discover" element={<DiscoverBusinessesPage />} />
               <Route path="leads" element={<MyLeadsPage />} />
-              <Route path="pipeline" element={<PipelinePage />} />
+              <Route path="leads/:leadId" element={<MyLeadsPage />} />
+              <Route path="pipeline" element={<Navigate to="/f/leads" replace />} />
               <Route path="studio" element={<FreelancerStudioPage />} />
               <Route path="studio/:businessId" element={<FreelancerStudioPage />} />
               <Route path="library" element={<FreelancerLibraryPage />} />
-              <Route path="outreach" element={<FreelancerOutreachPage />} />
-              <Route path="outreach/:leadId" element={<FreelancerOutreachPage />} />
+              <Route path="outreach" element={<Navigate to="/f/leads" replace />} />
+              <Route path="outreach/:leadId" element={<MyLeadsPage />} />
               <Route path="inbox" element={<FreelancerInboxPage />} />
               <Route path="marketplace" element={<FreelancerMarketplacePage />} />
               <Route path="projects" element={<FreelancerProjectsPage />} />

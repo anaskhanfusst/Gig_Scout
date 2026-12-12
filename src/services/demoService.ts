@@ -166,6 +166,17 @@ export const demoService = {
           biz.status = biz.status === 'FOUND' || biz.status === 'GATHERED' ? 'BUILT' : biz.status;
           biz.updatedAt = nowIso();
         }
+        if (draft.leadMeta[businessId]) {
+          draft.leadMeta[businessId].saved = true;
+        } else if (biz) {
+          draft.leadMeta[businessId] = {
+            freelancerId,
+            websiteStatus: biz.hasWebsite ? 'WORKING' : 'NONE',
+            hasSocial: true,
+            hasPhotos: true,
+            saved: true,
+          };
+        }
         const existing = draft.demos.find((d) => d.businessId === businessId);
         if (existing) {
           const nextVer = (existing.versions[existing.versions.length - 1]?.version ?? 0) + 1;
@@ -209,6 +220,17 @@ export const demoService = {
           biz.website = structuredClone({ ...website, updatedAt: nowIso() });
           if (biz.status === 'FOUND' || biz.status === 'GATHERED') biz.status = 'BUILT';
           biz.updatedAt = nowIso();
+        }
+        if (draft.leadMeta[businessId]) {
+          draft.leadMeta[businessId].saved = true;
+        } else if (biz) {
+          draft.leadMeta[businessId] = {
+            freelancerId,
+            websiteStatus: biz.hasWebsite ? 'WORKING' : 'NONE',
+            hasSocial: true,
+            hasPhotos: true,
+            saved: true,
+          };
         }
         let demo = draft.demos.find((d) => d.businessId === businessId);
         if (!demo) {
@@ -272,6 +294,9 @@ export const demoService = {
           if (biz.website) biz.website.deployedUrl = `/demo/${slug}`;
           if (biz.status === 'FOUND' || biz.status === 'GATHERED' || biz.status === 'BUILT') biz.status = 'DEPLOYED';
           biz.updatedAt = nowIso();
+        }
+        if (draft.leadMeta[demo.businessId]) {
+          draft.leadMeta[demo.businessId].saved = true;
         }
         result = demo;
       });

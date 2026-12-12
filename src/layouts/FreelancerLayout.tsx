@@ -44,10 +44,8 @@ export const FreelancerLayout: React.FC = () => {
       items: [
         { to: '/f/discover', label: 'Find Businesses', icon: Compass },
         { to: '/f/leads', label: 'My Leads', icon: BookmarkCheck, badge: savedLeadsCount || undefined },
-        { to: '/f/pipeline', label: 'Pipeline', icon: GitCommitVertical },
         { to: '/f/studio', label: 'Website Studio', icon: Globe },
         { to: '/f/library', label: 'Website Library', icon: BrandLogo },
-        { to: '/f/outreach', label: 'Outreach', icon: Send },
         { to: '/f/inbox', label: 'Inbox & Follow-ups', icon: Inbox },
       ],
     },
@@ -73,11 +71,9 @@ export const FreelancerLayout: React.FC = () => {
     const p = location.pathname;
     if (p === '/f') return 'Freelancer Dashboard';
     if (p.startsWith('/f/discover')) return 'Business Discovery';
-    if (p.startsWith('/f/leads')) return 'My Selected Leads';
-    if (p.startsWith('/f/pipeline')) return 'Lead Pipeline';
+    if (p.startsWith('/f/leads')) return 'My Leads';
     if (p.startsWith('/f/studio')) return 'Website Studio';
     if (p.startsWith('/f/library')) return 'Website Library';
-    if (p.startsWith('/f/outreach')) return 'Client Outreach';
     if (p.startsWith('/f/inbox')) return 'Inbox & Follow-ups';
     if (p.startsWith('/f/marketplace')) return 'Marketplace Inbox';
     if (p.startsWith('/f/projects')) return 'Projects';

@@ -190,8 +190,8 @@ export const FreelancerStudioPage: React.FC = () => {
               <Eye className="w-3.5 h-3.5" /> Publish
             </button>
           )}
-          <button onClick={() => navigate(`/f/outreach/${activeLead.business.id}`)} className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#241E19] text-xs cursor-pointer">
-            <Send className="w-3.5 h-3.5 text-[#E07A5F]" /> Pitch
+          <button onClick={() => navigate(`/f/leads/${activeLead.business.id}`)} className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#241E19] text-xs cursor-pointer">
+            <Send className="w-3.5 h-3.5 text-[#E07A5F]" /> View in My Leads
           </button>
         </div>
       </div>

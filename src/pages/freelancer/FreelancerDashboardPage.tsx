@@ -55,8 +55,8 @@ export const FreelancerDashboardPage: React.FC = () => {
           <StatCard label="Discovered" value={leads.length} onClick={() => navigate('/f/discover')} />
           <StatCard label="Saved Leads" value={savedLeads.length} onClick={() => navigate('/f/leads')} />
           <StatCard label="Demos Built" value={demos.length} sub={`${published.length} published`} onClick={() => navigate('/f/studio')} />
-          <StatCard label="Emails Sent" value={sentEmails.length} onClick={() => navigate('/f/outreach')} />
-          <StatCard label="Interested" value={interested.length} onClick={() => navigate('/f/pipeline')} />
+          <StatCard label="Pitches Sent" value={sentEmails.length} onClick={() => navigate('/f/leads')} />
+          <StatCard label="Replied" value={interested.length} onClick={() => navigate('/f/leads')} />
           <StatCard label="Converted" value={converted.length} onClick={() => navigate('/f/clients')} />
         </div>
       </section>
@@ -104,12 +104,14 @@ export const FreelancerDashboardPage: React.FC = () => {
                     <div className="text-[11px] text-[#8C7F73] truncate">{business.category} · {business.city}</div>
                   </div>
                   <div className="flex items-center gap-2 shrink-0">
-                    <Badge tone={meta.websiteStatus === 'NONE' ? 'warning' : 'neutral'}>{meta.websiteStatus}</Badge>
+                    <Badge tone={business.hasWebsite && meta.websiteStatus !== 'NONE' ? 'success' : 'warning'}>
+                      {business.hasWebsite && meta.websiteStatus !== 'NONE' ? 'Has Website' : 'No Website'}
+                    </Badge>
                     <span className="text-xs font-mono font-bold text-[#E07A5F]">{computedScore}</span>
-                    <button onClick={() => navigate('/f/studio')} className="p-1.5 rounded-lg hover:bg-[#2B241D] text-[#C4B5A5] cursor-pointer" title="Open in Studio">
+                    <button onClick={() => navigate(`/f/studio/${business.id}`)} className="p-1.5 rounded-lg hover:bg-[#2B241D] text-[#C4B5A5] cursor-pointer" title="Open in Studio">
                       <Globe className="w-3.5 h-3.5" />
                     </button>
-                    <button onClick={() => navigate(`/f/outreach/${business.id}`)} className="p-1.5 rounded-lg hover:bg-[#2B241D] text-[#C4B5A5] cursor-pointer" title="Outreach">
+                    <button onClick={() => navigate(`/f/leads/${business.id}`)} className="p-1.5 rounded-lg hover:bg-[#2B241D] text-[#C4B5A5] cursor-pointer" title="Open in My Leads">
                       <Send className="w-3.5 h-3.5" />
                     </button>
                   </div>

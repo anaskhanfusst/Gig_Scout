@@ -84,6 +84,81 @@ export const outreachService = {
         ...(b.conversations || []),
         { id: uid('conv'), sender: 'agency', text, timestamp: nowIso() },
       ];
+      b.updatedAt = nowIso();
+    });
+  },
+
+  async sendDirectMessage(
+    businessId: string,
+    channel: 'WHATSAPP' | 'EMAIL',
+    subject: string,
+    body: string
+  ): Promise<void> {
+    return withDelay(() => {
+      updateDb((draft) => {
+        const biz = draft.businesses.find((x) => x.id === businessId);
+        if (!biz) throw new Error('Lead not found.');
+        const cleanSubject = subject.trim() || `Website concept for ${biz.name}`;
+        const cleanBody = body.trim();
+        if (!cleanBody) throw new Error('Please enter a message first.');
+
+        biz.pitch = {
+          subject: cleanSubject,
+          body: cleanBody,
+          previewUrl: biz.website?.deployedUrl || biz.pitch?.previewUrl,
+          status: 'SENT',
+          sentAt: nowIso(),
+        };
+
+        if (
+          biz.status === 'FOUND' ||
+          biz.status === 'GATHERED' ||
+          biz.status === 'BUILT' ||
+          biz.status === 'DEPLOYED'
+        ) {
+          biz.status = 'OUTREACH_SENT';
+        }
+
+        const prefix = channel === 'WHATSAPP' ? '[WhatsApp]' : `[Email: ${cleanSubject}]`;
+        biz.conversations = [
+          ...(biz.conversations || []),
+          {
+            id: uid('conv'),
+            sender: 'agency',
+            text: `${prefix}\n${cleanBody}`,
+            timestamp: nowIso(),
+          },
+        ];
+        biz.needsAction = false;
+        biz.updatedAt = nowIso();
+        if (draft.leadMeta[businessId]) {
+          draft.leadMeta[businessId].saved = true;
+        }
+      });
+    }, 220);
+  },
+
+  logClientReply(businessId: string, text: string) {
+    const clean = text.trim();
+    if (!clean) return;
+    updateDb((draft) => {
+      const biz = draft.businesses.find((x) => x.id === businessId);
+      if (!biz) return;
+      biz.conversations = [
+        ...(biz.conversations || []),
+        {
+          id: uid('conv'),
+          sender: 'owner',
+          text: clean,
+          timestamp: nowIso(),
+        },
+      ];
+      if (biz.status !== 'CONVERTED') {
+        biz.status = 'RESPONDED';
+      }
+      biz.lastRepliedAt = 'Just now';
+      biz.needsAction = true;
+      biz.updatedAt = nowIso();
     });
   },
 

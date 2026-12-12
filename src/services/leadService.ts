@@ -1071,4 +1071,12 @@ export const leadService = {
       }
     });
   },
+
+  unsaveLead(businessId: string) {
+    updateDb((draft) => {
+      if (draft.leadMeta[businessId]) {
+        draft.leadMeta[businessId].saved = false;
+      }
+    });
+  },
 };
