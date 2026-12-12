@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Gig Scout - Autonomous Web Agency Platform</title>
+    <meta name="description" content="AI-powered digital agency operating system to discover leads, generate bespoke websites, deploy to hosting, run automated outreach, and manage client billing." />
+    <meta property="og:title" content="Gig Scout - Autonomous Web Agency Platform" />
+    <meta property="og:description" content="AI-powered digital agency operating system to discover leads, generate bespoke websites, deploy to hosting, run automated outreach, and manage client billing." />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Playfair+Display:ital,wght@0,500;0,600;1,400&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  </head>
+  <body style="background-color: #12100E; color: #F4EBD9; margin: 0;">
+    <div id="root"></div>
+    <script>
+      window.addEventListener('error', function(e) {
+        fetch('/api/client-beacon', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ type: 'error', message: e.message, filename: e.filename, lineno: e.lineno })
+        }).catch(function(){});
+      });
+      window.addEventListener('unhandledrejection', function(e) {
+        fetch('/api/client-beacon', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ type: 'unhandledrejection', reason: String(e.reason) })
+        }).catch(function(){});
+      });
+    </script>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
+

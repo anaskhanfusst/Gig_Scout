@@ -1,0 +1,6 @@
+{
+  "name": "AuraOS - Autonomous Web Agency Platform",
+  "description": "AI-powered digital agency operating system to discover leads, generate bespoke websites, deploy to hosting, run automated outreach, and manage client billing.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

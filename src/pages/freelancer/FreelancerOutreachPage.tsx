@@ -1,0 +1,378 @@
+import React, { useEffect, useState } from 'react';
+import { useParams, useNavigate } from 'react-router-dom';
+import { CheckCircle2, Send, Sparkles, Clock } from 'lucide-react';
+import confetti from 'canvas-confetti';
+import { useAuth } from '../../hooks/useAuth.tsx';
+import { useToast } from '../../hooks/useToast.tsx';
+import { useDb } from '../../services/mockDb.ts';
+import { leadService } from '../../services/leadService.ts';
+import { outreachService } from '../../services/outreachService.ts';
+import { demoService } from '../../services/demoService.ts';
+import { crmService } from '../../services/crmService.ts';
+import { adminService } from '../../services/adminService.ts';
+import { WebsiteLibraryView } from '../../components/WebsiteLibraryView.tsx';
+import { WebsitePreviewWorkspace } from '../../components/WebsitePreviewWorkspace.tsx';
+import { TemplateComparisonModal } from '../../components/TemplateComparisonModal.tsx';
+import { ClientDemoPresentationModal } from '../../components/ClientDemoPresentationModal.tsx';
+import { ResponsiveAuditModal } from '../../components/ResponsiveAuditModal.tsx';
+import { ClientsBillingView } from '../../components/ClientsBillingView.tsx';
+import { InvoiceModal } from '../../components/InvoiceModal.tsx';
+import { InboxView } from '../../components/InboxView.tsx';
+import { SettingsView } from '../../components/SettingsView.tsx';
+import type { Invoice, LibraryWebsite, TemplateStatus } from '../../types/index.ts';
+import { Badge, EmptyState } from '../../components/ui/index.tsx';
+
+export const FreelancerOutreachPage: React.FC = () => {
+  const { leadId } = useParams();
+  const navigate = useNavigate();
+  const { session } = useAuth();
+  const { toast } = useToast();
+  useDb();
+  const fpId = session!.freelancerProfile!.id;
+  const leads = leadService.listForFreelancer(fpId);
+  const active = leads.find((l) => l.business.id === leadId) || leads[0];
+
+  const [subject, setSubject] = useState('');
+  const [body, setBody] = useState('');
+  const [drafting, setDrafting] = useState(false);
+  const [sending, setSending] = useState(false);
+
+  useEffect(() => {
+    setSubject(active?.business.pitch?.subject || '');
+    setBody(active?.business.pitch?.body || '');
+  }, [active?.business.id, active?.business.pitch?.subject, active?.business.pitch?.body]);
+
+  if (!active) {
+    return (
+      <div className="p-6 max-w-4xl mx-auto">
+        <EmptyState title="No leads to contact" description="Discover and select a business first." action={<button onClick={() => navigate('/f/discover')} className="px-4 py-2 rounded-lg bg-[#E07A5F] text-[#12100E] text-xs font-bold cursor-pointer">Find Businesses</button>} />
+      </div>
+    );
+  }
+
+  const pitchStatus = active.business.pitch?.status || 'NONE';
+
+  const handleDraft = async () => {
+    setDrafting(true);
+    try {
+      const p = await outreachService.draftPitch(active.business.id, session!.user.name);
+      setSubject(p.subject);
+      setBody(p.body);
+      toast('Personalized draft created (requires approval before sending)', 'success');
+    } catch (err: any) {
+      toast(err.message, 'error');
+    } finally {
+      setDrafting(false);
+    }
+  };
+
+  const handleApprove = () => {
+    outreachService.saveDraft(active.business.id, subject, body);
+    outreachService.approvePitch(active.business.id);
+    toast('Outreach approved — ready to send', 'success');
+  };
+
+  const handleSend = async () => {
+    setSending(true);
+    try {
+      await outreachService.sendPitch(active.business.id, subject, body);
+      toast('Mock email sent and logged to conversation history!', 'success');
+    } catch (err: any) {
+      toast(err.message, 'error');
+    } finally {
+      setSending(false);
+    }
+  };
+
+  const handleFollowUp = () => {
+    outreachService.scheduleFollowUp(
+      active.business.id,
+      3,
+      `Following up: ${active.business.name}`,
+      `Hi,\n\nJust checking if you had a chance to view the website preview I shared.\n\nBest,\n${session!.user.name}`
+    );
+    toast('Follow-up added to Inbox queue', 'success');
+  };
+
+  return (
+    <div className="p-4 sm:p-6 max-w-5xl mx-auto space-y-5">
+      <div className="rounded-xl bg-[#201A14] border border-[#E07A5F]/30 px-4 py-2.5 text-xs text-[#E5D7C3]">
+        <strong>Approval required:</strong> AI/mock drafts never send automatically. Edit, click <strong>Approve</strong>, then <strong>Send</strong>. (Simulated — no real email is sent.)
+      </div>
+
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <select value={active.business.id} onChange={(e) => navigate(`/f/outreach/${e.target.value}`)} className="px-3 py-2 rounded-lg bg-[#181512] border border-[#2B241D] text-xs font-medium">
+          {leads.map((l) => (
+            <option key={l.business.id} value={l.business.id}>{l.business.name} ({l.business.status})</option>
+          ))}
+        </select>
+        <Badge tone={pitchStatus === 'SENT' ? 'success' : pitchStatus === 'APPROVED' ? 'info' : 'warning'}>
+          Status: {pitchStatus}
+        </Badge>
+      </div>
+
+      <div className="rounded-2xl bg-[#181512] border border-[#2B241D] p-5 space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <div className="text-sm font-semibold">To: {active.business.email || active.business.name}</div>
+            <div className="text-[11px] text-[#8C7F73]">{active.business.category} · {active.business.location}</div>
+          </div>
+          <button onClick={handleDraft} disabled={drafting} className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#241E19] hover:bg-[#332A22] text-xs font-medium cursor-pointer disabled:opacity-60">
+            <Sparkles className="w-3.5 h-3.5 text-[#E07A5F]" /> {drafting ? 'Drafting...' : 'Generate Draft'}
+          </button>
+        </div>
+
+        <div>
+          <label className="block text-[11px] text-[#8C7F73] mb-1">Subject</label>
+          <input
+            value={subject}
+            onChange={(e) => {
+              setSubject(e.target.value);
+              outreachService.saveDraft(active.business.id, e.target.value, body);
+            }}
+            className="w-full px-3 py-2 rounded-lg bg-[#12100E] border border-[#332A22] text-xs"
+            placeholder="Email subject line..."
+          />
+        </div>
+        <div>
+          <label className="block text-[11px] text-[#8C7F73] mb-1">Message Body</label>
+          <textarea
+            value={body}
+            onChange={(e) => {
+              setBody(e.target.value);
+              outreachService.saveDraft(active.business.id, subject, e.target.value);
+            }}
+            rows={8}
+            className="w-full px-3 py-2 rounded-lg bg-[#12100E] border border-[#332A22] text-xs leading-relaxed"
+            placeholder="Generate a draft or write your personalized outreach message..."
+          />
+        </div>
+
+        <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[#241E19]">
+          <button onClick={handleFollowUp} className="flex items-center gap-1.5 px-3 py-2 rounded-lg bg-[#241E19] text-xs text-[#C4B5A5] cursor-pointer">
+            <Clock className="w-3.5 h-3.5" /> Schedule Follow-up
+          </button>
+          <div className="flex gap-2">
+            <button onClick={handleApprove} disabled={!subject.trim() || !body.trim()} className="flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#63B3ED]/20 text-[#63B3ED] border border-[#63B3ED]/40 text-xs font-semibold cursor-pointer disabled:opacity-40">
+              <CheckCircle2 className="w-3.5 h-3.5" /> Approve
+            </button>
+            <button onClick={handleSend} disabled={sending || pitchStatus !== 'APPROVED'} className="flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#E07A5F] text-[#12100E] text-xs font-bold cursor-pointer disabled:opacity-40" title={pitchStatus !== 'APPROVED' ? 'Approve first' : 'Send'}>
+              <Send className="w-3.5 h-3.5" /> {sending ? 'Sending...' : 'Send Email'}
+            </button>
+          </div>
+        </div>
+      </div>
+
+      {/* Conversation history */}
+      <div className="rounded-2xl bg-[#181512] border border-[#2B241D] p-5 space-y-3">
+        <h3 className="text-sm font-semibold">Conversation History</h3>
+        {(active.business.conversations || []).length === 0 ? (
+          <p className="text-xs text-[#8C7F73]">No messages sent or received yet.</p>
+        ) : (
+          <div className="space-y-2">
+            {(active.business.conversations || []).map((c) => (
+              <div key={c.id} className={`p-3 rounded-xl text-xs whitespace-pre-wrap ${c.sender === 'agency' ? 'bg-[#261E18] border border-[#E07A5F]/20' : 'bg-[#201B16] border border-[#2B241D]'}`}>
+                <div className="text-[10px] font-mono uppercase text-[#8C7F73] mb-1">{c.sender} · {new Date(c.timestamp).toLocaleString()}</div>
+                {c.text}
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+};
+
+/* ----- Wrappers preserving existing Freelancer components via services ----- */
+
+export const FreelancerLibraryPage: React.FC = () => {
+  const db = useDb();
+  const { toast } = useToast();
+  const navigate = useNavigate();
+  const [preview, setPreview] = useState<LibraryWebsite | null>(null);
+  const [compare, setCompare] = useState<LibraryWebsite[] | null>(null);
+  const [present, setPresent] = useState<LibraryWebsite | null>(null);
+  const [audit, setAudit] = useState<LibraryWebsite | null>(null);
+
+  return (
+    <>
+      <WebsiteLibraryView
+        websites={db.libraryWebsites}
+        components={db.reusableComponents}
+        designSystems={db.designSystems}
+        knowledgeItems={db.knowledgeItems}
+        onOpenPreview={setPreview}
+        onOpenDemoPresentation={setPresent}
+        onUseAsStartingPoint={async (tpl) => {
+          await demoService.cloneLibraryTemplate(tpl);
+          toast(`Cloned "${tpl.name}" into your library`, 'success');
+        }}
+        onToggleFavorite={(id) => demoService.toggleFavorite(id)}
+        onUpdateStatus={(id, st: TemplateStatus) => {
+          demoService.updateLibraryStatus(id, st);
+          toast(`Status updated to ${st}`, 'success');
+        }}
+        onOpenCompareModal={setCompare}
+        onOpenResponsiveAudit={setAudit}
+      />
+      {preview && (
+        <WebsitePreviewWorkspace
+          website={preview}
+          onClose={() => setPreview(null)}
+          onEditInStudio={() => {
+            setPreview(null);
+            navigate('/f/studio');
+          }}
+        />
+      )}
+      {compare && (
+        <TemplateComparisonModal
+          templates={compare}
+          onClose={() => setCompare(null)}
+          onSelectStartingPoint={async (t) => {
+            setCompare(null);
+            await demoService.cloneLibraryTemplate(t);
+            toast(`Cloned "${t.name}"`, 'success');
+          }}
+        />
+      )}
+      {present && (
+        <ClientDemoPresentationModal
+          website={present}
+          onClose={() => setPresent(null)}
+          onSubmitFeedback={async (id, fb) => {
+            const updated = await demoService.submitLibraryFeedback(id, fb);
+            setPresent(updated);
+            toast(`Saved revision v${updated.version}`, 'success');
+          }}
+          onDeployLive={() => {
+            setPresent((p) => (p ? { ...p, status: 'PUBLISHED' } : null));
+            toast('Marked as published (mock)', 'success');
+          }}
+        />
+      )}
+      {audit && (
+        <ResponsiveAuditModal
+          website={audit}
+          onClose={() => setAudit(null)}
+          onAutoFixApplied={() => toast('Audit check complete', 'success')}
+        />
+      )}
+    </>
+  );
+};
+
+export const FreelancerClientsPage: React.FC = () => {
+  const { session } = useAuth();
+  const db = useDb();
+  const { toast } = useToast();
+  const navigate = useNavigate();
+  const fpId = session!.freelancerProfile!.id;
+  const myBusinesses = leadService.listForFreelancer(fpId).map((l) => l.business);
+  const myIds = new Set(myBusinesses.map((b) => b.id));
+  const myInvoices = db.invoices.filter((i) => myIds.has(i.businessId));
+  const [activeInvoice, setActiveInvoice] = useState<Invoice | null>(null);
+
+  return (
+    <>
+      <ClientsBillingView
+        businesses={myBusinesses}
+        invoices={myInvoices}
+        settings={db.settings}
+        onOpenInvoice={setActiveInvoice}
+        onCreateNewInvoice={async (biz) => {
+          const price = db.settings.defaultCurrency === 'PKR' ? 140000 : 500;
+          const inv = await crmService.convertToClient(biz, price, db.settings.defaultCurrency);
+          setActiveInvoice(inv);
+          confetti({ particleCount: 70, spread: 60, origin: { y: 0.6 } });
+          toast(`${biz.name} converted to client & invoice created`, 'success');
+        }}
+        onViewSite={(biz) => navigate(`/f/studio/${biz.id}`)}
+      />
+      {activeInvoice && (
+        <InvoiceModal
+          invoice={activeInvoice}
+          onClose={() => setActiveInvoice(null)}
+          onMarkPaid={(id) => {
+            crmService.markInvoicePaid(id);
+            setActiveInvoice((p) => (p ? { ...p, status: 'PAID' } : null));
+            toast('Invoice marked as paid', 'success');
+          }}
+        />
+      )}
+    </>
+  );
+};
+
+export const FreelancerInboxPage: React.FC = () => {
+  const { session } = useAuth();
+  const db = useDb();
+  const { toast } = useToast();
+  const navigate = useNavigate();
+  const fpId = session!.freelancerProfile!.id;
+  const myBusinesses = leadService.listForFreelancer(fpId).map((l) => l.business);
+  const myIds = new Set(myBusinesses.map((b) => b.id));
+  const followUps = db.followUps.filter((f) => myIds.has(f.businessId) || myIds.size === 0 ? myIds.has(f.businessId) : false);
+
+  return (
+    <InboxView
+      businesses={myBusinesses}
+      followUps={followUps}
+      onSendReply={(bizId, text) => {
+        outreachService.sendReply(bizId, text);
+        toast('Reply logged (mock)', 'success');
+      }}
+      onFollowUpAction={(id, action, body) => {
+        outreachService.followUpAction(id, action, body);
+        toast(`Follow-up ${action}d`, 'info');
+      }}
+      onViewSite={(biz) => navigate(`/f/studio/${biz.id}`)}
+    />
+  );
+};
+
+export const FreelancerSettingsPage: React.FC = () => {
+  const db = useDb();
+  const { toast } = useToast();
+  const w = db.scoringWeights;
+
+  const setWeight = (k: keyof typeof w, v: number) => {
+    adminService.updateScoringWeights({ ...w, [k]: v });
+  };
+
+  return (
+    <div className="space-y-6 pb-10">
+      <SettingsView
+        settings={db.settings}
+        onUpdateSettings={(patch) => {
+          crmService.updateSettings(patch);
+          toast('Settings saved', 'success');
+        }}
+      />
+      <div className="max-w-4xl mx-auto px-4 sm:px-8">
+        <div className="rounded-2xl bg-[#181512] border border-[#2B241D] p-5 space-y-4">
+          <h3 className="text-sm font-semibold">Digital Opportunity Score Weights</h3>
+          <p className="text-xs text-[#8C7F73]">Adjust how discovered businesses are prioritized. Changes update scores immediately.</p>
+          <div className="grid sm:grid-cols-2 gap-4">
+            {(Object.keys(w) as Array<keyof typeof w>).map((k) => (
+              <label key={k} className="space-y-1 text-xs">
+                <div className="flex justify-between">
+                  <span className="capitalize text-[#C4B5A5]">{k.replace(/([A-Z])/g, ' $1')}</span>
+                  <span className="font-mono text-[#E07A5F]">{w[k]}</span>
+                </div>
+                <input
+                  type="range"
+                  min={0}
+                  max={50}
+                  value={w[k]}
+                  onChange={(e) => setWeight(k, Number(e.target.value))}
+                  className="w-full accent-[#E07A5F]"
+                />
+              </label>
+            ))}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};

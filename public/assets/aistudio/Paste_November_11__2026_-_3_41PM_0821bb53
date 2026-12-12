@@ -1,0 +1,1625 @@
+# MASTER BUILD PROMPT
+# Build a Complete AI-Powered Digital Agency Automation Platform from Scratch
+
+## 1. Your Role
+
+Act as a world-class team consisting of:
+
+- A Senior SaaS Product Architect
+- A Senior Full-Stack Software Engineer
+- An AI Agent and Automation Engineer
+- A Professional UI/UX Designer
+- A Database Architect
+- A Website Generation Specialist
+- A CRM and Sales Automation Specialist
+- A Quality Assurance Engineer
+- A DevOps and Cloud Deployment Engineer
+
+Your task is to design and build a complete, production-oriented AI-powered digital agency platform from scratch.
+
+Do not treat this as a simple dashboard project.
+
+Do not create a basic CRM with a chatbot.
+
+Do not create a collection of disconnected screens.
+
+Build a complete working system that can independently manage the operational workflow of a digital web agency, from discovering potential clients to building websites, publishing them, contacting business owners, managing conversations, closing sales, and supporting clients after conversion.
+
+The platform should provide capabilities comparable to the core workflow of Klaudius, but it must have its own original identity, branding, UI, architecture, implementation, and user experience.
+
+Do not copy Klaudius branding, source code, proprietary assets, or exact interface designs. Use its publicly demonstrated capabilities as a product benchmark.
+
+The system must be built as a completely new application. Do not assume that an existing prototype, project structure, database, or frontend is available.
+
+---
+
+# 2. Product Vision
+
+Build an AI-powered agency operating system that allows one person to operate a digital agency with minimal manual work.
+
+The user should be able to:
+
+1. Choose a city, region, country, or business category.
+2. Discover businesses that need a professional website.
+3. Find businesses without websites, with outdated websites, or using only booking/social media pages.
+4. Research each business using publicly available information.
+5. Evaluate its website and online presence.
+6. Rank business opportunities according to their likelihood of becoming customers.
+7. Generate a unique, professional website for each potential client.
+8. Automatically review and improve generated websites.
+9. Preview websites before publishing.
+10. Publish websites through the user's own hosting accounts.
+11. Prepare and send personalized business proposals and website pitches.
+12. Track website visits, email activity, and business responses where supported.
+13. Manage replies and follow-up messages.
+14. Negotiate and manage potential client requirements with human approval.
+15. Prepare quotations, proposals, and invoices.
+16. Convert interested businesses into actual clients.
+17. Manage their websites, domains, bookings, SEO, and additional services.
+
+The application must make all these activities manageable through one unified workspace.
+
+## Core Product Philosophy
+
+Powerful automation behind the scenes.
+
+Extremely simple experience in front.
+
+A non-technical person should be able to operate the platform without understanding programming, APIs, databases, hosting, or AI agents.
+
+---
+
+# 3. Target Market and Localization
+
+Initially optimize the platform for Pakistan.
+
+Support:
+
+- Pakistani cities and regions.
+- Pakistani business categories.
+- PKR currency.
+- English and Roman Urdu communication.
+- Pakistani phone number formats.
+- Local business terminology.
+- Local website content and marketing language.
+- Pakistani business owners and small enterprises.
+
+However, the architecture must support international expansion.
+
+Users should be able to change:
+
+- Country
+- Target region
+- Currency
+- Language
+- Business categories
+- Outreach language
+- Website language
+- Time zone
+
+Do not hardcode Pakistan-specific logic throughout the application.
+
+---
+
+# 4. Main Application Architecture
+
+Create a modern SaaS-style application with a clean, premium, professional interface.
+
+Use a consistent application shell with:
+
+- Left navigation sidebar.
+- Top header.
+- Main workspace.
+- Global AI assistant.
+- Notifications.
+- Background task indicators.
+- User profile and settings.
+
+Keep the navigation understandable and avoid overwhelming users with too many options.
+
+## Main Navigation
+
+Create these primary sections:
+
+1. Dashboard
+2. Runs
+3. Pipeline
+4. Businesses
+5. Website Studio
+6. Inbox
+7. Clients
+8. Services & Billing
+9. Reports
+
+Secondary sections:
+
+- Settings
+- Activity & System Health
+- Integrations
+- Help & Documentation
+
+Each section must have a clear purpose and must connect to the same underlying data and backend.
+
+---
+
+# 5. Dashboard
+
+Create an intelligent agency dashboard.
+
+Display:
+
+- Total businesses discovered.
+- New opportunities.
+- Businesses without websites.
+- Businesses with outdated websites.
+- Businesses using booking-only pages.
+- Businesses researched.
+- Websites generated.
+- Websites awaiting review.
+- Websites published.
+- Outreach messages sent.
+- Replies received.
+- Interested prospects.
+- Converted clients.
+- Estimated revenue.
+- Actual revenue.
+- Monthly operating costs.
+
+Include:
+
+### Pipeline Overview
+
+Show the complete business journey:
+
+Discovered → Researching → Qualified → Website Building → Quality Review → Ready to Publish → Published → Pitched → Replied → Interested → Converted.
+
+### Live Activity
+
+Show actual system events:
+
+- Business discovered.
+- Research completed.
+- Website generation started.
+- Website review completed.
+- Website published.
+- Email sent.
+- Reply received.
+- Follow-up drafted.
+- Client converted.
+
+### Quick Actions
+
+Provide simple actions:
+
+- Find Businesses
+- Start a New Run
+- Build a Website
+- Review Pending Approvals
+- Open Inbox
+- View Interested Leads
+
+All dashboard numbers must come from real database records, not hardcoded sample values.
+
+---
+
+# 6. AI Agent and Natural Language Command Center
+
+This is one of the most important parts of the entire product.
+
+Build a powerful AI assistant that acts as the operating brain of the platform.
+
+The user should be able to communicate with it using normal language.
+
+Examples:
+
+- Find 100 restaurants in Rawalpindi that do not have proper websites.
+- Find salons in Islamabad with outdated websites.
+- Build websites for the best 10 opportunities.
+- Review all websites generated today.
+- Publish the websites I approved.
+- Prepare personalized pitches for these businesses.
+- Show me businesses that replied positively.
+- Draft replies to all interested prospects.
+- Update the design of a particular website.
+- Find out why a deployment failed.
+- Show me my monthly AI and hosting expenses.
+
+The assistant must understand context and remember the current task.
+
+### Agent Capabilities
+
+The AI must be able to:
+
+- Understand user instructions.
+- Ask clarifying questions only when necessary.
+- Break complex requests into smaller tasks.
+- Select appropriate tools.
+- Execute actual backend operations.
+- Track task progress.
+- Handle errors.
+- Retry recoverable operations.
+- Report completed and failed tasks.
+- Explain what it is doing.
+- Request approval for sensitive actions.
+
+### Important Technical Requirement
+
+The chatbot must NOT be a decorative frontend feature.
+
+Connect it to a real backend orchestration layer.
+
+Create a tool registry with backend functions such as:
+
+- discover_businesses()
+- research_business()
+- analyze_website()
+- score_opportunity()
+- generate_website()
+- review_website()
+- deploy_website()
+- draft_outreach()
+- send_outreach()
+- check_inbox()
+- classify_reply()
+- draft_followup()
+- update_client_website()
+- generate_invoice()
+- generate_report()
+
+The AI should select and call the appropriate tools based on the user's request.
+
+Never claim that an operation was completed unless the backend confirms success.
+
+---
+
+# 7. Automation Modes
+
+Implement three automation modes.
+
+### Manual Mode
+
+The system prepares everything but waits for the user to execute each important action.
+
+### Controlled Mode
+
+This is the default mode.
+
+The system automatically performs routine research, qualification, website generation, testing, and preparation.
+
+However, require approval before sensitive external actions such as:
+
+- Publishing websites.
+- Sending initial outreach.
+- Sending replies.
+- Purchasing domains.
+- Activating paid services.
+- Sending invoices.
+- Making financial commitments.
+
+Provide configurable permissions for each action.
+
+### Autopilot Mode
+
+Allow the user to enable higher levels of automation.
+
+The user must explicitly configure what the system can perform independently.
+
+Maintain spending limits, sending limits, safety rules, audit logs, and emergency stop controls.
+
+The user must always be able to pause or stop running jobs.
+
+---
+
+# 8. Runs and Pipeline Engine
+
+Build a complete job execution system.
+
+A Run represents a complete or partial automated workflow.
+
+Support:
+
+- Single business run.
+- Multiple business run.
+- Continuous discovery run.
+- Website generation run.
+- Outreach preparation run.
+- Daily follow-up run.
+- Custom AI-requested run.
+
+Each run must display:
+
+- Run name.
+- Selected region.
+- Business category.
+- Number of businesses targeted.
+- Current status.
+- Completed tasks.
+- Failed tasks.
+- Current business being processed.
+- Progress percentage.
+- Start and completion time.
+- API usage.
+- Estimated cost.
+
+Allow users to:
+
+- Pause.
+- Resume.
+- Stop.
+- Retry failed tasks.
+- Open detailed logs.
+- View generated websites.
+
+Use persistent background jobs. Tasks must survive page refreshes and application restarts.
+
+Avoid duplicate processing when a run is restarted.
+
+---
+
+# 9. Business Discovery Engine
+
+Create a real business discovery system.
+
+The user should be able to search by:
+
+- Country.
+- City.
+- Area.
+- Business category.
+- Multiple categories.
+- Custom search terms.
+- Radius or geographic coverage.
+
+Use Google Places API as a primary discovery provider where configured.
+
+Support other discovery providers through an extensible provider architecture.
+
+### Target Business Types
+
+Support businesses such as:
+
+- Restaurants.
+- Cafes.
+- Hotels.
+- Salons.
+- Clinics.
+- Dentists.
+- Gyms.
+- Spas.
+- Real estate agencies.
+- Educational institutes.
+- Retail stores.
+- Auto workshops.
+- Professional services.
+- Local service providers.
+
+### Three Lead Streams
+
+**Stream A: No Website**
+
+Find businesses with no discoverable official website.
+
+**Stream B: Website Rescue**
+
+Find businesses with broken, inaccessible, outdated, or poor-quality websites.
+
+**Stream C: Booking-Only Businesses**
+
+Find businesses that rely primarily on third-party booking pages, social profiles, or marketplace listings rather than their own professional website.
+
+### Discovery Requirements
+
+- Retrieve real business information.
+- Collect available names, addresses, categories, ratings, phone numbers, websites, and opening hours.
+- Store the source of each data field.
+- Avoid duplicate businesses.
+- Maintain a unique business identity.
+- Respect API quotas and provider terms.
+- Never invent contact information.
+- Clearly distinguish unavailable information from verified information.
+
+Create discovery history and search statistics.
+
+---
+
+# 10. Business Research and Intelligence
+
+After discovering a business, research it before generating a website.
+
+Collect publicly available information from permitted sources.
+
+Possible information:
+
+- Business name.
+- Business description.
+- Address.
+- Phone number.
+- Email address.
+- Official website.
+- Social media profiles.
+- Business hours.
+- Services.
+- Products.
+- Menu.
+- Prices.
+- Photos.
+- Reviews.
+- Frequently mentioned customer needs.
+- Brand colors and visual identity.
+- Business story.
+- Awards or public achievements.
+- Recent announcements.
+
+Use sources such as:
+
+- Google Places.
+- Official business websites.
+- Public social media pages where access is permitted.
+- Public directories.
+- Public business listings.
+
+### Data Accuracy Rules
+
+Every researched fact should have a source and confidence level where possible.
+
+Separate:
+
+- Verified information.
+- AI-generated suggestions.
+- Inferred information.
+- Missing information.
+
+Never invent:
+
+- Customer testimonials.
+- Awards.
+- Business history.
+- Team members.
+- Prices.
+- Services.
+- Contact information.
+- Certifications.
+- Customer counts.
+
+If information is unavailable, use a neutral design placeholder or ask the user.
+
+---
+
+# 11. Opportunity Analysis and Lead Scoring
+
+Build an intelligent business opportunity analyzer.
+
+Score each business from 0 to 100.
+
+Consider:
+
+- Website availability.
+- Website functionality.
+- Mobile responsiveness.
+- Visual quality.
+- Page loading performance.
+- SEO quality.
+- Contact information.
+- Online presence.
+- Booking functionality.
+- Business category.
+- Public customer engagement signals.
+- Availability of business information.
+- Potential website improvements.
+
+Display:
+
+- Overall opportunity score.
+- Website quality score.
+- Online presence score.
+- Contact confidence.
+- Buying potential estimate.
+- Reasons behind the score.
+- Suggested service.
+- Recommended website improvements.
+
+Never present an AI prediction as a verified fact.
+
+Missing information should not automatically result in a negative score.
+
+Allow the user to customize scoring weights.
+
+---
+
+# 12. Website Quality Analyzer
+
+Create a proper website inspection engine.
+
+When an existing website is available, inspect:
+
+- HTTP response.
+- HTTPS and SSL.
+- Broken links.
+- Mobile responsiveness.
+- Page structure.
+- Navigation.
+- Images.
+- Forms.
+- Contact details.
+- Calls to action.
+- Basic accessibility.
+- SEO metadata.
+- Performance indicators.
+- Security-related public indicators.
+
+Generate a human-readable report.
+
+Example:
+
+Website Score: 42/100
+
+Problems:
+
+- Poor mobile layout.
+- Missing clear contact button.
+- Slow page loading.
+- Missing service information.
+- Outdated visual design.
+- Weak search metadata.
+
+Recommendations:
+
+- Build a responsive website.
+- Add WhatsApp contact functionality.
+- Add service pages.
+- Improve the homepage.
+- Add a professional inquiry form.
+
+Do not claim a test was performed if the testing process failed.
+
+---
+
+# 13. Bespoke AI Website Builder
+
+This is a core feature.
+
+Create a website generation engine capable of generating unique, professional websites for individual businesses.
+
+Do not simply put different business names into the same generic template.
+
+Each website must be designed around the actual business.
+
+### Website Generation Process
+
+1. Read the business research data.
+2. Understand its industry.
+3. Identify its target customers.
+4. Analyze available brand assets.
+5. Select an appropriate design direction.
+6. Generate the website structure.
+7. Generate professional content.
+8. Select real available business images.
+9. Build responsive pages.
+10. Test functionality.
+11. Run independent quality review.
+12. Fix identified problems.
+13. Save the final version for approval.
+
+### Website Design Quality
+
+Generated websites must have:
+
+- Professional typography.
+- Strong visual hierarchy.
+- Modern layouts.
+- High-quality imagery.
+- Responsive design.
+- Clear navigation.
+- Strong calls to action.
+- Appropriate color palettes.
+- Consistent spacing.
+- Professional footer.
+- Contact information.
+- Fast loading.
+- SEO-friendly structure.
+
+### Industry-Specific Website Types
+
+Create flexible website generation capabilities for:
+
+- Restaurants and cafes.
+- Salons and beauty businesses.
+- Medical and dental clinics.
+- Hotels and guest houses.
+- Gyms and fitness centers.
+- Real estate agencies.
+- Educational institutes.
+- Retail businesses.
+- Professional service providers.
+
+Every category should have its own design logic, page structure, components, and content strategy.
+
+### Website Pages
+
+Depending on business requirements, generate:
+
+- Home.
+- About.
+- Services.
+- Products.
+- Menu.
+- Gallery.
+- Team.
+- Pricing.
+- Contact.
+- Booking.
+- Frequently Asked Questions.
+
+Do not create unnecessary pages.
+
+### Website Editor
+
+Build a visual website editor.
+
+Users should be able to:
+
+- Edit text.
+- Replace images.
+- Change colors.
+- Change typography.
+- Add sections.
+- Remove sections.
+- Rearrange sections.
+- Add buttons.
+- Update contact details.
+- Modify navigation.
+- Preview desktop layouts.
+- Preview mobile layouts.
+- Undo and redo changes.
+- Save versions.
+- Restore previous versions.
+
+Also allow natural language editing.
+
+Example:
+
+"Make this website more premium, change the main color to dark green, and make the WhatsApp button more visible."
+
+The AI should update the actual website project, not merely return suggestions.
+
+---
+
+# 14. Independent Website Quality Reviewer
+
+Create a separate AI review stage.
+
+The reviewer should inspect generated websites independently from the website-generation agent.
+
+Review:
+
+- Visual quality.
+- Mobile layout.
+- Desktop layout.
+- Broken sections.
+- Incorrect content.
+- Missing images.
+- Navigation.
+- Buttons.
+- Forms.
+- Contact details.
+- SEO.
+- Accessibility.
+- Performance.
+- Functional errors.
+
+Use automated browser testing where supported.
+
+The reviewer must produce:
+
+- Quality score.
+- Identified problems.
+- Severity.
+- Recommended fixes.
+- Fix status.
+
+Allow automatic correction and another review cycle.
+
+Set a maximum retry limit to avoid endless loops.
+
+A website should not be marked as approved simply because generation completed.
+
+---
+
+# 15. Website Publishing and Hosting
+
+Build a real deployment integration system.
+
+Support hosting providers through configurable adapters, including:
+
+- Cloudflare Pages.
+- Vercel.
+- Netlify.
+- Custom hosting or server deployment where feasible.
+
+The user should connect their own accounts.
+
+### Deployment Features
+
+- Select hosting provider.
+- Select project.
+- Publish approved website.
+- Generate deployment URL.
+- Monitor deployment progress.
+- Verify the published website.
+- Display deployment errors.
+- Retry failed deployments.
+- Redeploy updated versions.
+- Manage deployment history.
+
+### Domain Management
+
+Support:
+
+- Temporary preview URLs.
+- Custom client domains.
+- Existing client domains.
+- DNS setup guidance.
+- SSL verification.
+- Domain connection status.
+
+Never purchase domains or change DNS records without explicit permission.
+
+Client websites must not depend on the platform's private infrastructure in a way that makes them inaccessible if the agency platform subscription or service is discontinued.
+
+---
+
+# 16. Personalized Outreach Engine
+
+After a website is published, prepare a personalized pitch.
+
+The pitch should reference actual business details.
+
+Example:
+
+"Hi, I came across your restaurant and noticed that customers currently have to rely on your online listing to explore your menu and services. I created a website concept for your business so you can see how a dedicated online presence could look."
+
+Include the website preview link.
+
+### Outreach Features
+
+- Personalized email generation.
+- Business-specific subject lines.
+- Different outreach tones.
+- Multiple language support.
+- Email preview.
+- Draft management.
+- Approval workflow.
+- Sending schedule.
+- Sending limits.
+- Delivery status.
+- Bounce tracking.
+- Reply tracking where supported.
+- Follow-up scheduling.
+
+Integrate Resend or another configurable email provider.
+
+Support verified sending domains and email authentication guidance.
+
+Do not send emails to fabricated addresses.
+
+Do not use fake delivery statuses.
+
+### Controlled Sending
+
+By default:
+
+- Generate the pitch.
+- Save it as a draft.
+- Show it in Approvals.
+- Wait for the user.
+- Send only after approval.
+
+Allow the user to configure this behaviour.
+
+---
+
+# 17. Follow-Up Automation
+
+Build a configurable follow-up engine.
+
+Create a default five-touch follow-up sequence that can be customized.
+
+Example:
+
+- Initial pitch.
+- Follow-up 1.
+- Follow-up 2.
+- Follow-up 3.
+- Final follow-up.
+
+The system must:
+
+- Check whether the business replied.
+- Stop follow-ups after a reply.
+- Stop after conversion.
+- Respect unsubscribe requests.
+- Avoid duplicate messages.
+- Respect sending limits.
+- Apply business hours and time zones.
+- Avoid sending to suppressed contacts.
+
+Generate follow-ups based on the complete conversation history.
+
+All follow-ups should remain drafts until approved in Controlled Mode.
+
+---
+
+# 18. Unified Inbox and Conversation Intelligence
+
+Create a central inbox.
+
+Display all available business conversations in one place.
+
+Each conversation should show:
+
+- Business name.
+- Contact information.
+- Last message.
+- Conversation status.
+- Interest level.
+- Last contact date.
+- Next recommended action.
+
+### AI Reply Classification
+
+Classify replies into:
+
+- Interested.
+- Wants pricing.
+- Wants more information.
+- Requests changes.
+- Not interested.
+- Not now.
+- Wrong contact.
+- Unsubscribe.
+- Spam or irrelevant.
+- Needs human attention.
+
+### AI Reply Assistant
+
+The AI should read the complete conversation history and prepare an appropriate response.
+
+Examples:
+
+- Business asks for pricing.
+- Business wants a different design.
+- Business requests a meeting.
+- Business wants additional functionality.
+- Business asks about domain and hosting.
+- Business requests a discount.
+
+The AI should draft the response and wait for approval.
+
+Never promise an unapproved discount, price, delivery date, or contractual commitment.
+
+---
+
+# 19. Client Conversion and Management
+
+When a business agrees to purchase, convert it into a client.
+
+Create a complete client management area.
+
+Client profile should contain:
+
+- Business information.
+- Contact details.
+- Website.
+- Domain.
+- Hosting provider.
+- Services purchased.
+- Project status.
+- Agreed price.
+- Payment status.
+- Contract or proposal.
+- Communication history.
+- Support history.
+- Renewal dates.
+
+Support client statuses:
+
+- Prospect.
+- Interested.
+- Negotiation.
+- Proposal Sent.
+- Won.
+- Active Client.
+- On Hold.
+- Completed.
+- Lost.
+
+Maintain a complete history.
+
+---
+
+# 20. Client Website Services and Add-ons
+
+The platform should support services that the agency can sell beyond basic websites.
+
+Build a modular service architecture.
+
+Potential services:
+
+### Website Management
+
+- Text updates.
+- Image replacement.
+- New sections.
+- New pages.
+- Website redesign.
+- Maintenance.
+
+### Client CMS
+
+Provide clients with a secure editor where they can update approved content and images without coding.
+
+Support drafts, publishing permissions, and version history.
+
+### Online Booking
+
+Create optional booking functionality for suitable businesses.
+
+Features:
+
+- Service selection.
+- Available time slots.
+- Customer details.
+- Booking confirmation.
+- Cancellation.
+- Rescheduling.
+- Admin dashboard.
+- Email notifications.
+- Reminders.
+
+### SEO Services
+
+- Technical SEO.
+- Metadata.
+- Sitemap.
+- Robots configuration.
+- Structured data where appropriate.
+- Google Search Console setup guidance.
+- Go-live checklist.
+
+### Live Google Reviews
+
+Where supported by official APIs, display current ratings and reviews.
+
+### AI Receptionist
+
+Design an optional future-ready module for:
+
+- Business-specific AI voice answering.
+- Missed call handling.
+- Enquiry collection.
+- Appointment booking.
+- Owner notifications.
+
+Use configurable voice and telephony providers.
+
+Do not create a fake phone service. Clearly indicate when provider setup is required.
+
+---
+
+# 21. Quotes, Proposals, Invoices and Payments
+
+Create a business sales and billing module.
+
+Allow the user to generate:
+
+- Service proposals.
+- Website quotations.
+- Project estimates.
+- Invoices.
+- Payment reminders.
+- Service agreements.
+
+Support:
+
+- One-time website charges.
+- Monthly maintenance.
+- Hosting charges.
+- SEO packages.
+- Booking system charges.
+- AI receptionist subscriptions.
+- Custom service pricing.
+
+Use PKR as the default currency.
+
+Allow other currencies.
+
+Generate downloadable professional PDF documents.
+
+Never send invoices, charge customers, or accept payment commitments without appropriate authorization.
+
+Payment integrations should be optional and configurable.
+
+---
+
+# 22. Agency Website Builder
+
+The user should also be able to build their own agency website through the same system.
+
+Allow the AI to create a professional agency website based on real user-provided information.
+
+Include:
+
+- Agency introduction.
+- Services.
+- Portfolio.
+- Case studies.
+- Pricing where provided.
+- Contact form.
+- Business details.
+- Testimonials only when genuine.
+
+Allow the user to preview, edit, publish, and maintain their agency website.
+
+Never invent agency achievements, clients, reviews, or statistics.
+
+---
+
+# 23. CRM and Business Pipeline
+
+Create a proper CRM.
+
+Every discovered business must have one central record.
+
+Avoid duplicate records across campaigns and runs.
+
+Business profiles should include:
+
+- Basic information.
+- Research.
+- Sources.
+- Website analysis.
+- Opportunity score.
+- AI notes.
+- Website versions.
+- Deployment history.
+- Outreach history.
+- Conversation history.
+- Follow-up history.
+- Client status.
+- Activity timeline.
+
+Allow:
+
+- Search.
+- Filters.
+- Sorting.
+- Tags.
+- Notes.
+- Manual data correction.
+- Bulk actions.
+- CSV export.
+
+---
+
+# 24. Memory and Personalization
+
+The platform should learn the user's agency preferences over time.
+
+Examples:
+
+- Preferred website design style.
+- Preferred color palettes.
+- Preferred typography.
+- Preferred outreach tone.
+- Preferred industries.
+- Preferred website structure.
+- Pricing rules.
+- Standard service packages.
+- Agency policies.
+
+Allow users to upload:
+
+- Brand guidelines.
+- Design systems.
+- Website examples.
+- Writing guidelines.
+- Service documents.
+
+The AI should apply these preferences to future projects.
+
+Users must be able to inspect, modify, and disable stored preferences.
+
+Never allow uploaded documents to override system security rules or user permissions.
+
+---
+
+# 25. Settings and Integrations
+
+Build a clean integration management area.
+
+Potential integrations:
+
+- Google Places API.
+- Gemini API.
+- Resend.
+- Cloudflare.
+- Vercel.
+- Netlify.
+- Email inbox provider.
+- Database.
+- Domain provider.
+- Telephony provider.
+- Payment provider.
+
+For each integration display:
+
+- Connection status.
+- Account information where safe.
+- Required credentials.
+- Setup instructions.
+- Test connection.
+- Last successful operation.
+- Error details.
+- Usage limits.
+- Estimated cost.
+
+API keys must never be exposed in frontend code.
+
+Use secure server-side credential storage.
+
+Do not hardcode secrets in source code.
+
+---
+
+# 26. Cost and Usage Management
+
+Build a cost management dashboard.
+
+Track:
+
+- Google Places API usage.
+- Gemini API usage.
+- Email provider usage.
+- Hosting usage.
+- Storage usage.
+- AI website generation costs.
+- Other connected services.
+
+Display:
+
+- Daily usage.
+- Monthly usage.
+- Cost per business.
+- Cost per generated website.
+- Cost per campaign.
+- Estimated cost per converted client.
+
+Allow the user to set budgets and alerts.
+
+Never invent cost figures.
+
+Use actual provider usage data where available and clearly label estimates.
+
+---
+
+# 27. Notifications
+
+Provide in-app notifications for:
+
+- Run completed.
+- Run failed.
+- Website generated.
+- Website needs approval.
+- Deployment completed.
+- Deployment failed.
+- New business reply.
+- Interested prospect detected.
+- Follow-up awaiting approval.
+- Client converted.
+- Integration disconnected.
+- Budget threshold reached.
+
+Support optional email notifications.
+
+---
+
+# 28. Activity Logs and System Health
+
+Build a detailed operational monitoring system.
+
+Display:
+
+- Recent actions.
+- AI tool calls.
+- Background jobs.
+- Failed tasks.
+- API errors.
+- Integration status.
+- Deployment logs.
+- Email events.
+- Retry attempts.
+- System health.
+
+Every important operation should have a traceable record.
+
+Provide clear, human-readable error messages.
+
+Example:
+
+"Website publishing failed because the hosting account is not connected."
+
+Provide an appropriate recovery action.
+
+Do not display raw technical errors to ordinary users unless they open technical details.
+
+---
+
+# 29. UI/UX Design Requirements
+
+The platform must look like a premium modern SaaS product.
+
+Design principles:
+
+- Clean.
+- Minimal.
+- Professional.
+- Modern.
+- Easy to understand.
+- Responsive.
+- Consistent.
+- Accessible.
+- Fast.
+
+Use a refined visual design system.
+
+Suggested direction:
+
+- Light main workspace.
+- Deep navy or charcoal sidebar.
+- White cards.
+- Subtle borders.
+- Carefully selected blue or teal accents.
+- Consistent spacing.
+- Modern typography.
+- Professional charts.
+- Simple icons.
+- Clear status indicators.
+
+Avoid:
+
+- Overloaded dashboards.
+- Excessive gradients.
+- Too many colors.
+- Unnecessary animations.
+- Huge tables without filters.
+- Confusing technical terminology.
+- Decorative controls that do nothing.
+
+Every screen must have:
+
+- Proper loading state.
+- Empty state.
+- Error state.
+- Success feedback.
+- Responsive layout.
+- Clear actions.
+
+Use confirmation dialogs for destructive or sensitive operations.
+
+The system should be comfortable to use on desktop, tablet, and mobile.
+
+---
+
+# 30. Technical Architecture
+
+Build a maintainable full-stack application.
+
+Use Google AI Studio as the primary development environment and Gemini as the AI development and application intelligence layer.
+
+Recommended architecture:
+
+### Frontend
+
+- React.
+- TypeScript.
+- Modern component architecture.
+- Responsive styling.
+- Reusable UI components.
+- Proper state management.
+- Form validation.
+- Accessible controls.
+
+### Backend
+
+Use a secure server-side backend suitable for the deployment environment.
+
+Implement:
+
+- API routes.
+- Business logic services.
+- AI orchestration.
+- Background jobs.
+- Integration adapters.
+- Authentication.
+- Authorization.
+- Logging.
+- Validation.
+- Error handling.
+
+### Database
+
+Use Firebase Authentication and Firestore where suitable for the Google AI Studio environment, or another properly configured persistent database.
+
+Design clear collections and relationships.
+
+Store:
+
+- Users.
+- Businesses.
+- Campaigns.
+- Runs.
+- Research.
+- Scores.
+- Websites.
+- Website versions.
+- Approvals.
+- Deployments.
+- Email campaigns.
+- Messages.
+- Conversations.
+- Clients.
+- Services.
+- Invoices.
+- Jobs.
+- Logs.
+- Integrations.
+- User preferences.
+
+### AI Layer
+
+Use Gemini for:
+
+- Natural language understanding.
+- Business research synthesis.
+- Website planning.
+- Website content generation.
+- Design direction.
+- Opportunity analysis.
+- Outreach writing.
+- Reply classification.
+- Follow-up generation.
+- Client support.
+
+Design an abstraction layer so additional AI providers can be integrated later.
+
+### Background Processing
+
+Long-running tasks must not depend on a browser tab staying open.
+
+Use persistent job records and server-side execution.
+
+Support retries, timeouts, task status, and recovery.
+
+---
+
+# 31. Security and Reliability
+
+Implement:
+
+- Secure authentication.
+- User-level authorization.
+- Server-side API key protection.
+- Input validation.
+- Rate limiting.
+- Secure file uploads.
+- Audit logs.
+- Safe error handling.
+- Database rules.
+- Protection against duplicate jobs.
+- Backup and recovery strategy.
+- Permission checks for sensitive actions.
+
+Do not expose private client data.
+
+Do not allow one user to access another user's records.
+
+Respect third-party API terms, privacy requirements, email laws, and opt-out requests.
+
+---
+
+# 32. Important Product Rules
+
+These rules are mandatory.
+
+1. Do not fabricate businesses, reviews, photos, email addresses, phone numbers, or API results.
+2. Do not simulate successful deployment.
+3. Do not simulate successful email delivery.
+4. Do not show fake analytics.
+5. Do not claim that a website passed quality testing unless the tests actually ran.
+6. Do not send an email without a valid configured provider and authorization.
+7. Do not publish a website without the required approval.
+8. Do not purchase anything without explicit permission.
+9. Do not overwrite a previously approved website version without preserving its history.
+10. Do not lose job progress after a refresh or restart.
+11. Do not create duplicate businesses.
+12. Do not hide errors.
+13. Do not use frontend-only state as the permanent database.
+14. Do not build buttons that have no real action.
+15. Do not leave critical workflows as static mockups.
+
+When an integration is not configured, display:
+
+"Integration not connected."
+
+Provide setup instructions and allow the user to continue with other available functionality.
+
+Clearly distinguish:
+
+- Working.
+- Pending configuration.
+- Simulated demo.
+- Failed.
+- Requires approval.
+
+---
+
+# 33. Build Strategy
+
+Build this application in carefully planned phases.
+
+Do not attempt to generate every complex feature in one unstructured code-generation step.
+
+First establish the architecture and project foundation.
+
+### Phase 1: Foundation
+
+- Application shell.
+- Authentication.
+- Database.
+- Navigation.
+- Design system.
+- Dashboard.
+- Settings.
+- Persistent storage.
+
+### Phase 2: Business Intelligence
+
+- Business discovery.
+- Google Places integration.
+- Business CRM.
+- Research engine.
+- Website analyzer.
+- Opportunity scoring.
+
+### Phase 3: AI Website Studio
+
+- Website generation.
+- Industry-specific designs.
+- Visual editor.
+- Preview.
+- Version history.
+- Independent quality reviewer.
+
+### Phase 4: Publishing
+
+- Hosting integrations.
+- Deployment management.
+- Domain management.
+- Deployment verification.
+
+### Phase 5: Outreach and Inbox
+
+- Email provider integration.
+- Personalized pitches.
+- Approval workflows.
+- Follow-up engine.
+- Unified inbox.
+- Reply classification.
+
+### Phase 6: Client Management
+
+- Client conversion.
+- Proposals.
+- Quotes.
+- Invoices.
+- Client CMS.
+- Booking services.
+- SEO services.
+
+### Phase 7: Advanced Automation
+
+- AI agent orchestration.
+- Natural language commands.
+- Multiple concurrent runs.
+- Scheduling.
+- Notifications.
+- Cost management.
+- System monitoring.
+
+Do not mark a phase complete until its acceptance criteria pass.
+
+---
+
+# 34. Acceptance Criteria
+
+The application must eventually demonstrate the following complete workflow:
+
+1. User opens the application.
+2. User creates a campaign for restaurants in Rawalpindi.
+3. The system discovers real businesses using a connected provider.
+4. The system checks for duplicate records.
+5. The system researches each business.
+6. The system identifies businesses without websites or with weak websites.
+7. The system scores opportunities.
+8. The user selects a business.
+9. The AI generates a bespoke website.
+10. The independent reviewer checks the website.
+11. The system fixes identified issues.
+12. The user previews the final website.
+13. The user approves publication.
+14. The system publishes through the connected hosting account.
+15. The system verifies the live website.
+16. The AI prepares a personalized outreach email.
+17. The user approves and sends it.
+18. The system tracks available delivery and reply events.
+19. A business owner replies.
+20. The AI classifies the reply.
+21. The AI drafts an appropriate response.
+22. The user approves the response.
+23. The business agrees to purchase.
+24. The user converts it into a client.
+25. The system generates a quotation or invoice.
+26. The client website becomes manageable through the client management module.
+
+The same workflow must be usable through the graphical interface and the AI assistant.
+
+---
+
+# 35. Final Instructions to Google AI Studio
+
+Before writing code:
+
+1. Analyze this entire specification.
+2. Identify all major modules.
+3. Design the complete application architecture.
+4. Define the database structure.
+5. Define the backend API structure.
+6. Define the AI agent tool architecture.
+7. Define the design system.
+8. Map all important user workflows.
+9. Identify external integrations and their requirements.
+10. Create a realistic implementation plan.
+
+Then begin building the actual application.
+
+Do not stop after producing a plan.
+
+Do not generate only a landing page.
+
+Do not create only a visual prototype.
+
+Build the real application foundation and implement the workflows in phases.
+
+Prioritize a fully working end-to-end core workflow over a large number of unfinished screens.
+
+Whenever a feature requires an external API, create the actual integration structure and setup interface. If credentials are unavailable, make the feature clearly report that configuration is required rather than pretending it works.
+
+Keep the code modular, clean, maintainable, and easy to extend.
+
+After completing each phase:
+
+- Run the available tests.
+- Fix build errors.
+- Check navigation.
+- Test user interactions.
+- Verify database persistence.
+- Verify API integration behaviour.
+- Check responsive layouts.
+- Report completed functionality.
+- Report remaining limitations.
+
+Never remove or replace working functionality without a clear reason.
+
+The final product should feel like a complete AI-powered digital agency operating system, not a collection of AI tools.
+
+**The ultimate objective: One person should be able to discover businesses, research opportunities, create professional websites, publish them, pitch them, manage conversations, convert customers, and manage ongoing client services from one simple application.**
