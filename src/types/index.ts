@@ -132,6 +132,7 @@ export interface Milestone {
 }
 
 export type ProjectStatus = 'ACTIVE' | 'COMPLETED' | 'CANCELLED';
+export type ProjectPhase = 'IN_PROGRESS' | 'IN_REVIEW';
 
 export interface Project {
   id: string;
@@ -144,6 +145,7 @@ export interface Project {
   currency: 'PKR' | 'USD';
   milestones: Milestone[];
   status: ProjectStatus;
+  phase?: ProjectPhase;
   startedAt: string;
   completedAt?: string;
 }
@@ -207,6 +209,7 @@ export interface Demo {
   publishedVersionId?: string;
   publishedAt?: string;
   updatedAt: string;
+  templateId?: string;
 }
 
 export interface Dispute {

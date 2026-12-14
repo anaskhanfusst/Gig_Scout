@@ -269,6 +269,8 @@ export const projectService = {
 
         const cust = draft.customers.find((c) => c.id === proj.customerId);
         const fp = draft.freelancers.find((f) => f.id === proj.freelancerId);
+        if (status === 'SUBMITTED') proj.phase = 'IN_REVIEW';
+        if (status === 'IN_PROGRESS' || status === 'APPROVED') proj.phase = 'IN_PROGRESS';
         if (status === 'SUBMITTED' && cust) {
           notify(draft, cust.userId, `Milestone "${ms.title}" submitted on "${proj.title}"`, `/c/projects/${proj.id}`);
         }

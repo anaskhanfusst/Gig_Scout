@@ -27,28 +27,28 @@ function makeWebsiteFromBusiness(businessId: string, customPrompt?: string): Web
       {
         id: 'sec-hero',
         type: 'hero',
-        title: customPrompt ? `${b.name} — Modern Experience` : `Where craftsmanship meets ${b.city}.`,
-        subtitle: `${b.city.toUpperCase()} · ${b.country}`,
-        content: b.research.description || `Experience high-touch ${b.category.toLowerCase()} service.`,
-        ctaText: /cafe|restaurant|bakery/i.test(b.category) ? 'Explore Menu' : 'Book Now',
+        title: b.name,
+        subtitle: b.location,
+        content: customPrompt?.trim() || b.research.description,
+        ctaText: /cafe|restaurant|bakery/i.test(b.category) ? 'See the menu' : 'Enquire on WhatsApp',
         ctaLink: '#contact',
       },
       {
         id: 'sec-services',
         type: 'services',
-        title: 'Offerings',
-        subtitle: 'SERVICES & SPECIALTIES',
-        content: 'Tailored experiences built around what customers love.',
+        title: 'On offer',
+        subtitle: b.research.priceRange || b.category,
+        content: b.research.customerVibe,
         items: b.research.services.map((s) => ({
           name: s,
-          description: `Signature ${s.toLowerCase()} delivered by ${b.name}.`,
-          price: b.country === 'PK' ? 'PKR 1,500+' : '$45+',
+          description: b.research.hours,
+          price: b.research.priceRange,
         })),
       },
       {
         id: 'sec-hours',
         type: 'hours',
-        title: 'Hours & Location',
+        title: 'Visit',
         subtitle: `${b.address} · ${b.research.hours}`,
       },
     ],
@@ -155,7 +155,7 @@ export const demoService = {
     return { demo, website };
   },
 
-  async generateDraft(businessId: string, freelancerId: string, customPrompt?: string): Promise<Demo> {
+  async generateDraft(businessId: string, freelancerId: string, customPrompt?: string, templateId?: string): Promise<Demo> {
     return withDelay(() => {
       const website = makeWebsiteFromBusiness(businessId, customPrompt);
       let result!: Demo;
@@ -176,6 +176,7 @@ export const demoService = {
             createdAt: nowIso(),
             website: structuredClone(website),
           });
+          existing.templateId = templateId || draft.leadMeta[businessId]?.templateId || existing.templateId;
           existing.updatedAt = nowIso();
           result = existing;
         } else {
@@ -190,6 +191,7 @@ export const demoService = {
             versions: [
               { id: uid('dv'), version: 1, note: 'Initial generated draft', createdAt: nowIso(), website: structuredClone(website) },
             ],
+            templateId: templateId || draft.leadMeta[businessId]?.templateId,
             updatedAt: nowIso(),
           };
           draft.demos.unshift(demo);

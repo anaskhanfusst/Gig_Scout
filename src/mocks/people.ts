@@ -15,6 +15,9 @@ export const seedUsers: User[] = [
   { id: 'u-c1', role: 'CUSTOMER', email: 'hassan@lahorebites.pk', password: DEMO_PASSWORD, name: 'Hassan Ali', avatarColor: '#E07A5F', status: 'ACTIVE', createdAt: d(60) },
   { id: 'u-c2', role: 'CUSTOMER', email: 'new@customer.pk', password: DEMO_PASSWORD, name: 'Fatima Noor', avatarColor: '#63B3ED', status: 'ACTIVE', createdAt: d(1) },
   { id: 'u-c3', role: 'CUSTOMER', email: 'info@smiledental.pk', password: DEMO_PASSWORD, name: 'Dr. Omar Sheikh', avatarColor: '#68D391', status: 'ACTIVE', createdAt: d(300) },
+  { id: 'u-c4', role: 'CUSTOMER', email: 'hina@saffronandsalt.pk', password: DEMO_PASSWORD, name: 'Hina Dar', avatarColor: '#C48A2A', status: 'ACTIVE', createdAt: d(40) },
+  { id: 'u-c5', role: 'CUSTOMER', email: 'sara@margallatrail.pk', password: DEMO_PASSWORD, name: 'Sara Malik', avatarColor: '#7BA3C9', status: 'ACTIVE', createdAt: d(12) },
+  { id: 'u-uniforms', role: 'CUSTOMER', email: 'shop@canttuniforms.pk', password: DEMO_PASSWORD, name: 'Imran Qureshi', avatarColor: '#8A6239', status: 'ACTIVE', createdAt: d(30) },
   { id: 'u-a1', role: 'ADMIN', email: 'admin@gigscout.dev', password: DEMO_PASSWORD, name: 'Platform Admin', avatarColor: '#C58940', status: 'ACTIVE', createdAt: d(900) },
 ];
 
@@ -81,4 +84,7 @@ export const seedCustomers: CustomerProfile[] = [
   { id: 'cp-1', userId: 'u-c1', companyName: 'Lahore Bites', industry: 'Restaurant', location: 'DHA, Lahore', phone: '+92 300 1112233', about: 'Family restaurant chain with 3 branches.' },
   { id: 'cp-2', userId: 'u-c2', companyName: '', industry: '', location: 'Karachi' },
   { id: 'cp-3', userId: 'u-c3', companyName: 'Smile Dental Care', industry: 'Healthcare', location: 'Clifton, Karachi', about: 'Dental clinic with 2 branches.' },
+  { id: 'cp-saffron', userId: 'u-c4', companyName: 'Saffron & Salt', industry: 'Bakery', location: 'E-11, Islamabad', phone: '+92 51 843 2201', about: 'Morning bakery. Hired Anas after approving a demo.' },
+  { id: 'cp-margalla', userId: 'u-c5', companyName: 'Margalla Trail Cafe', industry: 'Cafe', location: 'F-6 Super, Islamabad', phone: '+92 51 111 9088', about: '28-seat cafe. Needs reservations on a real site.' },
+  { id: 'cp-uniforms', userId: 'u-uniforms', companyName: 'Cantt Uniforms', industry: 'Retail', location: 'Bank Road, Rawalpindi Cantt', phone: '+92 51 551 2094', about: 'School and office uniforms. Catalog still lives on Facebook.' },
 ];

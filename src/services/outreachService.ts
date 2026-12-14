@@ -1,22 +1,34 @@
-import type { OutreachPitch } from '../types/index.ts';
+import type { OutreachChannel, OutreachPitch } from '../types/index.ts';
 import { getDb, updateDb, uid, nowIso } from './mockDb.ts';
 import { withDelay } from './delay.ts';
 
 export const outreachService = {
-  async draftPitch(businessId: string, senderName: string, tone = 'friendly-warm'): Promise<OutreachPitch> {
+  async draftPitch(businessId: string, senderName: string, tone = 'direct', channel: OutreachChannel = 'EMAIL'): Promise<OutreachPitch> {
     return withDelay(() => {
       const db = getDb();
       const b = db.businesses.find((x) => x.id === businessId);
       if (!b) throw new Error('Lead not found.');
       const demo = db.demos.find((d) => d.businessId === businessId && d.status === 'PUBLISHED');
-      const link = demo ? `${window.location.origin}/demo/${demo.slug}` : b.website?.deployedUrl || '(Publish a demo first to attach a live link)';
-      const subject = `A website concept for ${b.name}`;
+      const link = demo ? `${window.location.origin}/demo/${demo.slug}` : '(Approve the demo first so this message can carry a link.)';
+      const webLine =
+        !b.hasWebsite
+          ? `there is no website on the Google listing`
+          : `the current site is not something you would send a customer`;
+      const subject = `${b.name} — a page you can send people`;
+      const greeting = channel === 'EMAIL' ? 'Assalam-o-Alaikum,' : 'Assalam-o-Alaikum —';
+      const signoff = channel === 'CALL' ? `Call script for ${senderName}. Tone: ${tone}.` : senderName;
       const body =
-        b.country === 'PK'
-          ? `Assalam-o-Alaikum,\n\nI came across ${b.name} in ${b.city} (${b.rating}★ from ${b.reviewCount} reviews) and noticed you don't have a dedicated website yet.\n\nI put together a quick ${tone} demo preview for you:\n${link}\n\nIf you like it, I can customize it and launch it on your own domain.\n\nBest regards,\n${senderName}`
-          : `Hi,\n\nI saw ${b.name} on Google Maps (${b.rating}★ from ${b.reviewCount} reviews) and built a custom website concept for you:\n${link}\n\nIf you'd like to claim it or request changes, just reply here.\n\nWarm regards,\n${senderName}`;
+        channel === 'CALL'
+          ? `${greeting}\n\nCalling ${b.name} at ${b.phone}.\n\nOpen with the reviews (${b.rating}★, ${b.reviewCount}) and ${webLine}.\nOffer to text the demo: ${link}\nAsk if a domain launch this month is useful.\n\n${signoff}`
+          : `${greeting}\n\nI was looking at ${b.name} in ${b.location} (${b.rating}★ from ${b.reviewCount} reviews) and ${webLine}.\n\nI put a short demo together so you can see it on a phone:\n${link}\n\nIf it is close, I can put it on your domain.\n\n${signoff}`;
 
-      const pitch: OutreachPitch = { subject, body, previewUrl: demo ? `/demo/${demo.slug}` : undefined, status: 'DRAFT' };
+      const pitch: OutreachPitch = {
+        subject,
+        body,
+        previewUrl: demo ? `/demo/${demo.slug}` : undefined,
+        status: 'DRAFT',
+        channel,
+      };
       updateDb((draft) => {
         const biz = draft.businesses.find((x) => x.id === businessId);
         if (biz) biz.pitch = pitch;
@@ -25,7 +37,7 @@ export const outreachService = {
     }, 350);
   },
 
-  saveDraft(businessId: string, subject: string, body: string) {
+  saveDraft(businessId: string, subject: string, body: string, channel?: OutreachChannel) {
     updateDb((draft) => {
       const b = draft.businesses.find((x) => x.id === businessId);
       if (!b) return;
@@ -33,7 +45,8 @@ export const outreachService = {
         subject,
         body,
         previewUrl: b.pitch?.previewUrl,
-        status: 'DRAFT', // editing always requires re-approval
+        channel: channel ?? b.pitch?.channel,
+        status: 'DRAFT',
       };
     });
   },
@@ -62,6 +75,7 @@ export const outreachService = {
           subject: sentSubject,
           body: sentBody,
           previewUrl: biz.pitch?.previewUrl,
+          channel: biz.pitch?.channel,
           status: 'SENT',
           sentAt: nowIso(),
         };

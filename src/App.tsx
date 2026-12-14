@@ -1,5 +1,5 @@
 import React from 'react';
-import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import { BrowserRouter, Routes, Route, Navigate, useParams } from 'react-router-dom';
 import { AuthProvider } from './hooks/useAuth.tsx';
 import { ToastProvider } from './hooks/useToast.tsx';
 import { RequireAuth, RedirectIfAuthed } from './routes/guards.tsx';
@@ -18,16 +18,26 @@ import {
 
 // Freelancer pages
 import { FreelancerDashboardPage } from './pages/freelancer/FreelancerDashboardPage.tsx';
-import { DiscoverBusinessesPage, MyLeadsPage, PipelinePage } from './pages/freelancer/FreelancerLeadsPages.tsx';
-import { FreelancerStudioPage } from './pages/freelancer/FreelancerStudioPage.tsx';
-import {
-  FreelancerOutreachPage, FreelancerLibraryPage, FreelancerClientsPage,
-  FreelancerInboxPage, FreelancerSettingsPage,
-} from './pages/freelancer/FreelancerOutreachPage.tsx';
-import {
-  FreelancerMarketplacePage, FreelancerProjectsPage, FreelancerProjectDetailPage,
-  FreelancerEarningsPage, FreelancerProfilePage,
-} from './pages/freelancer/FreelancerMarketplacePages.tsx';
+import { DiscoverBusinessesPage } from './pages/freelancer/DiscoverPage.tsx';
+import { DemoOutreachPage } from './pages/freelancer/OutreachPage.tsx';
+import { WorkInboxPage } from './pages/freelancer/WorkPage.tsx';
+import { CustomersPage } from './pages/freelancer/CustomersPage.tsx';
+import { ChatsPage } from './pages/freelancer/ChatsPage.tsx';
+import { PortfolioPage } from './pages/freelancer/PortfolioPage.tsx';
+import { PointsRankPage } from './pages/freelancer/PointsPage.tsx';
+import { FreelancerSettingsPage } from './pages/freelancer/FreelancerOutreachPage.tsx';
+import { FreelancerProfilePage } from './pages/freelancer/FreelancerMarketplacePages.tsx';
+
+function LegacyLeadRedirect() {
+  const { businessId, leadId } = useParams();
+  const id = businessId || leadId;
+  return <Navigate to={id ? `/f/outreach?lead=${id}` : '/f/outreach'} replace />;
+}
+
+function LegacyProjectRedirect() {
+  const { projectId } = useParams();
+  return <Navigate to={projectId ? `/f/work?project=${projectId}` : '/f/work'} replace />;
+}
 
 // Customer pages
 import {
@@ -62,21 +72,26 @@ export default function App() {
             <Route path="/f" element={<RequireAuth role="FREELANCER"><FreelancerLayout /></RequireAuth>}>
               <Route index element={<FreelancerDashboardPage />} />
               <Route path="discover" element={<DiscoverBusinessesPage />} />
-              <Route path="leads" element={<MyLeadsPage />} />
-              <Route path="pipeline" element={<PipelinePage />} />
-              <Route path="studio" element={<FreelancerStudioPage />} />
-              <Route path="studio/:businessId" element={<FreelancerStudioPage />} />
-              <Route path="library" element={<FreelancerLibraryPage />} />
-              <Route path="outreach" element={<FreelancerOutreachPage />} />
-              <Route path="outreach/:leadId" element={<FreelancerOutreachPage />} />
-              <Route path="inbox" element={<FreelancerInboxPage />} />
-              <Route path="marketplace" element={<FreelancerMarketplacePage />} />
-              <Route path="projects" element={<FreelancerProjectsPage />} />
-              <Route path="projects/:projectId" element={<FreelancerProjectDetailPage />} />
-              <Route path="clients" element={<FreelancerClientsPage />} />
-              <Route path="earnings" element={<FreelancerEarningsPage />} />
+              <Route path="customers" element={<CustomersPage />} />
+              <Route path="outreach" element={<DemoOutreachPage />} />
+              <Route path="chats" element={<ChatsPage />} />
+              <Route path="work" element={<WorkInboxPage />} />
+              <Route path="portfolio" element={<PortfolioPage />} />
+              <Route path="points" element={<PointsRankPage />} />
               <Route path="profile" element={<FreelancerProfilePage />} />
               <Route path="settings" element={<FreelancerSettingsPage />} />
+              <Route path="leads" element={<Navigate to="/f/discover" replace />} />
+              <Route path="pipeline" element={<Navigate to="/f/outreach" replace />} />
+              <Route path="studio" element={<Navigate to="/f/outreach" replace />} />
+              <Route path="studio/:businessId" element={<LegacyLeadRedirect />} />
+              <Route path="library" element={<Navigate to="/f/outreach" replace />} />
+              <Route path="outreach/:leadId" element={<LegacyLeadRedirect />} />
+              <Route path="inbox" element={<Navigate to="/f/chats" replace />} />
+              <Route path="marketplace" element={<Navigate to="/f/work" replace />} />
+              <Route path="projects" element={<Navigate to="/f/work" replace />} />
+              <Route path="projects/:projectId" element={<LegacyProjectRedirect />} />
+              <Route path="clients" element={<Navigate to="/f/work" replace />} />
+              <Route path="earnings" element={<Navigate to="/f/points" replace />} />
             </Route>
 
             {/* Customer Portal (Type B registered customers — light warm theme) */}

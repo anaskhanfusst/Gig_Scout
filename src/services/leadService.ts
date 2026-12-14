@@ -75,6 +75,23 @@ const DISCOVERY_POOL = [
 ];
 
 export const leadService = {
+  listAll(): EnrichedLead[] {
+    const db = getDb();
+    return db.businesses.map((b) => {
+      const meta: LeadMeta = db.leadMeta[b.id] ?? {
+        freelancerId: 'fp-1',
+        websiteStatus: b.hasWebsite ? 'WORKING' : 'NONE',
+        hasSocial: true,
+        hasPhotos: true,
+        saved: false,
+        distanceKm: 99,
+        area: b.city,
+      };
+      const { total } = computeOpportunityScore(b, meta, db.scoringWeights);
+      return { business: b, meta, computedScore: total };
+    });
+  },
+
   listForFreelancer(freelancerId: string): EnrichedLead[] {
     const db = getDb();
     return db.businesses

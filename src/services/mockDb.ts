@@ -5,7 +5,12 @@ import type {
   User, FreelancerProfile, CustomerProfile, Requirement, Proposal, Project, Review,
   Conversation, Message, AppNotification, Demo, Dispute, ScoringWeights, SkillCategory,
 } from '../types/index.ts';
-import { initialBusinesses, initialRuns, initialFollowUps, initialInvoices, initialActivities, initialSettings } from '../data/seedData.ts';
+import type { PointEvent } from './pointTypes.ts';
+import type { PortfolioPiece, ScoutChat } from './deskTypes.ts';
+import { initialRuns, initialFollowUps, initialInvoices, initialActivities, initialSettings } from '../data/seedData.ts';
+import { territoryBusinesses, territoryLeadMeta, seedPointEvents } from '../data/territoryBusinesses.ts';
+import { directoryCustomers, directoryRequirements, seedChats, seedPortfolio, deskInvoices, extraPointEvents } from '../data/deskSeed.ts';
+import { suggestTemplate } from '../data/demoTemplates.ts';
 import { initialLibraryWebsites, initialReusableComponents, initialDesignSystems, initialKnowledgeItems } from '../data/websiteLibrarySeed.ts';
 import { seedUsers, seedFreelancers, seedCustomers } from '../mocks/people.ts';
 import {
@@ -29,6 +34,11 @@ export interface LeadMeta {
   hasPhotos: boolean;
   saved: boolean;
   searchArea?: string;
+  /** Kilometres from the F-7 Markaz scout desk. */
+  distanceKm?: number;
+  area?: string;
+  templateId?: string;
+  templateApproved?: boolean;
 }
 
 export interface DbShape {
@@ -61,33 +71,33 @@ export interface DbShape {
   // Admin config
   scoringWeights: ScoringWeights;
   skillCategories: SkillCategory[];
+  pointEvents: PointEvent[];
+  chats: ScoutChat[];
+  portfolio: PortfolioPiece[];
 }
 
-export const DB_VERSION = 2;
+export const DB_VERSION = 4;
 const DB_KEY = 'gigscout.mockdb.v' + DB_VERSION;
-
-function guessWebsiteStatus(b: Business): WebsiteStatus {
-  if (!b.hasWebsite) return 'NONE';
-  if (b.leadStream === 'WEBSITE_RESCUE') return 'OUTDATED';
-  return 'WORKING';
-}
 
 export function createSeed(): DbShape {
   const clone = <T,>(v: T): T => JSON.parse(JSON.stringify(v));
-  const businesses = clone(initialBusinesses);
-  const leadMeta: Record<string, LeadMeta> = {};
+  const businesses = clone(territoryBusinesses);
+  const leadMeta: Record<string, LeadMeta> = clone(territoryLeadMeta);
   const demos: Demo[] = [];
   const now = new Date().toISOString();
 
-  businesses.forEach((b, i) => {
-    leadMeta[b.id] = {
-      freelancerId: 'fp-1',
-      websiteStatus: guessWebsiteStatus(b),
-      hasSocial: i % 2 === 0,
-      hasPhotos: i % 3 !== 0,
-      saved: b.status !== 'FOUND',
-      searchArea: b.location,
-    };
+  businesses.forEach((b) => {
+    if (!leadMeta[b.id]) {
+      leadMeta[b.id] = {
+        freelancerId: 'fp-1',
+        websiteStatus: b.hasWebsite ? 'OUTDATED' : 'NONE',
+        hasSocial: true,
+        hasPhotos: true,
+        saved: b.status !== 'FOUND',
+        searchArea: b.location,
+        area: b.city,
+      };
+    }
     if (b.website) {
       const slug = b.website.slug || b.name.toLowerCase().replace(/[^a-z0-9]+/g, '-');
       const v1Id = `dv-${b.id}-1`;
@@ -110,7 +120,10 @@ export function createSeed(): DbShape {
         publishedVersionId: isPublished ? v1Id : undefined,
         publishedAt: isPublished ? now : undefined,
         updatedAt: b.website.updatedAt || now,
+        templateId: suggestTemplate(b.category),
       });
+      if (isPublished && leadMeta[b.id]) leadMeta[b.id].templateApproved = true;
+      if (leadMeta[b.id]) leadMeta[b.id].templateId = suggestTemplate(b.category);
     }
   });
 
@@ -118,12 +131,12 @@ export function createSeed(): DbShape {
     version: DB_VERSION,
     users: clone(seedUsers),
     freelancers: clone(seedFreelancers),
-    customers: clone(seedCustomers),
+    customers: [...clone(seedCustomers), ...clone(directoryCustomers)],
     businesses,
     leadMeta,
     runs: clone(initialRuns),
     followUps: clone(initialFollowUps),
-    invoices: clone(initialInvoices),
+    invoices: [...clone(initialInvoices), ...clone(deskInvoices)],
     activities: clone(initialActivities),
     settings: clone(initialSettings),
     libraryWebsites: clone(initialLibraryWebsites),
@@ -131,7 +144,7 @@ export function createSeed(): DbShape {
     designSystems: clone(initialDesignSystems),
     knowledgeItems: clone(initialKnowledgeItems),
     demos,
-    requirements: clone(seedRequirements),
+    requirements: [...clone(seedRequirements), ...clone(directoryRequirements)],
     proposals: clone(seedProposals),
     projects: clone(seedProjects),
     reviews: clone(seedReviews),
@@ -141,6 +154,9 @@ export function createSeed(): DbShape {
     disputes: clone(seedDisputes),
     scoringWeights: { ...defaultScoringWeights },
     skillCategories: clone(seedCategories),
+    pointEvents: [...clone(seedPointEvents), ...clone(extraPointEvents)],
+    chats: clone(seedChats),
+    portfolio: clone(seedPortfolio),
   };
 }
 

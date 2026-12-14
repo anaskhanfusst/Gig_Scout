@@ -75,7 +75,7 @@ export const AdminCustomersPage: React.FC = () => {
           const reqCount = db.requirements.filter((r) => r.customerId === c.id).length;
           return (
             <div key={c.id} className="p-4 flex flex-wrap items-center justify-between gap-2 text-xs">
-              <div><div className="font-semibold">{u?.name}</div><div className="text-[#8C7F73]">{c.companyName || 'Individual'} · {c.location} · {reqCount} requirements</div></div>
+              <div><div className="font-semibold">{u?.name || c.companyName || 'Customer'}</div><div className="text-[#8C7F73]">{c.companyName || 'Individual'} · {c.location} · {reqCount} requirements</div></div>
               {u && (
                 <button onClick={() => adminService.setUserStatus(u.id, u.status === 'SUSPENDED' ? 'ACTIVE' : 'SUSPENDED')} className="px-3 py-1 rounded bg-[#241E19] cursor-pointer">
                   {u.status === 'SUSPENDED' ? 'Activate' : 'Suspend'}

@@ -6,6 +6,8 @@ import { useToast } from '../../hooks/useToast.tsx';
 import { authService } from '../../services/authService.ts';
 import { demoService } from '../../services/demoService.ts';
 import { freelancerService } from '../../services/freelancerService.ts';
+import { pointsService } from '../../services/pointsService.ts';
+import { templateName } from '../../data/demoTemplates.ts';
 import { reviewService } from '../../services/marketplaceServices.ts';
 import { useDb } from '../../services/mockDb.ts';
 import { LiveWebsiteRenderer } from '../../components/LiveWebsiteRenderer.tsx';
@@ -337,6 +339,12 @@ export const DevProfilePublicPage: React.FC = () => {
   }
 
   const reviews = reviewService.listForFreelancer(dev.profile.id);
+  const rank = pointsService.rank(dev.profile.id);
+  const points = pointsService.total(dev.profile.id);
+  const pieces = db.portfolio
+    .filter((p) => p.freelancerId === dev.profile.id && !p.hidden)
+    .slice()
+    .sort((a, b) => Number(b.featured) - Number(a.featured) || a.order - b.order);
 
   return (
     <div className="min-h-screen bg-[#FAF6F0] text-[#2B241D]">
@@ -359,6 +367,7 @@ export const DevProfilePublicPage: React.FC = () => {
               <Badge light tone={dev.profile.availability === 'AVAILABLE' ? 'success' : 'warning'}>{dev.profile.availability}</Badge>
             </div>
             <p className="text-sm text-[#5C5146]">{dev.profile.headline}</p>
+            <p className="text-xs text-[#6E6256]">{rank.current.name} · {points} scout points</p>
             <div className="flex flex-wrap items-center gap-4 text-xs text-[#6E6256]">
               <RatingStars rating={dev.avgRating} count={dev.reviewCount} light />
               <span className="flex items-center gap-1"><MapPin className="w-3.5 h-3.5" /> {dev.profile.location}</span>
@@ -380,8 +389,22 @@ export const DevProfilePublicPage: React.FC = () => {
         )}
 
         <div className="bg-white border border-[#E4DACE] rounded-2xl p-6">
-          <h2 className="text-sm font-semibold mb-3">Portfolio ({dev.profile.portfolio.length})</h2>
-          {dev.profile.portfolio.length === 0 ? (
+          <h2 className="text-sm font-semibold mb-3">Portfolio ({pieces.length || dev.profile.portfolio.length})</h2>
+          {pieces.length > 0 ? (
+            <div className="divide-y divide-[#E6DDD0]">
+              {pieces.map((p) => (
+                <div key={p.id} className="py-3 first:pt-0 last:pb-0">
+                  <div className="flex flex-wrap items-baseline justify-between gap-2">
+                    <div className="font-semibold text-sm">{p.title}{p.featured ? ' · Featured' : ''}</div>
+                    <a href={p.liveUrl} target="_blank" rel="noreferrer" className="text-xs font-semibold text-[#C2593F] hover:underline">Open live site</a>
+                  </div>
+                  <p className="text-xs text-[#6E6256] mt-1">{p.client} · {p.category} · {templateName(p.templateId)} · {p.stack.join(', ')}</p>
+                  <p className="text-sm text-[#5C5146] mt-1">{p.summary}</p>
+                  {p.beforeNote && <p className="text-xs text-[#7A6E62] mt-1">Before: {p.beforeNote}</p>}
+                </div>
+              ))}
+            </div>
+          ) : dev.profile.portfolio.length === 0 ? (
             <p className="text-xs text-[#7A6E62]">No portfolio items added yet.</p>
           ) : (
             <div className="grid sm:grid-cols-2 gap-4">

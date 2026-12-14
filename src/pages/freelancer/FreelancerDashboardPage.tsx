@@ -1,154 +1,153 @@
 import React from 'react';
-import { useNavigate } from 'react-router-dom';
-import { Compass, Globe, Send, Briefcase, ArrowRight } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import { useAuth } from '../../hooks/useAuth.tsx';
-import { useDb } from '../../services/mockDb.ts';
-import { leadService } from '../../services/leadService.ts';
-import { crmService } from '../../services/crmService.ts';
-import { freelancerService } from '../../services/freelancerService.ts';
-import { StatCard, Badge, EmptyState, formatMoney } from '../../components/ui/index.tsx';
+import { useScoutDesk } from './useScoutDesk.ts';
+import { formatMoney } from '../../components/ui/index.tsx';
+import { pageWrap, websiteLabel, ago, SCOUT_RADIUS_KM } from './shared.tsx';
 
 export const FreelancerDashboardPage: React.FC = () => {
   const { session } = useAuth();
-  const db = useDb();
-  const navigate = useNavigate();
-  const fpId = session!.freelancerProfile!.id;
+  const fp = session!.freelancerProfile!;
+  const desk = useScoutDesk(fp.id);
+  const first = session?.user.name.split(' ')[0] || 'there';
+  const hour = new Date().getHours();
+  const hello = hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening';
+  const previewLeads = desk.inRange.filter((l) => l.meta.websiteStatus !== 'WORKING').slice(0, 3);
+  const previewReqs = desk.openReqs.slice(0, 3);
+  const sum = (status: 'PAID' | 'SENT' | 'OVERDUE') =>
+    desk.invoices.filter((i) => i.status === status).reduce((s, i) => s + i.total, 0);
 
-  const leads = leadService.listForFreelancer(fpId);
-  const savedLeads = leads.filter((l) => l.meta.saved);
-  const demos = db.demos.filter((d) => d.freelancerId === fpId);
-  const published = demos.filter((d) => d.status === 'PUBLISHED');
-  const sentEmails = leads.filter((l) => l.business.pitch?.status === 'SENT');
-  const interested = leads.filter((l) => l.business.status === 'RESPONDED');
-  const converted = leads.filter((l) => l.business.status === 'CONVERTED');
-  const myProjects = db.projects.filter((p) => p.freelancerId === fpId);
-  const activeProjects = myProjects.filter((p) => p.status === 'ACTIVE');
-  const completedProjects = myProjects.filter((p) => p.status === 'COMPLETED');
-  const openReqs = db.requirements.filter((r) => r.status === 'OPEN' && (r.visibility === 'PUBLIC' || r.invitedFreelancerIds.includes(fpId)));
-  const earnings = crmService.getEarningsSummary(fpId);
-  const profileView = freelancerService.getById(fpId);
+  const kpis = [
+    { label: `Within ${SCOUT_RADIUS_KM} km`, value: desk.inRange.length, to: '/f/discover' },
+    { label: 'Demos to approve', value: desk.drafts.length, to: '/f/outreach' },
+    { label: 'Awaiting reply', value: desk.awaiting.length, to: '/f/outreach' },
+    { label: 'Active projects', value: desk.activeProjects.length, to: '/f/work' },
+  ];
 
   return (
-    <div className="p-4 sm:p-6 max-w-7xl mx-auto space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+    <div className={pageWrap}>
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
         <div>
-          <h2 className="text-xl sm:text-2xl font-serif font-bold">Welcome back, {session?.user.name.split(' ')[0]}</h2>
-          <p className="text-xs text-[#8C7F73] mt-0.5">External leads and registered platform customers are tracked separately.</p>
+          <p className="text-[11px] uppercase tracking-[0.16em] text-[#8D8176]">F-7 Markaz desk</p>
+          <h2 className="font-serif text-[1.75rem] leading-tight mt-1">
+            {hello}, {first}
+          </h2>
         </div>
-        <div className="flex flex-wrap gap-2">
-          <button onClick={() => navigate('/f/discover')} className="flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#E07A5F] text-[#12100E] text-xs font-bold cursor-pointer">
-            <Compass className="w-3.5 h-3.5" /> Find Businesses
-          </button>
-          <button onClick={() => navigate('/f/marketplace')} className="flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#1F1915] border border-[#332A22] text-xs font-medium cursor-pointer">
-            <Briefcase className="w-3.5 h-3.5 text-[#E07A5F]" /> {openReqs.length} Customer Requests
-          </button>
-        </div>
+        <Link to="/f/points" className="sm:text-right group">
+          <div className="text-[11px] uppercase tracking-[0.14em] text-[#8D8176]">{desk.rank.current.name}</div>
+          <div className="font-serif text-3xl tabular-nums leading-none mt-1">{desk.total}</div>
+          <div className="mt-2 h-px w-36 bg-[#2C2622] ml-auto relative">
+            <div className="absolute inset-y-0 left-0 bg-[#F3EADF]" style={{ width: `${desk.rank.pct}%`, height: 2, top: -0.5 }} />
+          </div>
+          <div className="text-[11px] text-[#8D8176] mt-1.5">
+            {desk.rank.next ? `${desk.rank.remaining} pts to ${desk.rank.next.name}` : 'Top rank'}
+          </div>
+        </Link>
       </div>
 
-      {/* Type A — External Business Leads CRM */}
-      <section className="space-y-3">
-        <div className="flex items-center justify-between">
-          <h3 className="text-xs font-mono uppercase tracking-wider text-[#9E9084]">Type A · External Business Leads</h3>
-          <Badge tone="neutral">No registration needed</Badge>
+      <div className="grid grid-cols-2 lg:grid-cols-4 border border-[#2C2622]">
+        {kpis.map((k) => (
+          <Link
+            key={k.label}
+            to={k.to}
+            className="px-4 py-3 border-b border-r border-[#2C2622] [&:nth-child(2n)]:border-r-0 lg:[&:nth-child(2n)]:border-r lg:[&:nth-child(4)]:border-r-0 lg:border-b-0 hover:bg-[#181512]"
+          >
+            <div className="text-[10px] uppercase tracking-[0.14em] text-[#8D8176]">{k.label}</div>
+            <div className="font-serif text-[1.65rem] tabular-nums leading-none mt-2">{k.value}</div>
+          </Link>
+        ))}
+      </div>
+      <Link to="/f/work?tab=billing" className="grid grid-cols-3 border border-[#2C2622] border-t-0 hover:bg-[#181512]">
+        <div className="px-4 py-3 border-r border-[#2C2622]">
+          <div className="text-[10px] uppercase tracking-[0.14em] text-[#8D8176]">Collected</div>
+          <div className="text-[15px] tabular-nums mt-1">{formatMoney(sum('PAID'))}</div>
         </div>
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
-          <StatCard label="Discovered" value={leads.length} onClick={() => navigate('/f/discover')} />
-          <StatCard label="Saved Leads" value={savedLeads.length} onClick={() => navigate('/f/leads')} />
-          <StatCard label="Demos Built" value={demos.length} sub={`${published.length} published`} onClick={() => navigate('/f/studio')} />
-          <StatCard label="Emails Sent" value={sentEmails.length} onClick={() => navigate('/f/outreach')} />
-          <StatCard label="Interested" value={interested.length} onClick={() => navigate('/f/pipeline')} />
-          <StatCard label="Converted" value={converted.length} onClick={() => navigate('/f/clients')} />
+        <div className="px-4 py-3 border-r border-[#2C2622]">
+          <div className="text-[10px] uppercase tracking-[0.14em] text-[#8D8176]">Pending</div>
+          <div className="text-[15px] tabular-nums mt-1">{formatMoney(sum('SENT'))}</div>
         </div>
+        <div className="px-4 py-3">
+          <div className="text-[10px] uppercase tracking-[0.14em] text-[#8D8176]">Overdue</div>
+          <div className="text-[15px] tabular-nums mt-1">{formatMoney(sum('OVERDUE'))}</div>
+        </div>
+      </Link>
+
+      <section className="mt-8">
+        <h3 className="text-[11px] uppercase tracking-[0.16em] text-[#8D8176] mb-2">Next</h3>
+        <ol className="border border-[#2C2622] divide-y divide-[#2C2622]">
+          {desk.actions.length === 0 ? (
+            <li className="px-4 py-3 text-[13px] text-[#A3988C]">Nothing is waiting on you.</li>
+          ) : (
+            desk.actions.map((a, i) => (
+              <li key={a.id}>
+                <Link to={a.to} className="flex gap-4 px-4 py-3 hover:bg-[#181512]">
+                  <span className="font-serif text-[#8D8176] w-4">{i + 1}</span>
+                  <span className="min-w-0">
+                    <span className="block text-[13px] text-[#F4EDE4]">{a.title}</span>
+                    <span className="block text-[12px] text-[#8D8176] mt-0.5">{a.detail}</span>
+                  </span>
+                </Link>
+              </li>
+            ))
+          )}
+        </ol>
       </section>
 
-      {/* Type B — Marketplace & Earnings */}
-      <section className="space-y-3">
-        <div className="flex items-center justify-between">
-          <h3 className="text-xs font-mono uppercase tracking-wider text-[#9E9084]">Type B · Platform Customers & Business</h3>
-          {profileView && <Badge tone="info">Rank Score: {profileView.rankScore}</Badge>}
-        </div>
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-          <StatCard label="Open Requests" value={openReqs.length} sub="Marketplace inbox" onClick={() => navigate('/f/marketplace')} />
-          <StatCard label="Active Projects" value={activeProjects.length} sub={`${completedProjects.length} completed`} onClick={() => navigate('/f/projects')} />
-          <StatCard label="Total Revenue" value={formatMoney(earnings.totalPaid, 'PKR')} sub="Paid invoices & milestones" onClick={() => navigate('/f/earnings')} />
-          <StatCard label="Pending Payments" value={formatMoney(earnings.totalPending, 'PKR')} onClick={() => navigate('/f/earnings')} />
-        </div>
-      </section>
-
-      <div className="grid lg:grid-cols-2 gap-5">
-        {/* Recent saved leads */}
-        <div className="rounded-2xl bg-[#181512] border border-[#2B241D] p-5 space-y-3">
-          <div className="flex items-center justify-between">
-            <h3 className="text-sm font-semibold">Recent Saved Leads</h3>
-            <button onClick={() => navigate('/f/leads')} className="text-xs text-[#E07A5F] flex items-center gap-1 cursor-pointer">
-              View all <ArrowRight className="w-3 h-3" />
-            </button>
+      <div className="grid lg:grid-cols-2 gap-8 mt-8">
+        <section>
+          <div className="flex items-baseline justify-between mb-2">
+            <h3 className="text-[11px] uppercase tracking-[0.16em] text-[#8D8176]">Nearby, weak web presence</h3>
+            <Link to="/f/discover" className="text-[12px] text-[#E7D5C3] hover:text-white">
+              Find businesses
+            </Link>
           </div>
-          {savedLeads.length === 0 ? (
-            <EmptyState
-              icon={<Compass className="w-5 h-5" />}
-              title="No saved leads yet"
-              description="Search a city and category to discover local businesses without websites."
-              action={
-                <button onClick={() => navigate('/f/discover')} className="px-3.5 py-2 rounded-lg bg-[#E07A5F] text-[#12100E] text-xs font-bold cursor-pointer">
-                  Discover Businesses
-                </button>
-              }
-            />
-          ) : (
-            <div className="space-y-2">
-              {savedLeads.slice(0, 4).map(({ business, meta, computedScore }) => (
-                <div key={business.id} className="flex items-center justify-between p-3 rounded-xl bg-[#201B16] border border-[#2B241D]">
-                  <div className="min-w-0">
-                    <div className="text-xs font-semibold truncate">{business.name}</div>
-                    <div className="text-[11px] text-[#8C7F73] truncate">{business.category} · {business.city}</div>
-                  </div>
-                  <div className="flex items-center gap-2 shrink-0">
-                    <Badge tone={meta.websiteStatus === 'NONE' ? 'warning' : 'neutral'}>{meta.websiteStatus}</Badge>
-                    <span className="text-xs font-mono font-bold text-[#E07A5F]">{computedScore}</span>
-                    <button onClick={() => navigate('/f/studio')} className="p-1.5 rounded-lg hover:bg-[#2B241D] text-[#C4B5A5] cursor-pointer" title="Open in Studio">
-                      <Globe className="w-3.5 h-3.5" />
-                    </button>
-                    <button onClick={() => navigate(`/f/outreach/${business.id}`)} className="p-1.5 rounded-lg hover:bg-[#2B241D] text-[#C4B5A5] cursor-pointer" title="Outreach">
-                      <Send className="w-3.5 h-3.5" />
-                    </button>
-                  </div>
-                </div>
+          <table className="w-full text-left text-[13px] border border-[#2C2622]">
+            <tbody>
+              {previewLeads.map((l) => (
+                <tr key={l.business.id} className="border-t border-[#2C2622] first:border-t-0">
+                  <td className="px-3 py-2.5">
+                    <div>{l.business.name}</div>
+                    <div className="text-[12px] text-[#8D8176]">
+                      {l.meta.area} · {l.meta.distanceKm?.toFixed(1)} km
+                    </div>
+                  </td>
+                  <td className="px-3 py-2.5 text-right text-[12px] text-[#C4B5A5]">{websiteLabel(l.meta.websiteStatus)}</td>
+                </tr>
               ))}
-            </div>
-          )}
-        </div>
+            </tbody>
+          </table>
+        </section>
 
-        {/* Open marketplace requests */}
-        <div className="rounded-2xl bg-[#181512] border border-[#2B241D] p-5 space-y-3">
-          <div className="flex items-center justify-between">
-            <h3 className="text-sm font-semibold">Latest Customer Requests</h3>
-            <button onClick={() => navigate('/f/marketplace')} className="text-xs text-[#E07A5F] flex items-center gap-1 cursor-pointer">
-              Marketplace <ArrowRight className="w-3 h-3" />
-            </button>
+        <section>
+          <div className="flex items-baseline justify-between mb-2">
+            <h3 className="text-[11px] uppercase tracking-[0.16em] text-[#8D8176]">Open requests</h3>
+            <Link to="/f/customers" className="text-[12px] text-[#E7D5C3] hover:text-white">
+              Customers
+            </Link>
           </div>
-          {openReqs.length === 0 ? (
-            <EmptyState icon={<Briefcase className="w-5 h-5" />} title="No open requests" description="New customer requirements will appear here automatically." />
-          ) : (
-            <div className="space-y-2">
-              {openReqs.slice(0, 4).map((r) => (
-                <button
-                  key={r.id}
-                  onClick={() => navigate('/f/marketplace')}
-                  className="w-full text-left p-3 rounded-xl bg-[#201B16] hover:bg-[#26201A] border border-[#2B241D] cursor-pointer"
-                >
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="text-xs font-semibold truncate">{r.title}</span>
-                    <Badge tone={r.visibility === 'INVITED' ? 'accent' : 'info'}>{r.visibility}</Badge>
-                  </div>
-                  <div className="text-[11px] text-[#8C7F73] mt-1">
-                    {formatMoney(r.budgetMin, r.currency)} – {formatMoney(r.budgetMax, r.currency)} · Due {r.deadline}
-                  </div>
-                </button>
-              ))}
-            </div>
-          )}
-        </div>
+          <table className="w-full text-left text-[13px] border border-[#2C2622]">
+            <tbody>
+              {previewReqs.length === 0 ? (
+                <tr>
+                  <td className="px-3 py-3 text-[12px] text-[#8D8176]">No open requests.</td>
+                </tr>
+              ) : (
+                previewReqs.map((r) => (
+                  <tr key={r.id} className="border-t border-[#2C2622] first:border-t-0">
+                    <td className="px-3 py-2.5">
+                      <Link to={`/f/customers?brief=${r.id}`} className="hover:text-white">
+                        {r.title}
+                      </Link>
+                      <div className="text-[12px] text-[#8D8176]">
+                        PKR {r.budgetMin.toLocaleString()}–{r.budgetMax.toLocaleString()} · {ago(r.createdAt)}
+                      </div>
+                    </td>
+                  </tr>
+                ))
+              )}
+            </tbody>
+          </table>
+        </section>
       </div>
     </div>
   );

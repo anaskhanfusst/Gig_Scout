@@ -64,12 +64,15 @@ export interface WebsiteData {
   updatedAt: string;
 }
 
+export type OutreachChannel = 'EMAIL' | 'WHATSAPP' | 'CALL';
+
 export interface OutreachPitch {
   subject: string;
   body: string;
   previewUrl?: string;
   status: 'DRAFT' | 'APPROVED' | 'SENT';
   sentAt?: string;
+  channel?: OutreachChannel;
 }
 
 export interface ConversationMessage {
@@ -198,6 +201,8 @@ export interface Invoice {
   currency: 'PKR' | 'USD' | 'GBP';
   status: 'DRAFT' | 'SENT' | 'PAID' | 'OVERDUE';
   notes: string;
+  freelancerId?: string;
+  projectId?: string;
 }
 
 export interface ActivityEvent {
