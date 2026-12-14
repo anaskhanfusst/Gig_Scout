@@ -152,7 +152,8 @@ export const MyLeadsHub: React.FC = () => {
 
   const [search, setSearch] = useState('');
   const [stageFilter, setStageFilter] = useState<'ALL' | SimpleStageKey>('ALL');
-  const [innerTab, setInnerTab] = useState<InnerTab>('demo');
+  const [innerTab, setInnerTab] = useState<InnerTab>('conversation');
+  const [chatMode, setChatMode] = useState<'AI' | 'HUMAN'>('AI');
   const [previewDevice, setPreviewDevice] = useState<'desktop' | 'mobile'>('desktop');
 
   // Demo generation / publishing states
@@ -214,11 +215,9 @@ export const MyLeadsHub: React.FC = () => {
     });
   }, [enrichedWithStage, stageFilter, search]);
 
-  const activeEntry =
-    enrichedWithStage.find((x) => x.lead.business.id === leadId) ||
-    filteredList[0] ||
-    enrichedWithStage[0] ||
-    null;
+  const activeEntry = leadId
+    ? enrichedWithStage.find((x) => x.lead.business.id === leadId) || null
+    : null;
 
   const activeLead = activeEntry?.lead || null;
   const activeDemo = activeEntry?.demo || null;
@@ -250,6 +249,8 @@ export const MyLeadsHub: React.FC = () => {
     setNotesDraft(activeLead.business.notes || '');
     setShowReplyBox(false);
     setClientReplyText('');
+    setChatMode('AI');
+    setInnerTab('conversation');
   }, [activeLead?.business.id]);
 
   // Auto-scroll conversation when new messages arrive
@@ -416,7 +417,7 @@ export const MyLeadsHub: React.FC = () => {
   }
 
   return (
-    <div className="p-4 sm:p-6 max-w-[1500px] mx-auto space-y-4">
+    <div className="p-4 sm:p-6 pb-24 max-w-[1500px] mx-auto space-y-4">
       {/* Top Stage Filter Strip */}
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex flex-wrap items-center gap-1.5">
@@ -460,82 +461,84 @@ export const MyLeadsHub: React.FC = () => {
         </button>
       </div>
 
-      {/* Main Master-Detail Split */}
-      <div className="grid grid-cols-1 lg:grid-cols-[320px_1fr] xl:grid-cols-[350px_1fr] gap-4 items-start">
-        {/* LEFT COLUMN: Leads List */}
-        <div className="rounded-2xl bg-[#181512] border border-[#2B241D] overflow-hidden flex flex-col lg:max-h-[calc(100vh-11rem)] lg:sticky lg:top-20">
-          <div className="p-3 border-b border-[#241E19] bg-[#15120F]">
-            <div className="relative">
-              <Search className="w-3.5 h-3.5 text-[#8C7F73] absolute left-3 top-1/2 -translate-y-1/2" />
-              <input
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-                placeholder="Search business name or city..."
-                className="w-full pl-8 pr-3 py-2 rounded-lg bg-[#12100E] border border-[#332A22] focus:border-[#E07A5F] focus:outline-none text-xs text-[#F4EBD9] placeholder-[#7C7065]"
-              />
-            </div>
-          </div>
+      <div className="relative max-w-md">
+        <Search className="w-3.5 h-3.5 text-[#8C7F73] absolute left-3 top-1/2 -translate-y-1/2" />
+        <input
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+          placeholder="Search business name or city..."
+          className="w-full pl-8 pr-3 py-2 rounded-lg bg-[#12100E] border border-[#332A22] focus:border-[#E07A5F] focus:outline-none text-xs text-[#F4EBD9] placeholder-[#7C7065]"
+        />
+      </div>
 
-          <div className="overflow-y-auto divide-y divide-[#241E19] max-h-[340px] lg:max-h-none">
-            {filteredList.length === 0 ? (
-              <div className="p-6 text-center text-xs text-[#8C7F73]">
-                No businesses match this filter.
-              </div>
-            ) : (
-              filteredList.map(({ lead, stage, hasDemo, msgCount }) => {
-                const isSelected = activeLead?.business.id === lead.business.id;
-                const hasSite = lead.business.hasWebsite && lead.meta.websiteStatus !== 'NONE';
-                return (
-                  <button
-                    key={lead.business.id}
-                    type="button"
-                    onClick={() => navigate(`/f/leads/${lead.business.id}`)}
-                    className={`w-full text-left p-3.5 transition-colors cursor-pointer space-y-2 ${
-                      isSelected
-                        ? 'bg-[#261E18] border-l-2 border-l-[#E07A5F]'
-                        : 'hover:bg-[#1E1915]'
-                    }`}
-                  >
-                    <div className="flex items-start justify-between gap-2">
-                      <div className="min-w-0">
-                        <div className="font-semibold text-xs text-[#F4EBD9] truncate">
-                          {lead.business.name}
-                        </div>
-                        <div className="text-[11px] text-[#8C7F73] truncate mt-0.5">
-                          {lead.business.category} · {lead.business.city}
-                        </div>
+      {!leadId && (
+        filteredList.length === 0 ? (
+          <div className="rounded-2xl border border-[#2B241D] bg-[#181512] p-8 text-center text-xs text-[#8C7F73]">
+            No businesses match this filter.
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3">
+            {filteredList.map(({ lead, stage, hasDemo, msgCount }) => {
+              const hasSite = lead.business.hasWebsite && lead.meta.websiteStatus !== 'NONE';
+              return (
+                <button
+                  key={lead.business.id}
+                  type="button"
+                  onClick={() => navigate(`/f/leads/${lead.business.id}`)}
+                  className="text-left rounded-2xl bg-[#181512] border border-[#2B241D] hover:border-[#E07A5F]/50 p-4 space-y-3 cursor-pointer min-w-0"
+                >
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="min-w-0">
+                      <div className="font-semibold text-sm text-[#F4EBD9]">{lead.business.name}</div>
+                      <div className="text-[12px] text-[#8C7F73] mt-0.5">
+                        {lead.business.category} · {lead.business.city}
                       </div>
-                      <span className="font-mono text-[11px] font-bold text-[#E07A5F] shrink-0">
-                        {lead.computedScore}
+                    </div>
+                    <span className="font-mono text-xs font-bold text-[#E07A5F] shrink-0">{lead.computedScore}</span>
+                  </div>
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    <Badge tone={stage.tone}>{stage.label}</Badge>
+                    <Badge tone={hasSite ? 'success' : 'warning'}>{hasSite ? 'Has Website' : 'No Website'}</Badge>
+                    {hasDemo && (
+                      <span className="inline-flex items-center gap-0.5 text-[10px] font-mono text-[#68D391]">
+                        <Globe className="w-2.5 h-2.5" /> Demo
                       </span>
-                    </div>
-
-                    <div className="flex flex-wrap items-center gap-1.5">
-                      <Badge tone={stage.tone}>{stage.label}</Badge>
-                      <Badge tone={hasSite ? 'success' : 'warning'}>
-                        {hasSite ? 'Has Website' : 'No Website'}
-                      </Badge>
-                      {hasDemo && (
-                        <span className="inline-flex items-center gap-0.5 text-[10px] font-mono text-[#68D391]">
-                          <Globe className="w-2.5 h-2.5" /> Demo
-                        </span>
-                      )}
-                      {msgCount > 0 && (
-                        <span className="inline-flex items-center gap-0.5 text-[10px] font-mono text-[#D4A373] ml-auto">
-                          <MessageSquare className="w-2.5 h-2.5" /> {msgCount}
-                        </span>
-                      )}
-                    </div>
-                  </button>
-                );
-              })
-            )}
+                    )}
+                    {msgCount > 0 && (
+                      <span className="inline-flex items-center gap-0.5 text-[10px] font-mono text-[#D4A373]">
+                        <MessageSquare className="w-2.5 h-2.5" /> {msgCount}
+                      </span>
+                    )}
+                  </div>
+                  <div className="flex items-center justify-between gap-2 pt-2 border-t border-[#26211C] text-[11px] text-[#C4B5A5]">
+                    <span>Stage: {stage.description}</span>
+                    <span className="inline-flex items-center gap-1 text-[#E07A5F] font-semibold shrink-0 whitespace-nowrap">
+                      Open <ArrowRight className="w-3 h-3" />
+                    </span>
+                  </div>
+                </button>
+              );
+            })}
           </div>
-        </div>
+        )
+      )}
 
-        {/* RIGHT COLUMN: Selected Business All-in-One Workspace */}
-        {activeLead && (
+      {leadId && !activeLead && (
+        <div className="rounded-2xl border border-[#2B241D] bg-[#181512] p-8 text-center space-y-3">
+          <p className="text-sm text-[#C4B5A5]">This lead is not on your shortlist.</p>
+          <button type="button" onClick={() => navigate('/f/leads')} className="px-3 py-1.5 rounded-lg bg-[#E07A5F] text-[#12100E] text-xs font-bold cursor-pointer">Back to leads</button>
+        </div>
+      )}
+
+      {leadId && activeLead && (
           <div className="space-y-4 min-w-0">
+            <button
+              type="button"
+              onClick={() => navigate('/f/leads')}
+              className="text-xs text-[#E07A5F] hover:text-[#F4EBD9] cursor-pointer"
+            >
+              ← All leads
+            </button>
             {/* Business Header + Visual Progress Tracker */}
             <div className="rounded-2xl bg-[#181512] border border-[#2B241D] p-4 sm:p-5 space-y-4">
               <div className="flex flex-wrap items-start justify-between gap-3">
@@ -684,28 +687,6 @@ export const MyLeadsHub: React.FC = () => {
               <div className="px-4 pt-3 border-b border-[#26211C] bg-[#15120F] flex flex-wrap items-center gap-2">
                 <button
                   type="button"
-                  onClick={() => setInnerTab('demo')}
-                  className={`flex items-center gap-2 px-3.5 py-2.5 text-xs font-semibold border-b-2 transition-colors cursor-pointer ${
-                    innerTab === 'demo'
-                      ? 'border-[#E07A5F] text-[#F4EBD9]'
-                      : 'border-transparent text-[#8C7F73] hover:text-[#F4EBD9]'
-                  }`}
-                >
-                  <Globe className="w-3.5 h-3.5 text-[#E07A5F]" />
-                  Demo Website
-                  {activeHasDemo ? (
-                    <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-[#68D391]/15 text-[#68D391]">
-                      {activeDemo?.status === 'PUBLISHED' ? 'Live' : 'Ready'}
-                    </span>
-                  ) : (
-                    <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-[#241E19] text-[#8C7F73]">
-                      None
-                    </span>
-                  )}
-                </button>
-
-                <button
-                  type="button"
                   onClick={() => setInnerTab('conversation')}
                   className={`flex items-center gap-2 px-3.5 py-2.5 text-xs font-semibold border-b-2 transition-colors cursor-pointer ${
                     innerTab === 'conversation'
@@ -718,6 +699,28 @@ export const MyLeadsHub: React.FC = () => {
                   <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-[#241E19] text-[#D4A373]">
                     {(activeLead.business.conversations || []).length}
                   </span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => setInnerTab('demo')}
+                  className={`flex items-center gap-2 px-3.5 py-2.5 text-xs font-semibold border-b-2 transition-colors cursor-pointer whitespace-nowrap ${
+                    innerTab === 'demo'
+                      ? 'border-[#E07A5F] text-[#F4EBD9]'
+                      : 'border-transparent text-[#8C7F73] hover:text-[#F4EBD9]'
+                  }`}
+                >
+                  <Globe className="w-3.5 h-3.5 text-[#E07A5F]" />
+                  Demo & Template
+                  {activeHasDemo ? (
+                    <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-[#68D391]/15 text-[#68D391]">
+                      {activeDemo?.status === 'PUBLISHED' ? 'Live' : 'Ready'}
+                    </span>
+                  ) : (
+                    <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-[#241E19] text-[#8C7F73]">
+                      None
+                    </span>
+                  )}
                 </button>
 
                 <button
@@ -815,7 +818,7 @@ export const MyLeadsHub: React.FC = () => {
                               applyTemplate('DEMO_LINK');
                               setInnerTab('conversation');
                             }}
-                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#241E19] hover:bg-[#332A22] border border-[#3D3328] text-xs text-[#F4EBD9] font-medium cursor-pointer"
+                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#241E19] hover:bg-[#332A22] border border-[#3D3328] text-xs text-[#F4EBD9] font-medium cursor-pointer whitespace-nowrap shrink-0"
                           >
                             <Send className="w-3.5 h-3.5 text-[#E07A5F]" /> Share Demo in Chat
                           </button>
@@ -961,6 +964,19 @@ export const MyLeadsHub: React.FC = () => {
                     </div>
                   </div>
 
+                  <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#2B241D] bg-[#14110E] px-3 py-2">
+                    <span className="text-[12px] text-[#C4B5A5]">
+                      {chatMode === 'HUMAN' ? 'You are replying in this thread.' : 'AI is handling outreach on your behalf.'}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => setChatMode((m) => (m === 'HUMAN' ? 'AI' : 'HUMAN'))}
+                      className="inline-flex items-center px-3 py-1.5 rounded-lg bg-[#E07A5F] text-[#12100E] text-xs font-bold cursor-pointer whitespace-nowrap"
+                    >
+                      {chatMode === 'HUMAN' ? 'Resume AI' : 'Take Over Chat'}
+                    </button>
+                  </div>
+
                   {/* Message / Pitch Composer */}
                   <div className="rounded-xl bg-[#14110E] border border-[#2B241D] p-3.5 space-y-3">
                     <div className="flex flex-wrap items-center justify-between gap-2">
@@ -1025,7 +1041,7 @@ export const MyLeadsHub: React.FC = () => {
                       </div>
                     </div>
 
-                    {channel === 'EMAIL' && (
+                    {chatMode === 'HUMAN' && channel === 'EMAIL' && (
                       <input
                         value={subject}
                         onChange={(e) => setSubject(e.target.value)}
@@ -1034,6 +1050,14 @@ export const MyLeadsHub: React.FC = () => {
                       />
                     )}
 
+                    {chatMode === 'AI' && (
+                      <p className="text-[12px] text-[#8C7F73]">
+                        Use a pitch template or AI Write, then take over the chat to send the reply yourself.
+                      </p>
+                    )}
+
+                    {chatMode === 'HUMAN' && (
+                    <>
                     <textarea
                       rows={5}
                       value={message}
@@ -1098,6 +1122,8 @@ export const MyLeadsHub: React.FC = () => {
                         </button>
                       </div>
                     </div>
+                    </>
+                    )}
                   </div>
                 </div>
               )}
@@ -1208,7 +1234,6 @@ export const MyLeadsHub: React.FC = () => {
             </div>
           </div>
         )}
-      </div>
     </div>
   );
 };

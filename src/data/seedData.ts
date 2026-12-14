@@ -1,5 +1,11 @@
 import { Business, AutomationRun, InboxThread, FollowUpItem, Invoice, ActivityEvent, PlatformSettings } from '../types.ts';
 
+const geminiConfigured =
+  (typeof process !== 'undefined' && !!process.env.GEMINI_API_KEY) ||
+  (typeof import.meta !== 'undefined' &&
+    !!import.meta.env &&
+    !!(import.meta.env.VITE_GEMINI_CONFIGURED || import.meta.env.VITE_GEMINI_API_KEY));
+
 export const initialSettings: PlatformSettings = {
   autonomyMode: 'CONTROLLED',
   defaultCurrency: 'PKR',
@@ -11,7 +17,7 @@ export const initialSettings: PlatformSettings = {
   agencyEmail: 'hello@gigscout.agency',
   apiKeys: {
     googlePlacesConfigured: true,
-    geminiConfigured: !!process.env.GEMINI_API_KEY,
+    geminiConfigured,
     resendConfigured: true,
     vercelConfigured: true,
   },

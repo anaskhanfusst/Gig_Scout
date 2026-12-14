@@ -20,6 +20,7 @@ interface ClientsBillingViewProps {
   onOpenInvoice: (invoice: Invoice) => void;
   onCreateNewInvoice: (business: Business) => void;
   onViewSite: (business: Business) => void;
+  part?: 'all' | 'clients' | 'invoices';
 }
 
 export const ClientsBillingView: React.FC<ClientsBillingViewProps> = ({
@@ -28,8 +29,10 @@ export const ClientsBillingView: React.FC<ClientsBillingViewProps> = ({
   settings,
   onOpenInvoice,
   onCreateNewInvoice,
-  onViewSite
+  onViewSite,
+  part = 'all',
 }) => {
+  const [invoicePage, setInvoicePage] = useState(1);
   const convertedClients = businesses.filter(b => b.status === 'CONVERTED');
 
   const totalRevenue = invoices
@@ -42,9 +45,15 @@ export const ClientsBillingView: React.FC<ClientsBillingViewProps> = ({
 
   const currencySymbol = settings.defaultCurrency === 'PKR' ? 'PKR ' : '$';
 
+  const invoicePages = Math.max(1, Math.ceil(invoices.length / 10));
+  const invoiceSafe = Math.min(invoicePage, invoicePages);
+  const invoiceSlice = invoices.slice((invoiceSafe - 1) * 10, invoiceSafe * 10);
+  const showClients = part === 'all' || part === 'clients';
+  const showInvoices = part === 'all' || part === 'invoices';
+
   return (
-    <div className="p-8 space-y-8 max-w-6xl mx-auto">
-      {/* Title */}
+    <div className={part === 'all' ? 'p-8 space-y-8 max-w-6xl mx-auto' : 'space-y-8'}>
+      {part === 'all' && (
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h2 className="text-2xl font-bold text-[#F4EBD9] tracking-tight font-serif">Clients & Billing</h2>
@@ -53,8 +62,9 @@ export const ClientsBillingView: React.FC<ClientsBillingViewProps> = ({
           </p>
         </div>
       </div>
+      )}
 
-      {/* Financial Summary Cards */}
+      {part === 'all' && (
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         <div className="bg-[#181512] border border-[#2B241D] rounded-xl p-5">
           <span className="text-xs font-mono text-[#8C7F73] uppercase tracking-wider">Collected Revenue</span>
@@ -80,8 +90,9 @@ export const ClientsBillingView: React.FC<ClientsBillingViewProps> = ({
           <p className="text-xs text-[#8C7F73] mt-1">Managed hosting & SEO accounts</p>
         </div>
       </div>
+      )}
 
-      {/* Converted Clients Section */}
+      {showClients && (
       <div className="space-y-4">
         <h3 className="text-sm font-semibold text-[#F4EBD9] flex items-center gap-2">
           <Users className="w-4 h-4 text-[#E07A5F]" />
@@ -141,8 +152,9 @@ export const ClientsBillingView: React.FC<ClientsBillingViewProps> = ({
           ))}
         </div>
       </div>
+      )}
 
-      {/* Invoices List */}
+      {showInvoices && (
       <div className="bg-[#181512] border border-[#2B241D] rounded-xl overflow-hidden space-y-0">
         <div className="p-5 border-b border-[#26211C] flex items-center justify-between">
           <h3 className="text-sm font-semibold text-[#F4EBD9] flex items-center gap-2">
@@ -164,7 +176,7 @@ export const ClientsBillingView: React.FC<ClientsBillingViewProps> = ({
               </tr>
             </thead>
             <tbody className="divide-y divide-[#241F1A]">
-              {invoices.map((inv) => (
+              {invoiceSlice.map((inv) => (
                 <tr 
                   key={inv.id}
                   onClick={() => onOpenInvoice(inv)}
@@ -207,9 +219,19 @@ export const ClientsBillingView: React.FC<ClientsBillingViewProps> = ({
             </tbody>
           </table>
         </div>
+        {invoicePages > 1 && (
+          <div className="flex items-center justify-between px-5 py-3 border-t border-[#26211C] text-xs text-[#8C7F73]">
+            <span>Page {invoiceSafe} of {invoicePages}</span>
+            <div className="flex gap-2">
+              <button type="button" disabled={invoiceSafe <= 1} onClick={() => setInvoicePage((p) => Math.max(1, p - 1))} className="px-2 py-1 rounded border border-[#332A22] cursor-pointer disabled:opacity-40">Previous</button>
+              <button type="button" disabled={invoiceSafe >= invoicePages} onClick={() => setInvoicePage((p) => p + 1)} className="px-2 py-1 rounded border border-[#332A22] cursor-pointer disabled:opacity-40">Next</button>
+            </div>
+          </div>
+        )}
       </div>
+      )}
 
-      {/* Agency Service Upsell Catalog */}
+      {showClients && (
       <div className="space-y-4 pt-4 border-t border-[#26211C]">
         <h3 className="text-sm font-semibold text-[#F4EBD9] flex items-center gap-2">
           <Layers className="w-4 h-4 text-[#D4A373]" />
@@ -248,6 +270,7 @@ export const ClientsBillingView: React.FC<ClientsBillingViewProps> = ({
           </div>
         </div>
       </div>
+      )}
     </div>
   );
 };

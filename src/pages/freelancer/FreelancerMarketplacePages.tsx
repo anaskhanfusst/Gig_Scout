@@ -9,6 +9,7 @@ import { freelancerService } from '../../services/freelancerService.ts';
 import { crmService } from '../../services/crmService.ts';
 import type { MilestoneDraft } from '../../types/index.ts';
 import { Badge, EmptyState, Modal, RatingStars, StatCard, formatMoney } from '../../components/ui/index.tsx';
+import { BuildWorkspaceTabs } from './workspaceTabs.tsx';
 
 export const FreelancerMarketplacePage: React.FC = () => {
   const { session } = useAuth();
@@ -286,6 +287,7 @@ export const FreelancerProjectsPage: React.FC = () => {
 
   return (
     <div className="p-4 sm:p-6 max-w-5xl mx-auto space-y-4">
+      <BuildWorkspaceTabs />
       {projects.length === 0 ? (
         <EmptyState icon={<FolderKanban className="w-5 h-5" />} title="No platform projects yet" description="When a customer accepts your proposal, the project appears here." action={<button onClick={() => navigate('/f/marketplace')} className="px-4 py-2 rounded-lg bg-[#E07A5F] text-[#12100E] text-xs font-bold cursor-pointer">View Requests</button>} />
       ) : (
@@ -312,24 +314,73 @@ export const FreelancerProjectsPage: React.FC = () => {
 
 export const FreelancerProjectDetailPage: React.FC = () => {
   const { projectId = '' } = useParams();
-  useDb();
+  const { session } = useAuth();
+  const db = useDb();
   const { toast } = useToast();
   const proj = projectService.getById(projectId);
+  const [liveUrl, setLiveUrl] = useState('');
+  const [summary, setSummary] = useState('');
+  const fpId = session?.freelancerProfile?.id;
+  const already = fpId ? db.freelancers.find((f) => f.id === fpId)?.portfolio.some((p) => p.title === proj?.title) : false;
 
   if (!proj) return <div className="p-6 text-sm text-[#8C7F73]">Project not found.</div>;
 
   return (
     <div className="p-4 sm:p-6 max-w-4xl mx-auto space-y-5">
+      <BuildWorkspaceTabs />
       <div className="rounded-2xl bg-[#181512] border border-[#2B241D] p-5 flex flex-wrap justify-between gap-3">
         <div>
           <h2 className="text-lg font-bold">{proj.title}</h2>
           <div className="text-xs text-[#8C7F73]">Started {new Date(proj.startedAt).toLocaleDateString()}</div>
+          {db.requirements.find((r) => r.id === proj.requirementId)?.description && (
+            <p className="text-xs text-[#C4B5A5] mt-2 max-w-xl">{db.requirements.find((r) => r.id === proj.requirementId)?.description}</p>
+          )}
         </div>
         <div className="text-right">
           <Badge tone={proj.status === 'COMPLETED' ? 'success' : 'info'}>{proj.status}</Badge>
           <div className="font-mono font-bold text-sm text-[#E07A5F] mt-1">{formatMoney(proj.price, proj.currency)}</div>
+          {proj.status === 'ACTIVE' && (
+            <button
+              type="button"
+              onClick={async () => {
+                await projectService.completeProject(proj.id);
+                setSummary(`${proj.title} delivered.`);
+                toast('Project marked completed', 'success');
+              }}
+              className="mt-2 px-3 py-1.5 rounded-lg bg-[#E07A5F] text-[#12100E] text-xs font-bold cursor-pointer"
+            >
+              Mark completed
+            </button>
+          )}
         </div>
       </div>
+      {proj.status === 'COMPLETED' && !already && fpId && (
+        <div className="rounded-2xl border border-[#2B241D] bg-[#181512] p-4 space-y-2">
+          <div className="text-[11px] uppercase tracking-[0.14em] text-[#8C7F73]">Add to portfolio</div>
+          <p className="text-sm">{proj.title}</p>
+          <input value={liveUrl} onChange={(e) => setLiveUrl(e.target.value)} placeholder="Live URL" className="w-full px-3 py-2 rounded-lg bg-[#12100E] border border-[#332A22] text-xs" />
+          <input value={summary} onChange={(e) => setSummary(e.target.value)} placeholder="One-line summary" className="w-full px-3 py-2 rounded-lg bg-[#12100E] border border-[#332A22] text-xs" />
+          <button
+            type="button"
+            onClick={() => {
+              if (!liveUrl.trim()) {
+                toast('Paste the live link first', 'error');
+                return;
+              }
+              freelancerService.addPortfolioItem(fpId, {
+                title: proj.title,
+                description: summary.trim() || proj.title,
+                url: liveUrl.trim(),
+                tags: ['Project'],
+              });
+              toast('Published to your portfolio', 'success');
+            }}
+            className="px-3 py-1.5 rounded-lg bg-[#E07A5F] text-[#12100E] text-xs font-bold cursor-pointer"
+          >
+            Publish
+          </button>
+        </div>
+      )}
 
       <div className="rounded-2xl bg-[#181512] border border-[#2B241D] p-5 space-y-3">
         <h3 className="text-sm font-semibold">Milestones</h3>

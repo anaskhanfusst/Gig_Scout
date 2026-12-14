@@ -26,7 +26,7 @@ import {
 } from './pages/freelancer/FreelancerOutreachPage.tsx';
 import {
   FreelancerMarketplacePage, FreelancerProjectsPage, FreelancerProjectDetailPage,
-  FreelancerEarningsPage, FreelancerProfilePage,
+  FreelancerProfilePage,
 } from './pages/freelancer/FreelancerMarketplacePages.tsx';
 
 // Customer pages
@@ -75,7 +75,7 @@ export default function App() {
               <Route path="projects" element={<FreelancerProjectsPage />} />
               <Route path="projects/:projectId" element={<FreelancerProjectDetailPage />} />
               <Route path="clients" element={<FreelancerClientsPage />} />
-              <Route path="earnings" element={<FreelancerEarningsPage />} />
+              <Route path="earnings" element={<Navigate to="/f/clients?section=earnings" replace />} />
               <Route path="profile" element={<FreelancerProfilePage />} />
               <Route path="settings" element={<FreelancerSettingsPage />} />
             </Route>

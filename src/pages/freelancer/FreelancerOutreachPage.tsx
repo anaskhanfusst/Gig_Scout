@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
+import { useParams, useNavigate, useSearchParams } from 'react-router-dom';
 import { CheckCircle2, Send, Clock } from 'lucide-react';
 import { BrandLogo } from '../../components/BrandLogo.tsx';
 import confetti from 'canvas-confetti';
@@ -21,7 +21,8 @@ import { InvoiceModal } from '../../components/InvoiceModal.tsx';
 import { InboxView } from '../../components/InboxView.tsx';
 import { SettingsView } from '../../components/SettingsView.tsx';
 import type { Invoice, LibraryWebsite, TemplateStatus } from '../../types/index.ts';
-import { Badge, EmptyState } from '../../components/ui/index.tsx';
+import { Badge, EmptyState, StatCard, formatMoney } from '../../components/ui/index.tsx';
+import { BuildWorkspaceTabs, MoneyWorkspaceTabs } from './workspaceTabs.tsx';
 
 export const FreelancerOutreachPage: React.FC = () => {
   const { leadId } = useParams();
@@ -196,7 +197,8 @@ export const FreelancerLibraryPage: React.FC = () => {
   const [audit, setAudit] = useState<LibraryWebsite | null>(null);
 
   return (
-    <>
+    <div className="p-4 sm:p-6 space-y-4">
+      <BuildWorkspaceTabs />
       <WebsiteLibraryView
         websites={db.libraryWebsites}
         components={db.reusableComponents}
@@ -259,7 +261,7 @@ export const FreelancerLibraryPage: React.FC = () => {
           onAutoFixApplied={() => toast('Audit check complete', 'success')}
         />
       )}
-    </>
+    </div>
   );
 };
 
@@ -273,10 +275,26 @@ export const FreelancerClientsPage: React.FC = () => {
   const myIds = new Set(myBusinesses.map((b) => b.id));
   const myInvoices = db.invoices.filter((i) => myIds.has(i.businessId));
   const [activeInvoice, setActiveInvoice] = useState<Invoice | null>(null);
+  const [params] = useSearchParams();
+  const section = params.get('section') === 'clients' ? 'clients' : params.get('section') === 'earnings' ? 'earnings' : 'invoices';
+  const summary = crmService.getEarningsSummary(fpId);
+  const [earnPage, setEarnPage] = useState(1);
+  const earnRows = summary.invoices;
+  const earnPages = Math.max(1, Math.ceil(earnRows.length / 10));
+  const earnSlice = earnRows.slice((Math.min(earnPage, earnPages) - 1) * 10, Math.min(earnPage, earnPages) * 10);
 
   return (
-    <>
+    <div className="p-4 sm:p-6 max-w-6xl mx-auto space-y-4">
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+        <StatCard label="Collected" value={formatMoney(summary.totalPaid, 'PKR')} />
+        <StatCard label="Pending" value={formatMoney(summary.totalPending, 'PKR')} />
+        <StatCard label="Client invoices" value={formatMoney(summary.externalPaid, 'PKR')} sub={`${summary.invoices.length} invoices`} />
+        <StatCard label="Project milestones" value={formatMoney(summary.marketPaid, 'PKR')} sub={`${summary.projects.length} projects`} />
+      </div>
+      <MoneyWorkspaceTabs />
+      {section !== 'earnings' && (
       <ClientsBillingView
+        part={section}
         businesses={myBusinesses}
         invoices={myInvoices}
         settings={db.settings}
@@ -290,6 +308,35 @@ export const FreelancerClientsPage: React.FC = () => {
         }}
         onViewSite={(biz) => navigate(`/f/studio/${biz.id}`)}
       />
+      )}
+      {section === 'earnings' && (
+        <div className="rounded-2xl bg-[#181512] border border-[#2B241D] p-5 space-y-3">
+          <h3 className="text-sm font-semibold">Earnings by invoice</h3>
+          <div className="grid sm:grid-cols-2 gap-3 text-xs text-[#C4B5A5]">
+            <div className="rounded-xl bg-[#201B16] p-3">External paid {formatMoney(summary.externalPaid, 'PKR')} · pending {formatMoney(summary.externalPending, 'PKR')}</div>
+            <div className="rounded-xl bg-[#201B16] p-3">Marketplace paid {formatMoney(summary.marketPaid, 'PKR')} · pending {formatMoney(summary.marketPending, 'PKR')}</div>
+          </div>
+          {earnSlice.length === 0 ? (
+            <p className="text-xs text-[#8C7F73]">No invoices yet.</p>
+          ) : (
+            earnSlice.map((inv) => (
+              <button key={inv.id} type="button" onClick={() => setActiveInvoice(inv)} className="w-full flex items-center justify-between p-3 rounded-xl bg-[#201B16] text-xs cursor-pointer text-left">
+                <span>{inv.invoiceNumber} · {inv.clientName}</span>
+                <span className="flex items-center gap-2"><Badge tone={inv.status === 'PAID' ? 'success' : 'warning'}>{inv.status}</Badge><span className="font-mono font-bold">{formatMoney(inv.total, inv.currency)}</span></span>
+              </button>
+            ))
+          )}
+          {earnPages > 1 && (
+            <div className="flex items-center justify-between text-xs text-[#8C7F73]">
+              <span>Page {Math.min(earnPage, earnPages)} of {earnPages}</span>
+              <div className="flex gap-2">
+                <button type="button" disabled={earnPage <= 1} onClick={() => setEarnPage((p) => Math.max(1, p - 1))} className="px-2 py-1 rounded border border-[#332A22] cursor-pointer disabled:opacity-40">Previous</button>
+                <button type="button" disabled={earnPage >= earnPages} onClick={() => setEarnPage((p) => p + 1)} className="px-2 py-1 rounded border border-[#332A22] cursor-pointer disabled:opacity-40">Next</button>
+              </div>
+            </div>
+          )}
+        </div>
+      )}
       {activeInvoice && (
         <InvoiceModal
           invoice={activeInvoice}
@@ -301,7 +348,7 @@ export const FreelancerClientsPage: React.FC = () => {
           }}
         />
       )}
-    </>
+    </div>
   );
 };
 

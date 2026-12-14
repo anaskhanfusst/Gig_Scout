@@ -392,6 +392,11 @@ export const DevProfilePublicPage: React.FC = () => {
                   <div className="p-3 space-y-1">
                     <div className="font-semibold text-sm">{p.title}</div>
                     <p className="text-xs text-[#6E6256]">{p.description}</p>
+                    {p.url && (
+                      <a href={p.url} target="_blank" rel="noreferrer" className="inline-block text-xs font-semibold text-[#C2593F] hover:underline pt-1">
+                        Open live site
+                      </a>
+                    )}
                     {p.demoSlug && (
                       <Link to={`/demo/${p.demoSlug}`} className="inline-block text-xs font-semibold text-[#C2593F] hover:underline pt-1">
                         View live demo →

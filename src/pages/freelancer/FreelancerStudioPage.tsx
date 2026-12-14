@@ -13,6 +13,7 @@ import { demoService, demoToLibraryWebsite } from '../../services/demoService.ts
 import { LiveWebsiteRenderer } from '../../components/LiveWebsiteRenderer.tsx';
 import type { WebsiteData } from '../../types/index.ts';
 import { Badge, EmptyState, Modal } from '../../components/ui/index.tsx';
+import { BuildWorkspaceTabs } from './workspaceTabs.tsx';
 
 export const FreelancerStudioPage: React.FC = () => {
   const { businessId } = useParams();
@@ -149,6 +150,7 @@ export const FreelancerStudioPage: React.FC = () => {
 
   return (
     <div className="p-4 sm:p-6 space-y-4">
+      <BuildWorkspaceTabs />
       {/* Toolbar */}
       <div className="rounded-2xl bg-[#181512] border border-[#2B241D] p-3 flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-2">

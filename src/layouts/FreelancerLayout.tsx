@@ -1,11 +1,11 @@
 import React, { useState } from 'react';
 import { NavLink, Outlet, useNavigate, useLocation } from 'react-router-dom';
 import {
-  LayoutDashboard, Compass, BookmarkCheck, GitCommitVertical, Globe,
-  Send, Inbox, Briefcase, FolderKanban, Receipt, Wallet, User, Sliders, LogOut,
+  LayoutDashboard, Compass, BookmarkCheck, Globe,
+  Inbox, Briefcase, Receipt, User, Sliders, LogOut,
   Menu, X, Bell, ExternalLink,
 } from 'lucide-react';
-import { BrandLogo, BrandLogoBadge } from '../components/BrandLogo.tsx';
+import { BrandLogoBadge } from '../components/BrandLogo.tsx';
 import { useAuth } from '../hooks/useAuth.tsx';
 import { useDb } from '../services/mockDb.ts';
 import { notificationService } from '../services/marketplaceServices.ts';
@@ -33,7 +33,7 @@ export const FreelancerLayout: React.FC = () => {
 
   const sections: Array<{
     label: string;
-    items: Array<{ to: string; end?: boolean; label: string; icon: React.ComponentType<{ className?: string }>; badge?: number }>;
+    items: Array<{ to: string; end?: boolean; label: string; icon: React.ComponentType<{ className?: string }>; badge?: number; match?: (path: string) => boolean }>;
   }> = [
     {
       label: 'Overview',
@@ -44,23 +44,20 @@ export const FreelancerLayout: React.FC = () => {
       items: [
         { to: '/f/discover', label: 'Find Businesses', icon: Compass },
         { to: '/f/leads', label: 'My Leads', icon: BookmarkCheck, badge: savedLeadsCount || undefined },
-        { to: '/f/studio', label: 'Website Studio', icon: Globe },
-        { to: '/f/library', label: 'Website Library', icon: BrandLogo },
-        { to: '/f/inbox', label: 'Inbox & Follow-ups', icon: Inbox },
+        { to: '/f/studio', label: 'Studio & Projects', icon: Globe, match: (p: string) => p.startsWith('/f/studio') || p.startsWith('/f/library') || p.startsWith('/f/projects') },
+        { to: '/f/inbox', label: 'Inbox', icon: Inbox },
       ],
     },
     {
       label: 'Marketplace',
       items: [
-        { to: '/f/marketplace', label: 'Customer Requests', icon: Briefcase, badge: openReqsCount || undefined },
-        { to: '/f/projects', label: 'Projects', icon: FolderKanban },
+        { to: '/f/marketplace', label: 'Requests', icon: Briefcase, badge: openReqsCount || undefined },
       ],
     },
     {
       label: 'Business',
       items: [
-        { to: '/f/clients', label: 'Clients & Billing', icon: Receipt },
-        { to: '/f/earnings', label: 'Earnings', icon: Wallet },
+        { to: '/f/clients', label: 'Clients & Earnings', icon: Receipt, match: (p: string) => p.startsWith('/f/clients') || p.startsWith('/f/earnings') },
         { to: '/f/profile', label: 'My Profile', icon: User },
         { to: '/f/settings', label: 'Settings', icon: Sliders },
       ],
@@ -72,13 +69,10 @@ export const FreelancerLayout: React.FC = () => {
     if (p === '/f') return 'Freelancer Dashboard';
     if (p.startsWith('/f/discover')) return 'Business Discovery';
     if (p.startsWith('/f/leads')) return 'My Leads';
-    if (p.startsWith('/f/studio')) return 'Website Studio';
-    if (p.startsWith('/f/library')) return 'Website Library';
-    if (p.startsWith('/f/inbox')) return 'Inbox & Follow-ups';
-    if (p.startsWith('/f/marketplace')) return 'Marketplace Inbox';
-    if (p.startsWith('/f/projects')) return 'Projects';
-    if (p.startsWith('/f/clients')) return 'Clients & Billing';
-    if (p.startsWith('/f/earnings')) return 'Earnings';
+    if (p.startsWith('/f/studio') || p.startsWith('/f/library') || p.startsWith('/f/projects')) return 'Studio & Projects';
+    if (p.startsWith('/f/inbox')) return 'Inbox';
+    if (p.startsWith('/f/marketplace')) return 'Customer Requests';
+    if (p.startsWith('/f/clients') || p.startsWith('/f/earnings')) return 'Clients, Billing & Earnings';
     if (p.startsWith('/f/profile')) return 'Profile & Portfolio';
     if (p.startsWith('/f/settings')) return 'Settings';
     return 'Freelancer Portal';
@@ -115,19 +109,22 @@ export const FreelancerLayout: React.FC = () => {
                     to={item.to}
                     end={item.end}
                     onClick={() => setMobileOpen(false)}
-                    className={({ isActive }) =>
-                      `flex items-center justify-between px-3 py-2 rounded-lg text-xs font-medium transition-colors ${
-                        isActive
+                    className={({ isActive }) => {
+                      const on = item.match ? item.match(location.pathname) : isActive;
+                      return `flex items-center justify-between px-3 py-2 rounded-lg text-xs font-medium transition-colors ${
+                        on
                           ? 'bg-[#29221C] text-[#F4EBD9] font-semibold'
                           : 'text-[#9E9084] hover:text-[#F4EBD9] hover:bg-[#1E1915]'
-                      }`
-                    }
+                      }`;
+                    }}
                   >
-                    {({ isActive }) => (
+                    {({ isActive }) => {
+                      const on = item.match ? item.match(location.pathname) : isActive;
+                      return (
                       <>
-                        <span className="flex items-center gap-2.5">
-                          <Icon className={`w-4 h-4 ${isActive ? 'text-[#E07A5F]' : 'text-[#84786E]'}`} />
-                          {item.label}
+                        <span className="flex items-center gap-2.5 min-w-0">
+                          <Icon className={`w-4 h-4 shrink-0 ${on ? 'text-[#E07A5F]' : 'text-[#84786E]'}`} />
+                          <span className="truncate">{item.label}</span>
                         </span>
                         {item.badge !== undefined && (
                           <span className="text-[10px] font-mono px-1.5 py-0.5 rounded-full bg-[#E07A5F] text-[#14110E] font-bold">
@@ -135,7 +132,8 @@ export const FreelancerLayout: React.FC = () => {
                           </span>
                         )}
                       </>
-                    )}
+                      );
+                    }}
                   </NavLink>
                 );
               })}
