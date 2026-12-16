@@ -1,23 +1,42 @@
 import type { Demo, DemoVersion, LibraryWebsite, TemplateStatus, WebsiteData } from '../types/index.ts';
 import { getDb, updateDb, uid, nowIso } from './mockDb.ts';
 import { withDelay } from './delay.ts';
+import { getGoogleBusinessProfile } from '../utils/googleBusinessProfile.ts';
+
+const THEME_PALETTES: Record<WebsiteData['theme'], { primary: string; secondary: string; accent: string }> = {
+  'zen-editorial': { primary: '#1F291E', secondary: '#F6F4EF', accent: '#B24115' },
+  'artisan-warm': { primary: '#2B211A', secondary: '#F8F3EC', accent: '#C34A16' },
+  'sleek-luxury': { primary: '#141413', secondary: '#F4F1EC', accent: '#B74717' },
+  'minimal-modern': { primary: '#111827', secondary: '#F9FAFB', accent: '#B24115' },
+  'vibrant-fresh': { primary: '#16302B', secondary: '#F4F7F5', accent: '#C34A16' },
+};
 
 function slugify(s: string) {
   return s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'demo-site';
 }
 
-function makeWebsiteFromBusiness(businessId: string, customPrompt?: string): WebsiteData {
-  const b = getDb().businesses.find((x) => x.id === businessId);
+function makeWebsiteFromBusiness(
+  businessId: string,
+  customPrompt?: string,
+  themeOverride?: WebsiteData['theme']
+): WebsiteData {
+  const db = getDb();
+  const b = db.businesses.find((x) => x.id === businessId);
   if (!b) throw new Error('Lead not found.');
+  const meta = db.leadMeta[businessId];
+  const gProfile = getGoogleBusinessProfile(b, meta);
   const slug = slugify(b.name);
-  const primary = b.research.visualPalette?.[0] || '#1C1917';
-  const secondary = b.research.visualPalette?.[1] || '#F9F8F6';
-  const accent = b.research.visualPalette?.[2] || '#E07A5F';
+  const theme: WebsiteData['theme'] = themeOverride || b.website?.theme || 'zen-editorial';
+  const presetPalette = THEME_PALETTES[theme];
+  const primary = themeOverride ? presetPalette.primary : b.research.visualPalette?.[0] || presetPalette.primary;
+  const secondary = themeOverride ? presetPalette.secondary : b.research.visualPalette?.[1] || presetPalette.secondary;
+  const accent = themeOverride ? presetPalette.accent : b.research.visualPalette?.[2] || presetPalette.accent;
+  const heroImages = gProfile.photos.slice(0, 2).map((p) => p.url);
   return {
     id: uid('web'),
     title: `${b.name} · ${b.city}`,
-    tagline: customPrompt ? `${b.category} reimagined: ${customPrompt.slice(0, 60)}` : `The premier ${b.category.toLowerCase()} in ${b.city}.`,
-    theme: 'zen-editorial',
+    tagline: customPrompt ? `${b.category} reimagined: ${customPrompt.slice(0, 72)}` : `The premier ${b.category.toLowerCase()} in ${b.city}.`,
+    theme,
     slug,
     pages: ['Home', 'Services', 'About', 'Contact'],
     primaryColor: primary,
@@ -27,11 +46,12 @@ function makeWebsiteFromBusiness(businessId: string, customPrompt?: string): Web
       {
         id: 'sec-hero',
         type: 'hero',
-        title: customPrompt ? `${b.name} — Modern Experience` : `Where craftsmanship meets ${b.city}.`,
+        title: customPrompt ? `${b.name} — ${customPrompt.slice(0, 42)}` : `Where craftsmanship meets ${b.city}.`,
         subtitle: `${b.city.toUpperCase()} · ${b.country}`,
-        content: b.research.description || `Experience high-touch ${b.category.toLowerCase()} service.`,
-        ctaText: /cafe|restaurant|bakery/i.test(b.category) ? 'Explore Menu' : 'Book Now',
+        content: gProfile.description,
+        ctaText: /cafe|restaurant|bakery|matcha|tea/i.test(b.category) ? 'Explore Menu' : 'Book Now',
         ctaLink: '#contact',
+        images: heroImages,
       },
       {
         id: 'sec-services',
@@ -39,7 +59,7 @@ function makeWebsiteFromBusiness(businessId: string, customPrompt?: string): Web
         title: 'Offerings',
         subtitle: 'SERVICES & SPECIALTIES',
         content: 'Tailored experiences built around what customers love.',
-        items: b.research.services.map((s) => ({
+        items: gProfile.services.map((s) => ({
           name: s,
           description: `Signature ${s.toLowerCase()} delivered by ${b.name}.`,
           price: b.country === 'PK' ? 'PKR 1,500+' : '$45+',
@@ -49,18 +69,21 @@ function makeWebsiteFromBusiness(businessId: string, customPrompt?: string): Web
         id: 'sec-hours',
         type: 'hours',
         title: 'Hours & Location',
-        subtitle: `${b.address} · ${b.research.hours}`,
+        subtitle: `${b.address} · ${gProfile.hours}`,
       },
     ],
-    qualityScore: 92,
+    qualityScore: 94,
     qualityAudit: {
-      score: 92,
+      score: 94,
       checks: [
         { name: 'Mobile Responsiveness', passed: true, detail: 'Preview ready across 375px – 1440px.' },
         { name: 'Contrast & Readability', passed: true, detail: 'Palette contrast check passed.' },
+        { name: 'Google Photos Integrated', passed: true, detail: `${heroImages.length} business photos embedded.` },
         { name: 'Direct WhatsApp & Phone CTA', passed: true, detail: 'Click-to-call button included.' },
       ],
-      fixesApplied: ['Mock demo structure generated from lead profile.'],
+      fixesApplied: [
+        customPrompt ? `AI refinement applied: ${customPrompt}` : 'Demo generated from Google Business Profile & photos.',
+      ],
     },
     updatedAt: nowIso(),
   };
@@ -155,9 +178,14 @@ export const demoService = {
     return { demo, website };
   },
 
-  async generateDraft(businessId: string, freelancerId: string, customPrompt?: string): Promise<Demo> {
+  async generateDraft(
+    businessId: string,
+    freelancerId: string,
+    customPrompt?: string,
+    themeOverride?: WebsiteData['theme']
+  ): Promise<Demo> {
     return withDelay(() => {
-      const website = makeWebsiteFromBusiness(businessId, customPrompt);
+      const website = makeWebsiteFromBusiness(businessId, customPrompt, themeOverride);
       let result!: Demo;
       updateDb((draft) => {
         const biz = draft.businesses.find((b) => b.id === businessId);
@@ -180,13 +208,22 @@ export const demoService = {
         const existing = draft.demos.find((d) => d.businessId === businessId);
         if (existing) {
           const nextVer = (existing.versions[existing.versions.length - 1]?.version ?? 0) + 1;
+          const verId = uid('dv');
           existing.versions.push({
-            id: uid('dv'),
+            id: verId,
             version: nextVer,
-            note: customPrompt ? `Regenerated: ${customPrompt.slice(0, 60)}` : 'Regenerated draft',
+            note: customPrompt
+              ? `AI update: ${customPrompt.slice(0, 60)}`
+              : themeOverride
+              ? `Template changed to ${themeOverride}`
+              : 'Regenerated draft',
             createdAt: nowIso(),
             website: structuredClone(website),
           });
+          if (existing.status === 'PUBLISHED') {
+            existing.publishedVersionId = verId;
+            if (biz?.website) biz.website.deployedUrl = `/demo/${existing.slug}`;
+          }
           existing.updatedAt = nowIso();
           result = existing;
         } else {
@@ -208,7 +245,17 @@ export const demoService = {
         }
       });
       return result;
-    }, 500);
+    }, 350);
+  },
+
+  async createAndPublishDemo(
+    businessId: string,
+    freelancerId: string,
+    options?: { customPrompt?: string; theme?: WebsiteData['theme'] }
+  ): Promise<Demo> {
+    const draftDemo = await this.generateDraft(businessId, freelancerId, options?.customPrompt, options?.theme);
+    const latestVerId = draftDemo.versions[draftDemo.versions.length - 1]?.id;
+    return this.publish(draftDemo.id, draftDemo.slug, latestVerId);
   },
 
   async saveVersion(businessId: string, freelancerId: string, website: WebsiteData, note: string): Promise<Demo> {

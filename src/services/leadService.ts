@@ -991,9 +991,9 @@ export const leadService = {
       const catLabel = parsed.category === 'All' ? 'businesses' : parsed.category.toLowerCase();
 
       if (parsed.isUrduStyle) {
-        aiReply = `Maine **${areaLabel}** ke **${parsed.radiusKm} km** range mein top **${topLeads.length} ${catLabel}** (${filterDesc}) find aur rank kar diye hain. Sabse strong match **${topLeads[0]?.business.name || 'top lead'}** hai (Score: ${topLeads[0]?.computedScore ?? 90}/100, ${topLeads[0]?.business.rating.toFixed(1) ?? '4.8'}★). Aap kisi bhi card par click kar ke usay save ya Demo Studio mein open kar sakte hain.`;
+        aiReply = `Maine **${areaLabel}** ke **${parsed.radiusKm} km** range mein top **${topLeads.length} ${catLabel}** (${filterDesc}) find aur rank kar diye hain. Sabse strong match **${topLeads[0]?.business.name || 'top lead'}** hai (Score: ${topLeads[0]?.computedScore ?? 90}/100, ${topLeads[0]?.business.rating.toFixed(1) ?? '4.8'}★). Kisi bhi business card par click karein uski Google photos, details, aur Demo builder open karne ke liye.`;
       } else {
-        aiReply = `I found and ranked the top **${topLeads.length} ${catLabel}** in **${areaLabel}** within **${parsed.radiusKm} km** (${filterDesc}). Your strongest opportunity is **${topLeads[0]?.business.name || 'top lead'}** with a **${topLeads[0]?.computedScore ?? 90}/100** score and **${topLeads[0]?.business.rating.toFixed(1) ?? '4.8'}★** rating.`;
+        aiReply = `I found and ranked the top **${topLeads.length} ${catLabel}** in **${areaLabel}** within **${parsed.radiusKm} km** (${filterDesc}). Your strongest opportunity is **${topLeads[0]?.business.name || 'top lead'}** with a **${topLeads[0]?.computedScore ?? 90}/100** score and **${topLeads[0]?.business.rating.toFixed(1) ?? '4.8'}★** rating. Click any business card to inspect its Google photos, details, and build a demo.`;
       }
     }
 
@@ -1009,7 +1009,7 @@ export const leadService = {
     if (parsed.topN !== 3) {
       followUpSuggestions.push(parsed.isUrduStyle ? 'Sirf top 3 dikhao' : 'Show top 3 only');
     }
-    followUpSuggestions.push(parsed.isUrduStyle ? 'In sab ko save kar do' : 'Save all to My Leads');
+    followUpSuggestions.push(parsed.isUrduStyle ? 'Top rated businesses dikhao' : 'Sort by highest rated');
 
     return {
       reply: aiReply,

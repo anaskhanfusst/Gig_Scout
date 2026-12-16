@@ -9,7 +9,7 @@ import { Avatar } from '../components/ui/index.tsx';
 import { BrandLogoBadge } from '../components/BrandLogo.tsx';
 import { ThemeBackgroundSpheres, ThemeSwitcher } from '../components/ThemeShell.tsx';
 
-export const AdminLayout: React.FC = () => {
+export function AdminLayout() {
   const { session, logout } = useAuth();
   const navigate = useNavigate();
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -31,8 +31,8 @@ export const AdminLayout: React.FC = () => {
   ];
 
   const sidebar = (
-    <div className="flex flex-col h-full gs-surface overflow-hidden">
-      <div className="p-4 flex items-center justify-between border-b border-[var(--gs-divider)]">
+    <div className="flex flex-col h-full w-full gs-surface overflow-hidden">
+      <div className="h-[59px] px-4 shrink-0 flex items-center justify-between border-b border-[var(--gs-divider)]">
         <div className="flex items-center gap-2.5">
           <BrandLogoBadge size="md" />
           <div>
@@ -95,17 +95,17 @@ export const AdminLayout: React.FC = () => {
   );
 
   return (
-    <div className="min-h-screen gs-shell flex relative">
+    <div className="h-screen overflow-hidden gs-shell flex relative">
       <ThemeBackgroundSpheres />
-      <aside className="hidden lg:flex w-60 shrink-0 h-screen sticky top-0 p-3 pr-0 z-20">{sidebar}</aside>
+      <aside className="hidden lg:flex w-60 shrink-0 h-screen p-3 pr-0 z-20">{sidebar}</aside>
       {mobileOpen && (
         <div className="fixed inset-0 z-50 lg:hidden flex">
           <div className="fixed inset-0 bg-black/60" onClick={() => setMobileOpen(false)} />
           <div className="relative w-64 max-w-[85vw] h-full p-2 z-10">{sidebar}</div>
         </div>
       )}
-      <div className="flex-1 flex flex-col min-w-0 relative z-10">
-        <header className="h-14 px-4 sm:px-6 border-b border-[var(--gs-divider)] bg-[var(--gs-surface-header)] flex items-center justify-between gap-3 sticky top-0 z-20">
+      <div className="flex-1 flex flex-col min-w-0 h-screen overflow-hidden relative z-10">
+        <header className="h-14 lg:h-[72px] shrink-0 px-4 sm:px-6 border-b border-[var(--gs-divider)] bg-[var(--gs-surface-header)] flex items-center justify-between gap-3 z-20">
           <div className="flex items-center gap-3 min-w-0">
             <button onClick={() => setMobileOpen(true)} className="lg:hidden p-2 rounded-xl gs-surface-inner border border-[var(--gs-border)] cursor-pointer">
               <Menu className="w-4 h-4" />
@@ -114,10 +114,46 @@ export const AdminLayout: React.FC = () => {
           </div>
           <ThemeSwitcher />
         </header>
-        <main className="flex-1 p-4 sm:p-6 min-w-0">
+        <main className="flex-1 p-4 sm:p-6 min-w-0 overflow-y-auto">
           <Outlet />
         </main>
+
+        {/* Mobile App Bottom Navigation */}
+        <nav
+          aria-label="Admin mobile navigation"
+          className="md:hidden shrink-0 bg-[var(--gs-surface-solid)] border-t border-[var(--gs-border)] grid grid-cols-5 z-30"
+        >
+          {[
+            { to: '/admin', end: true, label: 'Overview', icon: LayoutDashboard },
+            { to: '/admin/freelancers', label: 'Devs', icon: Users },
+            { to: '/admin/customers', label: 'Clients', icon: Building2 },
+            { to: '/admin/projects', label: 'Projects', icon: FolderKanban },
+            { to: '/admin/payments', label: 'Payments', icon: CreditCard },
+          ].map((item) => {
+            const Icon = item.icon;
+            return (
+              <NavLink
+                key={item.to}
+                to={item.to}
+                end={item.end}
+                className={({ isActive }) =>
+                  `relative flex flex-col items-center gap-0.5 py-2.5 text-[10px] font-medium transition-colors ${
+                    isActive ? 'text-[var(--gs-accent)] font-semibold' : 'text-[var(--gs-text-muted)]'
+                  }`
+                }
+              >
+                {({ isActive }) => (
+                  <>
+                    {isActive && <span className="absolute top-0 inset-x-3 h-0.5 rounded-full bg-[var(--gs-accent)]" />}
+                    <Icon className="w-4 h-4" />
+                    <span className="truncate max-w-full px-1">{item.label}</span>
+                  </>
+                )}
+              </NavLink>
+            );
+          })}
+        </nav>
       </div>
     </div>
   );
-};
+}

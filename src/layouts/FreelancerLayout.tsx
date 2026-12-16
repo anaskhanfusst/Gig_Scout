@@ -80,8 +80,8 @@ export const FreelancerLayout: React.FC = () => {
   })();
 
   const sidebar = (
-    <div className="flex flex-col h-full gs-surface overflow-hidden">
-      <div className="p-4 flex items-center justify-between border-b border-[var(--gs-divider)]">
+    <div className="flex flex-col h-full w-full gs-surface overflow-hidden">
+      <div className="h-[59px] px-4 shrink-0 flex items-center justify-between border-b border-[var(--gs-divider)]">
         <button onClick={() => navigate('/f')} className="flex items-center gap-2.5 text-left cursor-pointer">
           <BrandLogoBadge size="md" />
           <div>
@@ -168,9 +168,9 @@ export const FreelancerLayout: React.FC = () => {
   );
 
   return (
-    <div className="min-h-screen gs-shell flex relative">
+    <div className="h-screen overflow-hidden gs-shell flex relative">
       <ThemeBackgroundSpheres />
-      <aside className="hidden lg:flex w-60 shrink-0 h-screen sticky top-0 p-3 pr-0 z-20">{sidebar}</aside>
+      <aside className="hidden lg:flex w-60 shrink-0 h-screen p-3 pr-0 z-20">{sidebar}</aside>
       {mobileOpen && (
         <div className="fixed inset-0 z-50 lg:hidden flex">
           <div className="fixed inset-0 bg-black/60" onClick={() => setMobileOpen(false)} />
@@ -178,8 +178,8 @@ export const FreelancerLayout: React.FC = () => {
         </div>
       )}
 
-      <div className="flex-1 flex flex-col min-w-0 relative z-10">
-        <header className="h-14 px-4 sm:px-6 border-b border-[var(--gs-divider)] bg-[var(--gs-surface-header)] flex items-center justify-between sticky top-0 z-30">
+      <div className="flex-1 flex flex-col min-w-0 h-screen overflow-hidden relative z-10">
+        <header className="h-14 lg:h-[72px] shrink-0 px-4 sm:px-6 border-b border-[var(--gs-divider)] bg-[var(--gs-surface-header)] flex items-center justify-between z-30">
           <div className="flex items-center gap-3 min-w-0">
             <button
               onClick={() => setMobileOpen(true)}
@@ -243,9 +243,61 @@ export const FreelancerLayout: React.FC = () => {
           </div>
         </header>
 
-        <main className="flex-1 min-w-0">
+        <main className="flex-1 min-w-0 overflow-y-auto">
           <Outlet />
         </main>
+
+        {/* Mobile App Bottom Navigation */}
+        <nav
+          aria-label="Freelancer mobile navigation"
+          className="md:hidden shrink-0 bg-[var(--gs-surface-solid)] border-t border-[var(--gs-border)] grid grid-cols-5 z-30"
+        >
+          {[
+            { to: '/f', end: true, label: 'Dashboard', icon: LayoutDashboard },
+            { to: '/f/discover', label: 'Find', icon: Compass },
+            { to: '/f/leads', label: 'My Leads', icon: BookmarkCheck, badge: savedLeadsCount || undefined },
+            {
+              to: '/f/studio',
+              label: 'Studio',
+              icon: Globe,
+              match: (p: string) => p.startsWith('/f/studio') || p.startsWith('/f/library') || p.startsWith('/f/projects'),
+            },
+            { to: '/f/marketplace', label: 'Requests', icon: Briefcase, badge: openReqsCount || undefined },
+          ].map((item) => {
+            const Icon = item.icon;
+            return (
+              <NavLink
+                key={item.to}
+                to={item.to}
+                end={item.end}
+                className={({ isActive }) => {
+                  const on = item.match ? item.match(location.pathname) : isActive;
+                  return `relative flex flex-col items-center gap-0.5 py-2.5 text-[10px] font-medium transition-colors ${
+                    on ? 'text-[var(--gs-accent)] font-semibold' : 'text-[var(--gs-text-muted)]'
+                  }`;
+                }}
+              >
+                {({ isActive }) => {
+                  const on = item.match ? item.match(location.pathname) : isActive;
+                  return (
+                    <>
+                      {on && <span className="absolute top-0 inset-x-3 h-0.5 rounded-full bg-[var(--gs-accent)]" />}
+                      <span className="relative">
+                        <Icon className="w-4 h-4" />
+                        {item.badge !== undefined && (
+                          <span className="absolute -top-1.5 -right-2.5 min-w-[14px] h-[14px] px-1 rounded-full gs-pill-accent text-[8px] font-bold flex items-center justify-center">
+                            {item.badge}
+                          </span>
+                        )}
+                      </span>
+                      <span className="truncate max-w-full px-1">{item.label}</span>
+                    </>
+                  );
+                }}
+              </NavLink>
+            );
+          })}
+        </nav>
       </div>
     </div>
   );

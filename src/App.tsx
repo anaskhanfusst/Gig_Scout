@@ -4,7 +4,6 @@ import { AuthProvider } from './hooks/useAuth.tsx';
 import { ThemeProvider } from './hooks/useTheme.tsx';
 import { ToastProvider } from './hooks/useToast.tsx';
 import { RequireAuth, RedirectIfAuthed } from './routes/guards.tsx';
-import { DevRoleSwitcher } from './components/ui/index.tsx';
 
 // Layouts
 import { FreelancerLayout } from './layouts/FreelancerLayout.tsx';
@@ -120,8 +119,6 @@ export default function App() {
             <Route path="/dashboard" element={<Navigate to="/f" replace />} />
             <Route path="*" element={<NotFoundPage />} />
           </Routes>
-
-              <DevRoleSwitcher />
             </div>
           </ThemeProvider>
         </AuthProvider>

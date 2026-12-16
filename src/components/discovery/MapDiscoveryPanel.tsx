@@ -31,14 +31,15 @@ type TwoPointShape = 'CORRIDOR' | 'BOX';
 interface MapDiscoveryPanelProps {
   categories: string[];
   leads: EnrichedLead[];
-  selectedIds: string[];
+  selectedIds?: string[];
   searching: boolean;
   initialCenter?: LatLng;
   initialCategory?: string;
   initialRadiusKm?: number;
-  onToggleSelect: (businessId: string) => void;
-  onSaveLead: (businessId: string) => Promise<void>;
-  onOpenStudio: (businessId: string) => void;
+  onToggleSelect?: (businessId: string) => void;
+  onSaveLead?: (businessId: string) => Promise<void>;
+  onOpenStudio?: (businessId: string) => void;
+  onInspectBusiness?: (businessId: string) => void;
   onSearchRadius: (params: {
     center: LatLng;
     radiusKm: number;
@@ -109,14 +110,12 @@ function buildCorridorPolygon(a: LatLng, b: LatLng, widthKm: number): L.LatLngEx
 export const MapDiscoveryPanel: React.FC<MapDiscoveryPanelProps> = ({
   categories,
   leads,
-  selectedIds,
   searching,
   initialCenter,
   initialCategory = 'All',
   initialRadiusKm = 5,
-  onToggleSelect,
-  onSaveLead,
   onOpenStudio,
+  onInspectBusiness,
   onSearchRadius,
   onSearchTwoPoints,
 }) => {
@@ -655,31 +654,16 @@ export const MapDiscoveryPanel: React.FC<MapDiscoveryPanelProps> = ({
             <div className="flex items-center gap-1.5 pt-1">
               <button
                 type="button"
-                onClick={() => onToggleSelect(activeLead.business.id)}
-                className={`flex-1 flex items-center justify-center gap-1 py-1.5 rounded-lg text-[11px] font-semibold cursor-pointer border ${
-                  selectedIds.includes(activeLead.business.id)
-                    ? 'bg-[#E07A5F]/20 border-[#E07A5F] text-[#E07A5F]'
-                    : 'bg-[#201B16] border-[#332A22] text-[#C4B5A5] hover:text-[#F4EBD9]'
-                }`}
+                onClick={() => {
+                  if (onInspectBusiness) {
+                    onInspectBusiness(activeLead.business.id);
+                  } else if (onOpenStudio) {
+                    onOpenStudio(activeLead.business.id);
+                  }
+                }}
+                className="w-full flex items-center justify-center gap-1.5 py-2 rounded-lg bg-[#E07A5F] hover:bg-[#D46B50] text-white text-[11px] font-bold cursor-pointer"
               >
-                <Check className="w-3 h-3" />
-                {selectedIds.includes(activeLead.business.id) ? 'Selected' : 'Select'}
-              </button>
-              <button
-                type="button"
-                disabled={activeLead.meta.saved}
-                onClick={() => onSaveLead(activeLead.business.id)}
-                className="flex-1 flex items-center justify-center gap-1 py-1.5 rounded-lg bg-[#68D391]/15 border border-[#68D391]/40 text-[#68D391] text-[11px] font-semibold cursor-pointer disabled:opacity-60"
-              >
-                <BookmarkCheck className="w-3 h-3" />
-                {activeLead.meta.saved ? 'Saved' : 'Save'}
-              </button>
-              <button
-                type="button"
-                onClick={() => onOpenStudio(activeLead.business.id)}
-                className="flex items-center justify-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#E07A5F] text-[#12100E] text-[11px] font-bold cursor-pointer"
-              >
-                <Globe className="w-3 h-3" /> Demo
+                <Globe className="w-3.5 h-3.5" /> View Details & Create Demo
               </button>
             </div>
           </div>

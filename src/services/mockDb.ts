@@ -68,7 +68,7 @@ export interface DbShape {
   skillCategories: SkillCategory[];
 }
 
-export const DB_VERSION = 2;
+export const DB_VERSION = 3;
 const DB_KEY = 'gigscout.mockdb.v' + DB_VERSION;
 
 function guessWebsiteStatus(b: Business): WebsiteStatus {
@@ -85,12 +85,17 @@ export function createSeed(): DbShape {
   const now = new Date().toISOString();
 
   businesses.forEach((b, i) => {
+    const hasWorkStarted = Boolean(
+      b.website ||
+      b.pitch?.status === 'SENT' ||
+      (b.conversations && b.conversations.length > 0)
+    );
     leadMeta[b.id] = {
       freelancerId: 'fp-1',
       websiteStatus: guessWebsiteStatus(b),
       hasSocial: i % 2 === 0,
       hasPhotos: i % 3 !== 0,
-      saved: b.status !== 'FOUND',
+      saved: hasWorkStarted,
       searchArea: b.location,
     };
     if (b.website) {

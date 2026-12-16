@@ -29,11 +29,12 @@ interface ChatMessage {
 
 interface AiLeadChatPanelProps {
   freelancerId: string;
-  selectedIds: string[];
-  onToggleSelect: (businessId: string) => void;
-  onSaveLead: (businessId: string) => Promise<void>;
-  onSaveMany: (businessIds: string[]) => Promise<void>;
-  onOpenStudio: (businessId: string) => void;
+  selectedIds?: string[];
+  onToggleSelect?: (businessId: string) => void;
+  onSaveLead?: (businessId: string) => Promise<void>;
+  onSaveMany?: (businessIds: string[]) => Promise<void>;
+  onOpenStudio?: (businessId: string) => void;
+  onInspectBusiness?: (businessId: string) => void;
   onLeadsDiscovered: (leads: EnrichedLead[], summaryLabel: string) => void;
 }
 
@@ -68,11 +69,8 @@ function renderFormattedText(text: string) {
 
 export const AiLeadChatPanel: React.FC<AiLeadChatPanelProps> = ({
   freelancerId,
-  selectedIds,
-  onToggleSelect,
-  onSaveLead,
-  onSaveMany,
   onOpenStudio,
+  onInspectBusiness,
   onLeadsDiscovered,
 }) => {
   const [messages, setMessages] = useState<ChatMessage[]>([
@@ -231,15 +229,15 @@ export const AiLeadChatPanel: React.FC<AiLeadChatPanelProps> = ({
                 <div className="space-y-2.5">
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
                     {msg.leads.map((lead, idx) => {
-                      const isSelected = selectedIds.includes(lead.business.id);
-                      // Refresh live saved status from service
                       const live = leadService.getById(lead.business.id) || lead;
                       return (
                         <div
                           key={lead.business.id}
-                          className={`p-3 rounded-xl bg-[#181512] border transition-all flex flex-col justify-between gap-2.5 ${
-                            isSelected ? 'border-[#E07A5F]' : 'border-[#2B241D] hover:border-[#3D3328]'
-                          }`}
+                          onClick={() => {
+                            if (onInspectBusiness) onInspectBusiness(live.business.id);
+                            else if (onOpenStudio) onOpenStudio(live.business.id);
+                          }}
+                          className="p-3 rounded-xl bg-[#181512] border border-[#2B241D] hover:border-[#E07A5F]/60 transition-all flex flex-col justify-between gap-2.5 cursor-pointer"
                         >
                           <div className="space-y-1.5">
                             <div className="flex items-start justify-between gap-2">
@@ -276,6 +274,7 @@ export const AiLeadChatPanel: React.FC<AiLeadChatPanelProps> = ({
                               ) : (
                                 <Badge tone="warning">No Website</Badge>
                               )}
+                              {live.meta.saved && <Badge tone="accent">In My Leads</Badge>}
                             </div>
 
                             {live.meta.aiReason && (
@@ -285,51 +284,17 @@ export const AiLeadChatPanel: React.FC<AiLeadChatPanelProps> = ({
                             )}
                           </div>
 
-                          <div className="flex items-center gap-1.5 pt-1 border-t border-[#241E19]">
-                            <button
-                              type="button"
-                              onClick={() => onToggleSelect(live.business.id)}
-                              className={`flex items-center justify-center gap-1 px-2.5 py-1.5 rounded-lg text-[11px] font-medium cursor-pointer border ${
-                                isSelected
-                                  ? 'bg-[#E07A5F]/20 border-[#E07A5F] text-[#E07A5F]'
-                                  : 'bg-[#201B16] border-[#332A22] text-[#C4B5A5] hover:text-[#F4EBD9]'
-                              }`}
-                            >
-                              <Check className="w-3 h-3" />
-                              {isSelected ? 'Selected' : 'Select'}
-                            </button>
-                            <button
-                              type="button"
-                              disabled={live.meta.saved}
-                              onClick={() => onSaveLead(live.business.id)}
-                              className="flex-1 flex items-center justify-center gap-1 py-1.5 rounded-lg bg-[#68D391]/15 hover:bg-[#68D391]/25 border border-[#68D391]/35 text-[#68D391] text-[11px] font-semibold cursor-pointer disabled:opacity-55"
-                            >
-                              <BookmarkCheck className="w-3 h-3" />
-                              {live.meta.saved ? 'Saved' : 'Save Lead'}
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => onOpenStudio(live.business.id)}
-                              className="flex items-center justify-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#241E19] hover:bg-[#332A22] text-[#F4EBD9] text-[11px] font-medium cursor-pointer"
-                            >
-                              <Globe className="w-3 h-3 text-[#E07A5F]" /> Demo
-                            </button>
+                          <div className="flex items-center justify-between pt-1.5 border-t border-[#241E19]">
+                            <span className="text-[11px] text-[#8C7F73]">
+                              Click to inspect photos & build demo
+                            </span>
+                            <span className="inline-flex items-center gap-1 text-[11px] font-bold text-[#E07A5F]">
+                              <Globe className="w-3 h-3" /> Open →
+                            </span>
                           </div>
                         </div>
                       );
                     })}
-                  </div>
-
-                  {/* Save All Quick Action */}
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <button
-                      type="button"
-                      onClick={() => onSaveMany(msg.leads!.map((l) => l.business.id))}
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#68D391] hover:bg-[#57C280] text-[#12100E] text-[11px] font-bold cursor-pointer"
-                    >
-                      <BookmarkCheck className="w-3.5 h-3.5" />
-                      Save All {msg.leads.length} Top Matches to My Leads
-                    </button>
                   </div>
                 </div>
               )}

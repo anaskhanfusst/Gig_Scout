@@ -92,7 +92,9 @@ export const outreachService = {
     businessId: string,
     channel: 'WHATSAPP' | 'EMAIL',
     subject: string,
-    body: string
+    body: string,
+    sender: 'agency' | 'ai' = 'agency',
+    freelancerId = 'fp-1'
   ): Promise<void> {
     return withDelay(() => {
       updateDb((draft) => {
@@ -124,7 +126,7 @@ export const outreachService = {
           ...(biz.conversations || []),
           {
             id: uid('conv'),
-            sender: 'agency',
+            sender,
             text: `${prefix}\n${cleanBody}`,
             timestamp: nowIso(),
           },
@@ -133,9 +135,87 @@ export const outreachService = {
         biz.updatedAt = nowIso();
         if (draft.leadMeta[businessId]) {
           draft.leadMeta[businessId].saved = true;
+        } else {
+          draft.leadMeta[businessId] = {
+            freelancerId,
+            websiteStatus: biz.hasWebsite ? 'WORKING' : 'NONE',
+            hasSocial: true,
+            hasPhotos: true,
+            saved: true,
+            searchArea: biz.location,
+          };
         }
       });
     }, 220);
+  },
+
+  async sendAiAutoReply(businessId: string, senderName: string, freelancerId = 'fp-1'): Promise<string> {
+    return withDelay(() => {
+      const db = getDb();
+      const biz = db.businesses.find((x) => x.id === businessId);
+      if (!biz) throw new Error('Lead not found.');
+      const demo = db.demos.find((d) => d.businessId === businessId && d.status === 'PUBLISHED');
+      const link = demo
+        ? `${window.location.origin}/demo/${demo.slug}`
+        : biz.website?.deployedUrl
+        ? biz.website.deployedUrl.startsWith('http')
+          ? biz.website.deployedUrl
+          : `${window.location.origin}${biz.website.deployedUrl}`
+        : '';
+
+      const convs = biz.conversations || [];
+      const lastOwnerMsg = [...convs].reverse().find((c) => c.sender === 'owner');
+      let replyText = '';
+
+      if (lastOwnerMsg) {
+        const lower = lastOwnerMsg.text.toLowerCase();
+        if (/price|cost|kitna|rate|budget|charge|how much/.test(lower)) {
+          const price = biz.country === 'PK' ? 'PKR 35,000 – 55,000' : biz.country === 'UK' ? '£450 – £750' : '$550 – $850';
+          replyText = `Thanks for asking! For ${biz.name}, the complete custom website (mobile-friendly design, Google Maps integration, WhatsApp ordering/booking button, and domain launch) is around ${price}, delivered in 5–7 days. Would you like me to reserve a quick 10-min call with ${senderName} to finalize the details?`;
+        } else if (/change|edit|color|logo|menu|photo|update/.test(lower)) {
+          replyText = `Absolutely! We can update any photos, menu/service items, colors, or booking links for ${biz.name} right away${link ? ` on ${link}` : ''}. Just share the changes you want and we'll push an updated preview within hours.`;
+        } else {
+          replyText = `Thank you for your reply! We'd love to customize this website for ${biz.name}${link ? ` (${link})` : ''} with your official photos, timings, and direct WhatsApp enquiries. Shall we hop on a quick call today or continue right here on WhatsApp?`;
+        }
+      } else {
+        replyText = link
+          ? `Hi ${biz.name} team! Just checking in — we built a live custom website preview for you here:\n${link}\n\nLet us know what you think! We can customize anything and launch it on your own domain within a few days.`
+          : `Hi ${biz.name} team! I noticed your great ${biz.rating.toFixed(1)}★ rating on Google Maps and would love to share a quick custom website preview built specifically for ${biz.name}. Would you like me to send the link over?`;
+      }
+
+      updateDb((draft) => {
+        const target = draft.businesses.find((x) => x.id === businessId);
+        if (!target) return;
+        target.conversations = [
+          ...(target.conversations || []),
+          {
+            id: uid('conv'),
+            sender: 'ai',
+            text: `[WhatsApp]\n${replyText}`,
+            timestamp: nowIso(),
+          },
+        ];
+        if (target.status === 'FOUND' || target.status === 'GATHERED' || target.status === 'BUILT' || target.status === 'DEPLOYED') {
+          target.status = 'OUTREACH_SENT';
+        }
+        target.needsAction = false;
+        target.updatedAt = nowIso();
+        if (draft.leadMeta[businessId]) {
+          draft.leadMeta[businessId].saved = true;
+        } else {
+          draft.leadMeta[businessId] = {
+            freelancerId,
+            websiteStatus: target.hasWebsite ? 'WORKING' : 'NONE',
+            hasSocial: true,
+            hasPhotos: true,
+            saved: true,
+            searchArea: target.location,
+          };
+        }
+      });
+
+      return replyText;
+    }, 550);
   },
 
   logClientReply(businessId: string, text: string) {
@@ -159,6 +239,9 @@ export const outreachService = {
       biz.lastRepliedAt = 'Just now';
       biz.needsAction = true;
       biz.updatedAt = nowIso();
+      if (draft.leadMeta[businessId]) {
+        draft.leadMeta[businessId].saved = true;
+      }
     });
   },
 
