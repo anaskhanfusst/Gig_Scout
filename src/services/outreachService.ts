@@ -8,8 +8,16 @@ export const outreachService = {
       const db = getDb();
       const b = db.businesses.find((x) => x.id === businessId);
       if (!b) throw new Error('Lead not found.');
-      const demo = db.demos.find((d) => d.businessId === businessId && d.status === 'PUBLISHED');
-      const link = demo ? `${window.location.origin}/demo/${demo.slug}` : b.website?.deployedUrl || '(Publish a demo first to attach a live link)';
+      const demo = db.demos.find((d) => d.businessId === businessId && d.status === 'PUBLISHED') || db.demos.find((d) => d.businessId === businessId);
+      const origin = typeof window !== 'undefined' ? window.location.origin : '';
+      const rawUrl = demo
+        ? `/demo/${demo.slug}`
+        : b.website?.deployedUrl?.startsWith('/demo/')
+        ? b.website.deployedUrl
+        : b.website?.slug
+        ? `/demo/${b.website.slug}`
+        : undefined;
+      const link = rawUrl ? `${origin}${rawUrl}` : '(Publish a demo first to attach a live link)';
       const subject = `A website concept for ${b.name}`;
       const body =
         b.country === 'PK'

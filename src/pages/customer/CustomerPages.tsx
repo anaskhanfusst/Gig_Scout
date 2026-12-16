@@ -306,9 +306,19 @@ export const CustomerDeveloperDetailPage: React.FC = () => {
             {dev.profile.portfolio.map((p) => (
               <div key={p.id} className="rounded-xl border border-[#E6DDD0] overflow-hidden bg-[#FAF6F0]">
                 {p.imageUrl && <img src={p.imageUrl} alt={p.title} className="w-full h-32 object-cover" />}
-                <div className="p-3">
+                <div className="p-3 space-y-1">
                   <div className="text-xs font-semibold">{p.title}</div>
                   <div className="text-[11px] text-[#6E6256]">{p.description}</div>
+                  {p.demoSlug && (
+                    <Link to={`/demo/${p.demoSlug}`} target="_blank" className="inline-block text-[11px] font-semibold text-[#C2593F] hover:underline pt-1">
+                      View live demo →
+                    </Link>
+                  )}
+                  {!p.demoSlug && p.url && (
+                    <a href={p.url} target="_blank" rel="noreferrer" className="inline-block text-[11px] font-semibold text-[#C2593F] hover:underline pt-1">
+                      Open live site →
+                    </a>
+                  )}
                 </div>
               </div>
             ))}

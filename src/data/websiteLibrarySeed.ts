@@ -259,8 +259,8 @@ export const initialLibraryWebsites: LibraryWebsite[] = [
     createdAt: '2026-11-01T10:00:00Z',
     updatedAt: '2026-11-10T14:30:00Z',
     thumbnailUrl: 'https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=800&q=80',
-    previewUrl: 'https://saffron-sage.gigscout.dev',
-    liveUrl: 'https://saffron-sage.vercel.app',
+    previewUrl: '/demo/saffron-sage',
+    liveUrl: '/demo/saffron-sage',
     qualityScore: 99,
     qualityProfile: {
       overallScore: 99,
@@ -325,8 +325,8 @@ export const initialLibraryWebsites: LibraryWebsite[] = [
     createdAt: '2026-11-05T12:00:00Z',
     updatedAt: '2026-11-10T16:20:00Z',
     thumbnailUrl: 'https://images.unsplash.com/photo-1536256263959-770b48d82b0a?auto=format&fit=crop&w=800&q=80',
-    previewUrl: 'https://hidamarimatcha.gigscout.dev',
-    liveUrl: 'https://hidamarimatcha.vercel.app',
+    previewUrl: '/demo/hidamari-matcha',
+    liveUrl: '/demo/hidamari-matcha',
     qualityScore: 98,
     qualityProfile: {
       overallScore: 98,
@@ -352,7 +352,18 @@ export const initialLibraryWebsites: LibraryWebsite[] = [
         subtitle: 'やさしい甘さと、抹茶の余韻。',
         content: 'Premium Japanese matcha and artisanal gelato in Las Vegas. Every drink is made to order in an open kitchen, and sweetened exactly as much, or as little, as you like.',
         ctaText: 'See the menu',
-        ctaLink: '#menu'
+        ctaLink: '#menu',
+        images: ['https://images.unsplash.com/photo-1536256263959-770b48d82b0a?auto=format&fit=crop&w=1000&q=80']
+      },
+      {
+        id: 'hm-menu',
+        type: 'menu',
+        title: 'Signature Ceremonial Drinks',
+        items: [
+          { name: 'Double Matcha Latte', description: 'Rich single-origin Uji ceremonial green tea over silky oat milk.', price: '$7.50', tag: 'Popular' },
+          { name: 'Mango Jasmine Cheese Foam', description: 'Taiwanese jasmine green tea layered with mango and sea-salt foam.', price: '$8.25', tag: 'Staff Pick' },
+          { name: 'Ube Matcha Affogato', description: 'Velvety purple yam cream with emerald matcha and house gelato.', price: '$8.50', tag: 'Signature' }
+        ]
       }
     ],
     extractedComponents: [
@@ -377,8 +388,8 @@ export const initialLibraryWebsites: LibraryWebsite[] = [
     createdAt: '2026-11-06T09:00:00Z',
     updatedAt: '2026-11-10T11:00:00Z',
     thumbnailUrl: 'https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=800&q=80',
-    previewUrl: 'https://apex-velocity.gigscout.dev',
-    liveUrl: 'https://apexvelocity.vercel.app',
+    previewUrl: '/demo/apex-velocity',
+    liveUrl: '/demo/apex-velocity',
     qualityScore: 98,
     qualityProfile: {
       overallScore: 98,
@@ -404,7 +415,18 @@ export const initialLibraryWebsites: LibraryWebsite[] = [
         subtitle: 'EXOTIC & PERFORMANCE AUTOMOBILES · VIP SHOWROOM',
         content: 'Curated collection of world-class supercars, limited-production GTs, and historic motorsports vehicles.',
         ctaText: 'View Current Inventory',
-        ctaLink: '#inventory'
+        ctaLink: '#inventory',
+        images: ['https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=1000&q=80']
+      },
+      {
+        id: 'av-inv',
+        type: 'services',
+        title: 'Featured Showroom Inventory',
+        items: [
+          { name: 'Porsche 911 GT3 RS (992)', description: '518 HP · 4.0L Flat-6 · Weissach Carbon Package · 1,400 miles.', price: '$275,000', tag: 'In Showroom' },
+          { name: 'Ferrari F8 Tributo V8', description: '710 HP Twin-Turbo · Rosso Corsa · Carbon Racing Seats.', price: '$320,000', tag: 'Collector Spec' },
+          { name: 'McLaren 720S Spider', description: '710 HP · Electrochromic Glass Roof · MSO Carbon Exterior.', price: '$310,000', tag: 'Low Mileage' }
+        ]
       }
     ],
     extractedComponents: [
@@ -429,8 +451,8 @@ export const initialLibraryWebsites: LibraryWebsite[] = [
     createdAt: '2026-11-07T11:00:00Z',
     updatedAt: '2026-11-10T15:00:00Z',
     thumbnailUrl: 'https://images.unsplash.com/photo-1570172619644-dfd03ed5d881?auto=format&fit=crop&w=800&q=80',
-    previewUrl: 'https://luxe-bloom.gigscout.dev',
-    liveUrl: 'https://luxebloom.vercel.app',
+    previewUrl: '/demo/luxe-bloom',
+    liveUrl: '/demo/luxe-bloom',
     qualityScore: 99,
     qualityProfile: {
       overallScore: 99,
@@ -456,7 +478,18 @@ export const initialLibraryWebsites: LibraryWebsite[] = [
         subtitle: 'DOCTOR-LED MEDICAL AESTHETICS & SKIN HEALTH',
         content: 'Specializing in undetectable facial balancing, restorative collagen induction, and medical-grade skin therapy.',
         ctaText: 'Book VIP Consultation',
-        ctaLink: '#book'
+        ctaLink: '#book',
+        images: ['https://images.unsplash.com/photo-1570172619644-dfd03ed5d881?auto=format&fit=crop&w=1000&q=80']
+      },
+      {
+        id: 'lb-services',
+        type: 'services',
+        title: 'Clinical Skin & Aesthetic Treatments',
+        items: [
+          { name: 'Facial Balancing & Contouring', description: 'Conservative anatomical enhancement tailored to your natural structure.', price: '£350', tag: 'Doctor Led' },
+          { name: 'Regenerative Polynucleotides', description: 'Cellular under-eye brightening and deep skin restoration.', price: '£280', tag: 'Most Popular' },
+          { name: 'Medical Microneedling & Peels', description: 'Collagen induction protocol with clinical growth factors.', price: '£195', tag: 'Skin Glow' }
+        ]
       }
     ],
     extractedComponents: [
@@ -481,8 +514,8 @@ export const initialLibraryWebsites: LibraryWebsite[] = [
     createdAt: '2026-11-04T14:00:00Z',
     updatedAt: '2026-11-10T18:00:00Z',
     thumbnailUrl: 'https://images.unsplash.com/photo-1586023492125-27b2c045efd7?auto=format&fit=crop&w=800&q=80',
-    previewUrl: 'https://velour-oak.gigscout.dev',
-    liveUrl: 'https://velouroak.vercel.app',
+    previewUrl: '/demo/velour-oak',
+    liveUrl: '/demo/velour-oak',
     qualityScore: 97,
     qualityProfile: {
       overallScore: 97,
@@ -508,7 +541,18 @@ export const initialLibraryWebsites: LibraryWebsite[] = [
         subtitle: 'SOLID HARDWOODS · NATURAL TEXTILES · ARCHITECTURAL LIGHTING',
         content: 'Crafted in collaboration with master woodworkers and ceramicists. Sustainable heirloom pieces delivered across Pakistan and worldwide.',
         ctaText: 'Explore Collection',
-        ctaLink: '#shop'
+        ctaLink: '#shop',
+        images: ['https://images.unsplash.com/photo-1586023492125-27b2c045efd7?auto=format&fit=crop&w=1000&q=80']
+      },
+      {
+        id: 'vo-catalog',
+        type: 'services',
+        title: 'Signature Living Pieces',
+        items: [
+          { name: 'Sculpted Solid Oak Lounge Chair', description: 'Kiln-dried oak frame with boucle linen cushion and matte oil finish.', price: 'PKR 48,500', tag: 'Bestseller' },
+          { name: 'Minimalist Boucle 3-Seater Sofa', description: 'Deep feather-wrapped seating on a solid walnut plinth.', price: 'PKR 135,000', tag: 'Made to Order' },
+          { name: 'Brushed Brass Pendant Lamp', description: 'Warm architectural lighting spun from solid brass and opal glass.', price: 'PKR 18,500', tag: 'New Arrival' }
+        ]
       }
     ],
     extractedComponents: [
@@ -534,8 +578,8 @@ export const initialLibraryWebsites: LibraryWebsite[] = [
     createdAt: '2026-11-08T10:00:00Z',
     updatedAt: '2026-11-10T12:00:00Z',
     thumbnailUrl: 'https://images.unsplash.com/photo-1629909613654-28e377c37b09?auto=format&fit=crop&w=800&q=80',
-    previewUrl: 'https://apex-smile.gigscout.dev',
-    liveUrl: 'https://apexsmilesuite.vercel.app',
+    previewUrl: '/demo/apex-smile',
+    liveUrl: '/demo/apex-smile',
     qualityScore: 98,
     qualityProfile: {
       overallScore: 98,
@@ -561,7 +605,18 @@ export const initialLibraryWebsites: LibraryWebsite[] = [
         subtitle: 'F-7 MARKAZ ISLAMABAD & HARROGATE CLINICS',
         content: 'From porcelain veneers to painless dental implants, experience Swiss precision delivered in a calming, anxiety-free sanctuary.',
         ctaText: 'Schedule Smile Assessment',
-        ctaLink: '#book'
+        ctaLink: '#book',
+        images: ['https://images.unsplash.com/photo-1629909613654-28e377c37b09?auto=format&fit=crop&w=1000&q=80']
+      },
+      {
+        id: 'as-services',
+        type: 'services',
+        title: 'Cosmetic & Orthodontic Procedures',
+        items: [
+          { name: 'Porcelain Smile Veneers', description: 'Hand-layered ceramic veneers custom-shaded for natural radiance.', price: 'PKR 35,000', tag: 'Cosmetic' },
+          { name: 'Clear Aligner Orthodontics', description: 'Discreet removable aligners mapped with 3D digital bite scans.', price: 'PKR 145,000', tag: 'Most Popular' },
+          { name: 'In-Clinic Laser Whitening', description: 'Enamel-safe single-visit brightening up to 6 shades.', price: 'PKR 22,000', tag: '45 Mins' }
+        ]
       }
     ],
     extractedComponents: [
@@ -586,8 +641,8 @@ export const initialLibraryWebsites: LibraryWebsite[] = [
     createdAt: '2026-11-09T08:00:00Z',
     updatedAt: '2026-11-10T10:00:00Z',
     thumbnailUrl: 'https://images.unsplash.com/photo-1534438327276-14e5300c3a48?auto=format&fit=crop&w=800&q=80',
-    previewUrl: 'https://ironforge.gigscout.dev',
-    liveUrl: 'https://ironforgegym.vercel.app',
+    previewUrl: '/demo/ironforge',
+    liveUrl: '/demo/ironforge',
     qualityScore: 97,
     qualityProfile: {
       overallScore: 97,
@@ -613,7 +668,18 @@ export const initialLibraryWebsites: LibraryWebsite[] = [
         subtitle: 'ELEIKO CERTIFIED TRAINING FACILITY · OPEN 24/7',
         content: 'World-standard Olympic lifting platforms, functional conditioning turf, and recovery saunas designed for serious athletes.',
         ctaText: 'Claim Free 1-Day Pass',
-        ctaLink: '#pass'
+        ctaLink: '#pass',
+        images: ['https://images.unsplash.com/photo-1534438327276-14e5300c3a48?auto=format&fit=crop&w=1000&q=80']
+      },
+      {
+        id: 'if-plans',
+        type: 'services',
+        title: 'Memberships & Coaching',
+        items: [
+          { name: 'All-Access Strength Membership', description: '24/7 Olympic platforms, turf conditioning zone, and recovery sauna.', price: 'PKR 12,000 / mo', tag: 'Most Popular' },
+          { name: '1-on-1 Performance Coaching', description: '12 private sessions with programming, macros, and InBody tracking.', price: 'PKR 35,000', tag: 'Pro Coach' },
+          { name: 'Group HIIT & Mobility Pass', description: 'Unlimited coach-led athletic conditioning and mobility classes.', price: 'PKR 9,500 / mo', tag: 'Community' }
+        ]
       }
     ],
     extractedComponents: [],
@@ -636,8 +702,8 @@ export const initialLibraryWebsites: LibraryWebsite[] = [
     createdAt: '2026-11-08T15:00:00Z',
     updatedAt: '2026-11-10T14:00:00Z',
     thumbnailUrl: 'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=800&q=80',
-    previewUrl: 'https://skyline-estates.gigscout.dev',
-    liveUrl: 'https://skylineestates.vercel.app',
+    previewUrl: '/demo/skyline-estates',
+    liveUrl: '/demo/skyline-estates',
     qualityScore: 98,
     qualityProfile: {
       overallScore: 98,
@@ -663,7 +729,18 @@ export const initialLibraryWebsites: LibraryWebsite[] = [
         subtitle: 'ISLAMABAD SECTOR E-7 · LAS VEGAS · LONDON MAYFAIR',
         content: 'Representing prestigious estates, panoramic skyline penthouses, and bespoke custom residential developments.',
         ctaText: 'Browse Developments',
-        ctaLink: '#listings'
+        ctaLink: '#listings',
+        images: ['https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1000&q=80']
+      },
+      {
+        id: 'se-listings',
+        type: 'services',
+        title: 'Featured Signature Properties',
+        items: [
+          { name: 'The Crestline 5-Bed Villa', description: '5,400 sq ft · Landscaped courtyard, smart home automation, private pool.', price: '$890,000', tag: 'Exclusive' },
+          { name: 'Skyline Terrace Penthouse', description: '3,600 sq ft · 360° city views, private elevator lobby, dual sky decks.', price: '$620,000', tag: 'Penthouse' },
+          { name: 'Boulevard Commercial Flagship', description: 'Prime corner frontage with strong long-term corporate tenant yield.', price: '$710,000', tag: 'Investment' }
+        ]
       }
     ],
     extractedComponents: [],
@@ -686,8 +763,8 @@ export const initialLibraryWebsites: LibraryWebsite[] = [
     createdAt: '2026-11-05T09:00:00Z',
     updatedAt: '2026-11-09T11:00:00Z',
     thumbnailUrl: 'https://images.unsplash.com/photo-1621905251189-08b45d6a269e?auto=format&fit=crop&w=800&q=80',
-    previewUrl: 'https://hartford-electrical.co.uk',
-    liveUrl: 'https://hartford-electrical.co.uk',
+    previewUrl: '/demo/hartford-electrical',
+    liveUrl: '/demo/hartford-electrical',
     qualityScore: 99,
     qualityProfile: {
       overallScore: 99,
@@ -713,7 +790,18 @@ export const initialLibraryWebsites: LibraryWebsite[] = [
         subtitle: 'CAMBRIDGE & SURROUNDING COUNTIES · NICEIC APPROVED',
         content: 'Fast, tidy, certified electrical solutions for Cambridge homeowners and businesses. Fully insured with transparent quotes upfront.',
         ctaText: 'Get Instant Estimate',
-        ctaLink: '#quote'
+        ctaLink: '#quote',
+        images: ['https://images.unsplash.com/photo-1621905251189-08b45d6a269e?auto=format&fit=crop&w=1000&q=80']
+      },
+      {
+        id: 'he-services',
+        type: 'services',
+        title: 'Electrical & EV Installations',
+        items: [
+          { name: '7kW Smart Home EV Charger', description: 'Complete supply, surge protection, neat cabling, and mobile app setup.', price: '£895', tag: 'Most Popular' },
+          { name: 'Consumer Unit Upgrade', description: '18th-Edition RCBO metal fuseboard replacement with full certification.', price: '£650', tag: 'NICEIC Certified' },
+          { name: 'EICR Safety Certificate', description: 'Full residential or landlord electrical safety report within 24 hours.', price: '£180', tag: 'Same-Week' }
+        ]
       }
     ],
     extractedComponents: [

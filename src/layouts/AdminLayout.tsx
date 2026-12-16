@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useCallback, useState } from 'react';
 import { NavLink, Outlet, useNavigate } from 'react-router-dom';
 import {
   LayoutDashboard, Users, Building2, Globe, FolderKanban, Star, Award,
@@ -8,11 +8,18 @@ import { useAuth } from '../hooks/useAuth.tsx';
 import { Avatar } from '../components/ui/index.tsx';
 import { BrandLogoBadge } from '../components/BrandLogo.tsx';
 import { ThemeBackgroundSpheres, ThemeSwitcher } from '../components/ThemeShell.tsx';
+import { LayoutSidebarProvider } from '../hooks/useLayoutSidebar.tsx';
 
 export function AdminLayout() {
   const { session, logout } = useAuth();
   const navigate = useNavigate();
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [immersiveCount, setImmersiveCount] = useState(0);
+  const isImmersive = immersiveCount > 0;
+  const enterImmersive = useCallback(() => {
+    setImmersiveCount((c) => c + 1);
+    return () => setImmersiveCount((c) => Math.max(0, c - 1));
+  }, []);
 
   const navItems = [
     { to: '/admin', end: true, label: 'Overview', icon: LayoutDashboard },
@@ -40,7 +47,7 @@ export function AdminLayout() {
             <div className="text-[10px] text-[var(--gs-text-muted)]">Operations Console</div>
           </div>
         </div>
-        <button onClick={() => setMobileOpen(false)} className="lg:hidden p-1 text-[var(--gs-text-muted)] cursor-pointer">
+        <button onClick={() => setMobileOpen(false)} className={`${mobileOpen ? 'inline-flex' : 'lg:hidden'} p-1 text-[var(--gs-text-muted)] cursor-pointer`} aria-label="Close menu">
           <X className="w-5 h-5" />
         </button>
       </div>
@@ -95,21 +102,23 @@ export function AdminLayout() {
   );
 
   return (
-    <div className="h-screen overflow-hidden gs-shell flex relative">
-      <ThemeBackgroundSpheres />
-      <aside className="hidden lg:flex w-60 shrink-0 h-screen p-3 pr-0 z-20">{sidebar}</aside>
-      {mobileOpen && (
-        <div className="fixed inset-0 z-50 lg:hidden flex">
-          <div className="fixed inset-0 bg-black/60" onClick={() => setMobileOpen(false)} />
-          <div className="relative w-64 max-w-[85vw] h-full p-2 z-10">{sidebar}</div>
-        </div>
-      )}
-      <div className="flex-1 flex flex-col min-w-0 h-screen overflow-hidden relative z-10">
-        <header className="h-14 lg:h-[72px] shrink-0 px-4 sm:px-6 border-b border-[var(--gs-divider)] bg-[var(--gs-surface-header)] flex items-center justify-between gap-3 z-20">
-          <div className="flex items-center gap-3 min-w-0">
-            <button onClick={() => setMobileOpen(true)} className="lg:hidden p-2 rounded-xl gs-surface-inner border border-[var(--gs-border)] cursor-pointer">
-              <Menu className="w-4 h-4" />
-            </button>
+    <LayoutSidebarProvider
+      drawerOpen={mobileOpen}
+      setDrawerOpen={setMobileOpen}
+      isImmersive={isImmersive}
+      enterImmersive={enterImmersive}
+    >
+      <div className="h-screen overflow-hidden gs-shell flex relative">
+        <ThemeBackgroundSpheres />
+        {!isImmersive && (
+          <aside className="hidden lg:flex w-60 shrink-0 h-screen p-3 pr-0 relative z-10">{sidebar}</aside>
+        )}
+        <div className="flex-1 flex flex-col min-w-0 h-screen overflow-hidden relative z-20">
+          <header className="h-14 lg:h-[72px] shrink-0 px-4 sm:px-6 border-b border-[var(--gs-divider)] bg-[var(--gs-surface-header)] flex items-center justify-between gap-3 z-20">
+            <div className="flex items-center gap-3 min-w-0">
+              <button onClick={() => setMobileOpen(true)} className={`${isImmersive ? '' : 'lg:hidden'} p-2 rounded-xl gs-surface-inner border border-[var(--gs-border)] cursor-pointer`} aria-label="Open menu">
+                <Menu className="w-4 h-4" />
+              </button>
             <h1 className="text-sm sm:text-base font-bold text-[var(--gs-text-heading)] truncate">Admin Control Panel</h1>
           </div>
           <ThemeSwitcher />
@@ -153,7 +162,15 @@ export function AdminLayout() {
             );
           })}
         </nav>
+        </div>
+
+        {mobileOpen && (
+          <div className="fixed inset-0 z-[70] flex">
+            <div className="fixed inset-0 bg-black/60 backdrop-blur-[2px]" onClick={() => setMobileOpen(false)} />
+            <div className="relative w-64 max-w-[85vw] h-full p-2 z-10">{sidebar}</div>
+          </div>
+        )}
       </div>
-    </div>
+    </LayoutSidebarProvider>
   );
 }

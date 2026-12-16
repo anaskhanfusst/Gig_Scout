@@ -52,7 +52,7 @@ export const WebsiteStudioView: React.FC<WebsiteStudioViewProps> = ({
     tagline: 'Where quality meets craftsmanship.',
     theme: 'zen-editorial',
     slug: selectedBusiness.name.toLowerCase().replace(/[^a-z0-9]+/g, '-'),
-    deployedUrl: `https://${selectedBusiness.name.toLowerCase().replace(/[^a-z0-9]+/g, '-')}.vercel.app`,
+    deployedUrl: `/demo/${selectedBusiness.name.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`,
     pages: ['Home', 'Menu', 'About', 'Contact'],
     primaryColor: '#2F4A24',
     secondaryColor: '#F4F1EA',
@@ -117,7 +117,7 @@ export const WebsiteStudioView: React.FC<WebsiteStudioViewProps> = ({
         {/* Center: URL Badge */}
         <div className="hidden md:flex items-center gap-2 px-3 py-1 rounded-full bg-[#1F1A15] border border-[#2E251E] text-xs font-mono text-[#8C7F73]">
           <span className="w-2 h-2 rounded-full bg-[#68D391]" />
-          <span className="text-[#C4B5A5]">{website.deployedUrl || `${website.slug}.vercel.app`}</span>
+          <span className="text-[#C4B5A5]">{website.deployedUrl || `/demo/${website.slug}`}</span>
           <span className="text-[10px] text-[#8C7F73]">· live edge preview</span>
         </div>
 

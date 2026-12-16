@@ -29,8 +29,8 @@ export const seedFreelancers: FreelancerProfile[] = [
       { id: 'ex-2', role: 'Freelance Web Developer', company: 'Self-employed', from: '2023', description: '40+ websites for SMEs.' },
     ],
     portfolio: [
-      { id: 'pf-1', title: 'Saffron & Sage Restaurant', description: 'Online menu with WhatsApp ordering.', imageUrl: 'https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=800&q=80', tags: ['Restaurant', 'React'] },
-      { id: 'pf-2', title: 'Premier Dental Clinic', description: 'Appointment booking site.', imageUrl: 'https://images.unsplash.com/photo-1629909613654-28e377c37b09?auto=format&fit=crop&w=800&q=80', tags: ['Clinic', 'Booking'] },
+      { id: 'pf-1', title: 'Saffron & Sage Restaurant', description: 'Online menu with WhatsApp ordering.', imageUrl: 'https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=800&q=80', demoSlug: 'saffron-sage', tags: ['Restaurant', 'React'] },
+      { id: 'pf-2', title: 'Premier Dental Clinic', description: 'Appointment booking site.', imageUrl: 'https://images.unsplash.com/photo-1629909613654-28e377c37b09?auto=format&fit=crop&w=800&q=80', demoSlug: 'islamabad-smile-suite', tags: ['Clinic', 'Booking'] },
     ],
     verified: true, rankBoost: 0, completedProjects: 3, joinedAt: d(240),
   },
@@ -41,7 +41,7 @@ export const seedFreelancers: FreelancerProfile[] = [
     availability: 'LIMITED', location: 'Lahore', country: 'Pakistan', qualifications: ['BSc Software Engineering — UET'],
     experience: [{ id: 'ex-3', role: 'Lead Developer', company: 'Arbisoft', from: '2017', to: '2022', description: 'E-commerce platforms.' }],
     portfolio: [
-      { id: 'pf-3', title: 'Fashion Store', description: 'Shopify theme with custom checkout.', imageUrl: 'https://images.unsplash.com/photo-1441986300917-64674bd600d8?auto=format&fit=crop&w=800&q=80', tags: ['E-commerce', 'Shopify'] },
+      { id: 'pf-3', title: 'Velour & Oak Living Store', description: 'Modern e-commerce catalog with WhatsApp checkout.', imageUrl: 'https://images.unsplash.com/photo-1586023492125-27b2c045efd7?auto=format&fit=crop&w=800&q=80', demoSlug: 'velour-oak', tags: ['E-commerce', 'Shopify'] },
     ],
     verified: true, rankBoost: 0, completedProjects: 12, joinedAt: d(400),
   },

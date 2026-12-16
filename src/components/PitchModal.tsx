@@ -16,9 +16,11 @@ export const PitchModal: React.FC<PitchModalProps> = ({
   const [subject, setSubject] = useState(
     business.pitch?.subject || `A website concept for ${business.name}`
   );
+  const demoSlug = business.website?.slug || business.name.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+  const demoLink = `${window.location.origin}/demo/${demoSlug}`;
   const [body, setBody] = useState(
     business.pitch?.body ||
-      `Hi,\n\nI came across ${business.name} on Google Maps and noticed there's no website, so I built you one: https://${business.name.toLowerCase().replace(/[^a-z0-9]+/g, '-')}.vercel.app\n\nIf you like the site, it's yours, on your own domain.\n\nAnd one more thing you can try right now: call our demo AI receptionist and it'll answer as ${business.name} when you can't get to the phone.\n\nSam · Gig Scout Digital Web Studio`
+      `Hi,\n\nI came across ${business.name} on Google Maps and noticed there's no website, so I built you one: ${demoLink}\n\nIf you like the site, it's yours, on your own domain.\n\nSam · Gig Scout Digital Web Studio`
   );
 
   const handleSend = () => {

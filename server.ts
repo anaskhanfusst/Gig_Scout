@@ -181,7 +181,7 @@ async function startServer() {
       version: '1.0',
       createdAt: new Date().toISOString(),
       updatedAt: new Date().toISOString(),
-      previewUrl: `https://${newSlug}.gigscout.dev`,
+      previewUrl: `/demo/${newSlug}`,
       liveUrl: undefined,
       originalTemplateId: template.id,
       timesUsed: 0,
@@ -514,7 +514,7 @@ Return JSON with: tagline, heroTitle, heroContent.`;
       tagline: generatedTagline,
       theme: 'zen-editorial',
       slug,
-      deployedUrl: `https://${slug}.vercel.app`,
+      deployedUrl: `/demo/${slug}`,
       pages: ['Home', 'Menu / Services', 'About', 'Contact & Booking'],
       primaryColor: defaultColor,
       secondaryColor: secondaryColor,
@@ -577,7 +577,7 @@ Return JSON with: tagline, heroTitle, heroContent.`;
       createdAt: new Date().toISOString(),
       updatedAt: new Date().toISOString(),
       thumbnailUrl: business.research.visualPalette?.[0] ? 'https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=800&q=80' : 'https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=800&q=80',
-      previewUrl: business.website.deployedUrl || `https://${slug}.vercel.app`,
+      previewUrl: business.website.deployedUrl || `/demo/${slug}`,
       qualityScore: 98,
       qualityProfile: {
         overallScore: 98,
@@ -658,7 +658,7 @@ Return JSON with: tagline, heroTitle, heroContent.`;
       return res.status(404).json({ success: false, error: 'Business or website not found' });
     }
 
-    business.website.deployedUrl = `https://${business.website.slug}.${provider.toLowerCase().includes('cloudflare') ? 'pages.dev' : 'vercel.app'}`;
+    business.website.deployedUrl = `/demo/${business.website.slug}`;
     business.status = 'DEPLOYED';
 
     logActivity('DEPLOYED', business.name, `Published to ${provider} at ${business.website.deployedUrl}`);
@@ -675,7 +675,7 @@ Return JSON with: tagline, heroTitle, heroContent.`;
       return res.status(404).json({ success: false, error: 'Business not found' });
     }
 
-    const previewUrl = business.website?.deployedUrl || `https://${business.name.toLowerCase().replace(/[^a-z0-9]+/g, '-')}.vercel.app`;
+    const previewUrl = business.website?.deployedUrl || `/demo/${business.name.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`;
     let subject = `A modern website for ${business.name}`;
     let body = `Hi,\n\nI was admiring ${business.name} on Google Maps and noticed that customers currently don't have an official place to view your services and book online.\n\nI built you a bespoke website concept: ${previewUrl}\n\nIt is live right now. If you like it, it is yours on your own custom domain.\n\nWarm regards,\nSam · Gig Scout Digital Web Studio`;
 

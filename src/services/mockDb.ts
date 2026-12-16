@@ -68,7 +68,7 @@ export interface DbShape {
   skillCategories: SkillCategory[];
 }
 
-export const DB_VERSION = 3;
+export const DB_VERSION = 6;
 const DB_KEY = 'gigscout.mockdb.v' + DB_VERSION;
 
 function guessWebsiteStatus(b: Business): WebsiteStatus {
@@ -101,7 +101,8 @@ export function createSeed(): DbShape {
     if (b.website) {
       const slug = b.website.slug || b.name.toLowerCase().replace(/[^a-z0-9]+/g, '-');
       const v1Id = `dv-${b.id}-1`;
-      const isPublished = b.status === 'DEPLOYED' || b.status === 'OUTREACH_SENT' || b.status === 'RESPONDED' || b.status === 'CONVERTED';
+      // Publish all seeded websites immediately so every /demo/:slug link opens live without 404
+      const isPublished = true;
       demos.push({
         id: `demo-${b.id}`,
         freelancerId: 'fp-1',

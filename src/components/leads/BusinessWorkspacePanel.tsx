@@ -35,6 +35,7 @@ import { demoService, demoToLibraryWebsite } from '../../services/demoService.ts
 import { outreachService } from '../../services/outreachService.ts';
 import type { LibraryWebsite, WebsiteData } from '../../types/index.ts';
 import { getGoogleBusinessProfile } from '../../utils/googleBusinessProfile.ts';
+import { resolveIndustryBlueprint } from '../../utils/industryBlueprints.ts';
 import { LiveWebsiteRenderer } from '../LiveWebsiteRenderer.tsx';
 import { BrandLogo } from '../BrandLogo.tsx';
 import { Avatar, Badge } from '../ui/index.tsx';
@@ -70,7 +71,9 @@ const DEMO_PROGRESS_STEPS = [
 function buildFallbackLibraryWebsite(lead: EnrichedLead): LibraryWebsite | null {
   const w = lead.business.website;
   if (!w) return null;
-  return {
+  const bp = resolveIndustryBlueprint(lead.business.name, lead.business.category);
+  const heroImg = w.sections?.find((s) => s.type === 'hero')?.images?.[0] || bp.heroPhoto;
+  const built: LibraryWebsite & { businessContext?: any } = {
     id: w.id,
     name: w.title,
     businessName: lead.business.name,
@@ -81,7 +84,7 @@ function buildFallbackLibraryWebsite(lead: EnrichedLead): LibraryWebsite | null 
     version: 'v1',
     createdAt: lead.business.createdAt,
     updatedAt: w.updatedAt || lead.business.updatedAt,
-    thumbnailUrl: 'https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=800&q=80',
+    thumbnailUrl: heroImg,
     previewUrl: w.deployedUrl || `/demo/${w.slug}`,
     liveUrl: w.deployedUrl,
     qualityScore: w.qualityScore || 92,
@@ -100,26 +103,40 @@ function buildFallbackLibraryWebsite(lead: EnrichedLead): LibraryWebsite | null 
       name: `${lead.business.name} System`,
       themeStyle: w.theme,
       colorPalette: {
-        primary: w.primaryColor,
-        secondary: w.secondaryColor,
-        accent: w.accentColor,
-        background: w.secondaryColor,
-        text: w.primaryColor,
+        primary: w.primaryColor || bp.palette.primary,
+        secondary: w.secondaryColor || bp.palette.secondary,
+        accent: w.accentColor || bp.palette.accent,
+        background: bp.palette.background,
+        text: bp.palette.text,
       },
-      fontPairing: { display: 'Playfair Display', body: 'Plus Jakarta Sans', mono: 'JetBrains Mono' },
+      fontPairing: { display: bp.fontDisplay, body: 'Plus Jakarta Sans', mono: 'JetBrains Mono' },
       radiusScale: 'rounded-xl',
       headerStyle: 'Sticky Clean Bar',
       footerStyle: 'Minimal Footer',
       buttonVariant: 'Rounded Pill',
     },
-    pages: w.pages,
-    features: ['Mobile-first layout', 'Direct WhatsApp CTA', 'Hours & location'],
+    pages: w.pages?.length ? w.pages : bp.pages,
+    features: ['Industry-tailored layout', 'Direct WhatsApp CTA', 'Hours & location'],
     sections: w.sections,
     extractedComponents: [],
     tags: [lead.business.category, lead.business.city],
     timesUsed: 1,
     revisionHistory: [],
+    businessContext: {
+      phone: lead.business.phone,
+      email: lead.business.email,
+      address: lead.business.address,
+      city: lead.business.city,
+      country: lead.business.country,
+      location: lead.business.location,
+      rating: lead.business.rating,
+      reviewCount: lead.business.reviewCount,
+      hours: lead.business.research?.hours,
+      description: lead.business.research?.description,
+      topReviews: lead.business.research?.topReviews,
+    },
   };
+  return built;
 }
 
 function formatWhatsAppUrl(phone: string, text: string): string {
@@ -212,19 +229,15 @@ export const BusinessWorkspacePanel: React.FC<BusinessWorkspacePanelProps> = ({
   }, [lead, activeDemo]);
 
   const liveDemoUrl = useMemo(() => {
-    if (activeDemo?.status === 'PUBLISHED') {
-      return `${window.location.origin}/demo/${activeDemo.slug}`;
-    }
-    if (lead.business.website?.deployedUrl) {
-      return lead.business.website.deployedUrl.startsWith('http')
-        ? lead.business.website.deployedUrl
-        : `${window.location.origin}${lead.business.website.deployedUrl}`;
-    }
-    if (activeDemo?.slug) {
-      return `${window.location.origin}/demo/${activeDemo.slug}`;
-    }
-    return '';
-  }, [activeDemo, lead.business.website?.deployedUrl]);
+    const slug =
+      activeDemo?.slug ||
+      lead.business.website?.slug ||
+      (lead.business.website?.deployedUrl?.startsWith('/demo/')
+        ? lead.business.website.deployedUrl.replace(/^\/demo\//, '')
+        : '');
+    if (!slug) return '';
+    return `${window.location.origin}/demo/${slug}`;
+  }, [activeDemo?.slug, lead.business.website?.slug, lead.business.website?.deployedUrl]);
 
   const conversations = lead.business.conversations || [];
   const hasSentAnyPitch = conversations.some((c) => c.sender === 'agency' || c.sender === 'ai');

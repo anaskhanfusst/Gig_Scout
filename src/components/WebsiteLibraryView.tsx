@@ -437,7 +437,10 @@ export const WebsiteLibraryView: React.FC<WebsiteLibraryViewProps> = ({
                           </button>
                         )}
                         <button
-                          onClick={() => window.open(window.location.origin + '?preview=' + tpl.id, '_blank')}
+                          onClick={() => {
+                            const demoPath = tpl.previewUrl?.startsWith('/demo/') ? tpl.previewUrl : `/demo/${tpl.id}`;
+                            window.open(`${window.location.origin}${demoPath}`, '_blank');
+                          }}
                           className="p-1.5 rounded-lg bg-[#221B16] hover:bg-[#2C231C] text-[#8C7F73] hover:text-[#F4EBD9] text-xs transition-colors"
                           title="Open in Isolated New Browser Tab"
                         >

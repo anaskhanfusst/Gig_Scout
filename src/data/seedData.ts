@@ -71,7 +71,7 @@ export const initialBusinesses: Business[] = [
       tagline: 'Where matcha meets calm.',
       theme: 'zen-editorial',
       slug: 'hidamari-matcha',
-      deployedUrl: 'https://hidamarimatcha.vercel.app',
+      deployedUrl: '/demo/hidamari-matcha',
       pages: ['Home', 'Menu', 'The Tea', 'Locations & Hours', 'Order Ahead'],
       primaryColor: '#2F4A24',
       secondaryColor: '#F4F1EA',
@@ -131,8 +131,8 @@ export const initialBusinesses: Business[] = [
     },
     pitch: {
       subject: 'A website for Hidamari Matcha',
-      body: 'Hi Yuki,\n\nI came across Hidamari Matcha on Google Maps and noticed there’s no website, so I built you one: https://hidamarimatcha.vercel.app\n\nIt’s live. If you like the site, it’s yours, on your own domain.\n\nAnd one more thing you can try right now: call +1 (702) 555-0142 and it’ll answer as Hidamari Matcha, the way an AI receptionist would when you can’t get to the phone.\n\nSam · Gig Scout Digital Web Studio',
-      previewUrl: 'https://hidamarimatcha.vercel.app',
+      body: 'Hi Yuki,\n\nI came across Hidamari Matcha on Google Maps and noticed there’s no website, so I built you one: /demo/hidamari-matcha\n\nIt’s live. If you like the site, it’s yours, on your own domain.\n\nAnd one more thing you can try right now: call +1 (702) 555-0142 and it’ll answer as Hidamari Matcha, the way an AI receptionist would when you can’t get to the phone.\n\nSam · Gig Scout Digital Web Studio',
+      previewUrl: '/demo/hidamari-matcha',
       status: 'SENT',
       sentAt: '2026-11-10T16:12:00Z'
     },
@@ -178,7 +178,7 @@ export const initialBusinesses: Business[] = [
       tagline: 'Doctor-led facial aesthetics and skin health.',
       theme: 'sleek-luxury',
       slug: 'beckwith-aesthetics',
-      deployedUrl: 'https://beckwithaesthetics.vercel.app',
+      deployedUrl: '/demo/beckwith-aesthetics',
       pages: ['Home', 'Treatments', 'Clinical Results', 'About Dr. Hannah', 'Book Consultation'],
       primaryColor: '#2B2625',
       secondaryColor: '#F7F5F2',
@@ -188,20 +188,31 @@ export const initialBusinesses: Business[] = [
           id: 'b-hero',
           type: 'hero',
           title: 'Quiet refinement in medical aesthetics.',
-          subtitle: 'HARROGATE CLINIC',
+          subtitle: 'HARROGATE CLINIC · DOCTOR-LED',
           content: 'A doctor-led approach focused on natural facial harmony, restorative skin treatments, and conservative results that look effortlessly like you.',
           ctaText: 'Explore Treatments',
-          ctaLink: '#treatments'
+          ctaLink: '#treatments',
+          images: [
+            'https://images.unsplash.com/photo-1570172619644-dfd03ed5d881?auto=format&fit=crop&w=1000&q=80',
+            'https://images.unsplash.com/photo-1560066984-138dadb4c035?auto=format&fit=crop&w=900&q=80'
+          ]
         },
         {
           id: 'b-treatments',
           type: 'services',
           title: 'Specialized Clinical Focus',
+          subtitle: 'DOCTOR-LED PROTOCOLS',
           items: [
-            { name: 'Facial Balancing & Contouring', description: 'Subtle anatomical enhancement tailored to facial bone structure.', price: 'From £350' },
-            { name: 'Regenerative Polynucleotides', description: 'Under-eye brightening and cellular skin repair therapy.', price: 'From £280' },
-            { name: 'Medical-Grade Microneedling', description: 'Collagen induction protocol with growth factor infusions.', price: 'From £195' }
+            { name: 'Facial Balancing & Contouring', description: 'Subtle anatomical enhancement tailored to facial bone structure.', price: 'From £350', tag: 'Doctor Led' },
+            { name: 'Regenerative Polynucleotides', description: 'Under-eye brightening and cellular skin repair therapy.', price: 'From £280', tag: 'Most Popular' },
+            { name: 'Medical-Grade Microneedling', description: 'Collagen induction protocol with growth factor infusions.', price: 'From £195', tag: 'Skin Renewal' }
           ]
+        },
+        {
+          id: 'b-hours',
+          type: 'hours',
+          title: 'Harrogate Clinic Hours',
+          subtitle: '14 Montpellier Parade, Harrogate HG1 2TG · Mon-Sat 09:30 AM – 06:00 PM'
         }
       ],
       qualityScore: 97,
@@ -211,7 +222,7 @@ export const initialBusinesses: Business[] = [
       {
         id: 'c-1',
         sender: 'agency',
-        text: 'Hi Hannah,\n\nI came across Beckwith Aesthetics on Google Maps. Your reviews are lovely, but customers currently can\'t see your full clinical approach outside of Fresha, so I built you one: https://beckwithaesthetics.vercel.app\n\nIt\'s live. If you like it, it\'s yours on your own domain.\n\nSam · Gig Scout Digital Web Studio',
+        text: 'Hi Hannah,\n\nI came across Beckwith Aesthetics on Google Maps. Your reviews are lovely, but customers currently can\'t see your full clinical approach outside of Fresha, so I built you one: /demo/beckwith-aesthetics\n\nIt\'s live. If you like it, it\'s yours on your own domain.\n\nSam · Gig Scout Digital Web Studio',
         timestamp: '2026-11-10T09:00:00Z'
       },
       {
@@ -237,7 +248,7 @@ export const initialBusinesses: Business[] = [
     rating: 5.0,
     reviewCount: 42,
     hasWebsite: true,
-    existingWebsiteUrl: 'https://hartford-electrical.co.uk',
+    existingWebsiteUrl: '/demo/hartford-electrical',
     phone: '+44 1223 982103',
     email: 'jack@hartfordelectrical.co.uk',
     address: '88 Milton Road, Cambridge CB4 1LA',
@@ -265,7 +276,7 @@ export const initialBusinesses: Business[] = [
       tagline: 'Certified EV installations & precision electrical engineering.',
       theme: 'minimal-modern',
       slug: 'hartford-electrical',
-      deployedUrl: 'https://hartford-electrical.co.uk',
+      deployedUrl: '/demo/hartford-electrical',
       pages: ['Home', 'Services', 'EV Charging', 'Get a Quote'],
       primaryColor: '#0F172A',
       secondaryColor: '#F8FAFC',
@@ -275,10 +286,31 @@ export const initialBusinesses: Business[] = [
           id: 'h-hero',
           type: 'hero',
           title: 'Sparks done right. Every circuit certified.',
-          subtitle: 'CAMBRIDGE & SURROUNDING COUNTIES',
-          content: 'Fast, tidy, certified electrical solutions for Cambridge homeowners and businesses. Fully insured with transparent quotes upfront.',
+          subtitle: 'CAMBRIDGE & SURROUNDING COUNTIES · NICEIC APPROVED',
+          content: 'Fast, tidy, certified electrical solutions for Cambridge homeowners and businesses. EV chargers, fuseboard upgrades, and 24/7 emergency support with transparent quotes upfront.',
           ctaText: 'Get Instant Estimate',
-          ctaLink: '#quote'
+          ctaLink: '#quote',
+          images: [
+            'https://images.unsplash.com/photo-1621905251189-08b45d6a269e?auto=format&fit=crop&w=1000&q=80',
+            'https://images.unsplash.com/photo-1593941707882-a5bba14938c7?auto=format&fit=crop&w=900&q=80'
+          ]
+        },
+        {
+          id: 'h-services',
+          type: 'services',
+          title: 'Certified Electrical & EV Services',
+          subtitle: 'FIXED TRANSPARENT PRICING',
+          items: [
+            { name: '7kW Smart Home EV Charger Install', description: 'Complete supply, load-balancing CT clamp, surge protection, and app handover.', price: 'From £895', tag: 'Most Popular' },
+            { name: '18th-Edition Consumer Unit Upgrade', description: 'Full RCBO metal fuseboard replacement with full circuit testing & certificate.', price: 'From £650', tag: 'NICEIC Certified' },
+            { name: 'EICR Electrical Safety Certificate', description: 'Landlord & homeowner electrical installation condition report within 24 hours.', price: 'From £180', tag: 'Same-Week' }
+          ]
+        },
+        {
+          id: 'h-hours',
+          type: 'hours',
+          title: 'Cambridge Coverage & Hours',
+          subtitle: '88 Milton Road, Cambridge CB4 1LA · Mon-Fri 07:30 – 18:00 · 24/7 Emergency'
         }
       ],
       qualityScore: 99,
@@ -428,7 +460,7 @@ export const initialBusinesses: Business[] = [
       tagline: 'Artisanal breads, celebratory cakes, and slow mornings.',
       theme: 'artisan-warm',
       slug: 'savour-bakery-rawalpindi',
-      deployedUrl: 'https://savour-bakery.vercel.app',
+      deployedUrl: '/demo/savour-bakery-rawalpindi',
       pages: ['Home', 'Bakery Menu', 'Custom Cakes', 'Visit Saddar'],
       primaryColor: '#36231C',
       secondaryColor: '#FFFBF5',
@@ -438,10 +470,31 @@ export const initialBusinesses: Business[] = [
           id: 'sb-hero',
           type: 'hero',
           title: 'Crafted with flour, water, salt, and patience.',
-          subtitle: 'SADDAR · RAWALPINDI',
-          content: 'Bringing slow-fermented sourdoughs and French viennoiserie to the heart of Rawalpindi. Baked fresh before dawn, every single morning.',
-          ctaText: 'Order via WhatsApp',
-          ctaLink: 'https://wa.me/92515567890'
+          subtitle: 'BANK ROAD, SADDAR · RAWALPINDI',
+          content: 'Bringing slow-fermented sourdoughs, flaky French butter croissants, and bespoke celebration cakes to the heart of Rawalpindi. Baked fresh before dawn, every single morning.',
+          ctaText: 'Explore Bakery Menu',
+          ctaLink: '#menu',
+          images: [
+            'https://images.unsplash.com/photo-1509440159596-0249088772ff?auto=format&fit=crop&w=1000&q=80',
+            'https://images.unsplash.com/photo-1555507036-ab1f4038808a?auto=format&fit=crop&w=900&q=80'
+          ]
+        },
+        {
+          id: 'sb-menu',
+          type: 'menu',
+          title: 'Fresh From Our Saddar Ovens',
+          subtitle: 'DAILY ARTISAN BAKE',
+          items: [
+            { name: '36-Hour Country Sourdough Loaf', description: 'Naturally leavened heritage wheat boule with crisp crust and open airy crumb.', price: 'PKR 950', tag: 'Baked 6 AM' },
+            { name: 'Twice-Baked Almond Croissant', description: 'Cultured butter French viennoiserie filled with roasted almond frangipane.', price: 'PKR 580', tag: 'Best Seller' },
+            { name: 'Belgian Chocolate Celebration Cake', description: '2 lb dark chocolate ganache cake with custom message — same-day Saddar pickup.', price: 'PKR 3,400', tag: 'Custom Order' }
+          ]
+        },
+        {
+          id: 'sb-hours',
+          type: 'hours',
+          title: 'Visit Saddar Bakery',
+          subtitle: 'Bank Road, Saddar, Rawalpindi · Open Daily 07:30 AM – 11:30 PM'
         }
       ],
       qualityScore: 96,
@@ -449,8 +502,8 @@ export const initialBusinesses: Business[] = [
     },
     pitch: {
       subject: 'A modern website for Savour Bakery Saddar',
-      body: 'As-salamu alaykum,\n\nI was looking at your bakery on Google Maps and noticed that customers in Rawalpindi and Islamabad currently have no way to view your cake catalogue or order fresh sourdough online.\n\nI built a fast, beautiful website concept for Savour Bakery: https://savour-bakery.vercel.app\n\nIt connects directly to WhatsApp for easy customer orders. If you like it, it can go live on your own custom .pk domain in 24 hours.\n\nWarm regards,\nSam · Gig Scout Digital Web Studio\nWhatsApp: +92 300 1234567',
-      previewUrl: 'https://savour-bakery.vercel.app',
+      body: 'As-salamu alaykum,\n\nI was looking at your bakery on Google Maps and noticed that customers in Rawalpindi and Islamabad currently have no way to view your cake catalogue or order fresh sourdough online.\n\nI built a fast, beautiful website concept for Savour Bakery: /demo/savour-bakery-rawalpindi\n\nIt connects directly to WhatsApp for easy customer orders. If you like it, it can go live on your own custom .pk domain in 24 hours.\n\nWarm regards,\nSam · Gig Scout Digital Web Studio\nWhatsApp: +92 300 1234567',
+      previewUrl: '/demo/savour-bakery-rawalpindi',
       status: 'SENT',
       sentAt: '2026-11-10T17:00:00Z'
     },
@@ -469,7 +522,7 @@ export const initialBusinesses: Business[] = [
     rating: 4.9,
     reviewCount: 51,
     hasWebsite: true,
-    existingWebsiteUrl: 'https://fewrightplumbing.co.uk',
+    existingWebsiteUrl: '/demo/fewright-plumbing-heating',
     phone: '+44 1423 881923',
     email: 'dave@fewrightplumbing.co.uk',
     address: '42 Skipton Road, Harrogate HG1 4LF',
@@ -515,7 +568,7 @@ export const initialBusinesses: Business[] = [
     rating: 4.8,
     reviewCount: 39,
     hasWebsite: true,
-    existingWebsiteUrl: 'https://keatsolwindows.vercel.app',
+    existingWebsiteUrl: '/demo/keatsol-window-cleaning',
     phone: '+44 1423 339012',
     email: 'team@keatsolwindows.co.uk',
     address: 'Unit 4 Stonefall Estate, Harrogate HG2 7HY',
@@ -615,7 +668,7 @@ export const initialBusinesses: Business[] = [
       tagline: 'Precision cosmetic dentistry & gentle oral health.',
       theme: 'minimal-modern',
       slug: 'islamabad-smile-suite',
-      deployedUrl: 'https://islamabad-smiles.vercel.app',
+      deployedUrl: '/demo/islamabad-smile-suite',
       pages: ['Home', 'Cosmetic Treatments', 'Our Doctors', 'Book Appointment'],
       primaryColor: '#0A2540',
       secondaryColor: '#F8FAFC',
@@ -626,9 +679,30 @@ export const initialBusinesses: Business[] = [
           type: 'hero',
           title: 'The confidence of a timeless smile.',
           subtitle: 'SECTOR F-7 MARKAZ · ISLAMABAD',
-          content: 'Modern cosmetic and restorative dentistry delivered with Swiss gentleness. Porcelain veneers, clear aligners, and dental implants.',
-          ctaText: 'Book VIP Consultation',
-          ctaLink: '#book'
+          content: 'Modern cosmetic and restorative dentistry delivered with Swiss gentleness. Porcelain veneers, clear aligners, laser whitening, and painless dental implants.',
+          ctaText: 'Book Consultation',
+          ctaLink: '#book',
+          images: [
+            'https://images.unsplash.com/photo-1629909613654-28e377c37b09?auto=format&fit=crop&w=1000&q=80',
+            'https://images.unsplash.com/photo-1588776814546-1ffcf47267a5?auto=format&fit=crop&w=900&q=80'
+          ]
+        },
+        {
+          id: 'isb-treatments',
+          type: 'services',
+          title: 'Cosmetic & Restorative Dentistry',
+          subtitle: 'SWISS CLINICAL STANDARDS',
+          items: [
+            { name: 'Porcelain Smile Veneers', description: 'Ultra-thin hand-layered ceramic veneers custom-shaded for natural translucency.', price: 'PKR 35,000 / tooth', tag: 'Smile Makeover' },
+            { name: 'Clear Aligner Orthodontics', description: 'Virtually invisible removable aligners planned with 3D digital bite mapping.', price: 'PKR 145,000', tag: 'Most Popular' },
+            { name: 'Painless Dental Implants', description: 'Swiss titanium implants with natural zirconia crown restoration.', price: 'PKR 85,000', tag: 'Lifetime Care' }
+          ]
+        },
+        {
+          id: 'isb-hours',
+          type: 'hours',
+          title: 'Clinic Hours & Location',
+          subtitle: 'Sector F-7 Markaz, Islamabad · Mon-Sat 11:00 AM – 08:00 PM'
         }
       ],
       qualityScore: 98,
@@ -655,7 +729,7 @@ export const initialRuns: AutomationRun[] = [
       { stepNumber: 3, action: 'Synthesize Architecture', detail: 'Generating bespoke zen-editorial layout with Japanese bilingual accents', timestamp: '14:22:21', status: 'done' },
       { stepNumber: 4, action: 'Write File', detail: 'Writing clients/hidamari-matcha/site/app/page.tsx', timestamp: '14:22:35', status: 'done' },
       { stepNumber: 5, action: 'Quality Audit', detail: 'Automated mobile responsiveness & WCAG AA contrast check: passed (98/100)', timestamp: '14:22:42', status: 'done' },
-      { stepNumber: 6, action: 'Deploy Edge', detail: 'Deploy to Cloudflare / Vercel Edge: https://hidamarimatcha.vercel.app', timestamp: '14:22:50', status: 'done' },
+      { stepNumber: 6, action: 'Deploy Edge', detail: 'Published live preview link: /demo/hidamari-matcha', timestamp: '14:22:50', status: 'done' },
       { stepNumber: 7, action: 'Draft Outreach', detail: 'Writing clients/hidamari-matcha/data/outreach-draft.md', timestamp: '14:23:02', status: 'done' },
       { stepNumber: 8, action: 'Send Pitch', detail: 'Pitch sent to hello@hidamarimatcha.example with live link and demo receptionist', timestamp: '14:23:14', status: 'done' }
     ],
@@ -673,11 +747,11 @@ export const initialFollowUps: FollowUpItem[] = [
     businessName: 'Stonebridge Joinery',
     industry: 'Joiner & Cabinet Maker',
     location: 'Ripon, North Yorkshire, UK',
-    siteUrl: 'https://stonebridge-joinery.vercel.app',
+    siteUrl: '/demo/hartford-electrical',
     touchNumber: 1,
     lastOutreachDaysAgo: 4,
     subject: 'Stonebridge Joinery site preview',
-    body: 'Hi Tom, just making sure this reached you. I built Stonebridge Joinery a bespoke website concept and was not sure if it got through: https://stonebridge-joinery.vercel.app. No pressure at all.\n\nSam · Gig Scout Digital Web Studio',
+    body: 'Hi Tom, just making sure this reached you. I built Stonebridge Joinery a bespoke website concept and was not sure if it got through: /demo/hartford-electrical. No pressure at all.\n\nSam · Gig Scout Digital Web Studio',
     status: 'READY'
   },
   {
@@ -686,11 +760,11 @@ export const initialFollowUps: FollowUpItem[] = [
     businessName: 'Bramley Auto Bodyworks',
     industry: 'Car Body Repair',
     location: 'Leeds, UK',
-    siteUrl: 'https://bramley-bodyworks.vercel.app',
+    siteUrl: '/demo/mesa-verde-auto-detailing',
     touchNumber: 2,
     lastOutreachDaysAgo: 6,
     subject: 'Quick follow up regarding your auto body concept',
-    body: 'Hi Gary, noticed your shop gets consistently strong 5-star Google ratings for bumper repairs. The concept site at https://bramley-bodyworks.vercel.app lets customers snap a damage photo and get an estimate right from their phone. Happy to transfer it to your domain whenever convenient.\n\nSam',
+    body: 'Hi Gary, noticed your shop gets consistently strong 5-star Google ratings for bumper repairs. The concept site at /demo/mesa-verde-auto-detailing lets customers snap a damage photo and get an estimate right from their phone. Happy to transfer it to your domain whenever convenient.\n\nSam',
     status: 'READY'
   },
   {
@@ -699,11 +773,11 @@ export const initialFollowUps: FollowUpItem[] = [
     businessName: 'Al-Rehman Auto Garage',
     industry: 'Auto Repair & Tuning',
     location: 'Rawalpindi, PK',
-    siteUrl: 'https://alrehman-auto.vercel.app',
+    siteUrl: '/demo/mesa-verde-auto-detailing',
     touchNumber: 1,
     lastOutreachDaysAgo: 3,
     subject: 'Website concept for Al-Rehman Auto Saddar',
-    body: 'As-salamu alaykum Bhai,\n\nJust wanted to follow up on the website we prepared for Al-Rehman Auto: https://alrehman-auto.vercel.app\n\nIt allows Rawalpindi customers to book periodic engine tune-ups and oil changes via WhatsApp instantly. Let me know if you would like any color or text changes.\n\nBest regards,\nSam · Gig Scout Digital',
+    body: 'As-salamu alaykum Bhai,\n\nJust wanted to follow up on the website we prepared for Al-Rehman Auto: /demo/mesa-verde-auto-detailing\n\nIt allows Rawalpindi customers to book periodic engine tune-ups and oil changes via WhatsApp instantly. Let me know if you would like any color or text changes.\n\nBest regards,\nSam · Gig Scout Digital',
     status: 'READY'
   },
   {
@@ -712,11 +786,11 @@ export const initialFollowUps: FollowUpItem[] = [
     businessName: 'Pennyroyal Dog Spa',
     industry: 'Pet Grooming',
     location: 'Ely, Cambridgeshire, UK',
-    siteUrl: 'https://pennyroyal-spa.vercel.app',
+    siteUrl: '/demo/larkspur-dog-grooming',
     touchNumber: 2,
     lastOutreachDaysAgo: 5,
     subject: 'Pet booking site preview',
-    body: 'Hi Sarah, following up on the grooming showcase website we made for Pennyroyal: https://pennyroyal-spa.vercel.app. It has automatic confirmation text templates ready for your clients. Would love 5 mins to show you how it stops phone tag during styling.\n\nSam',
+    body: 'Hi Sarah, following up on the grooming showcase website we made for Pennyroyal: /demo/larkspur-dog-grooming. It has automatic confirmation text templates ready for your clients. Would love 5 mins to show you how it stops phone tag during styling.\n\nSam',
     status: 'READY'
   }
 ];

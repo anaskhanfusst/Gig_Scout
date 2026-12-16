@@ -204,7 +204,7 @@ export const RunsView: React.FC<RunsViewProps> = ({
           {currentRun.status === 'COMPLETED' && (
             <div className="p-5 bg-[#1A1612] border-t border-[#26211C] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div>
-                <p className="text-xs font-semibold text-[#68D391]">Site is live at hidamarimatcha.vercel.app</p>
+                <p className="text-xs font-semibold text-[#68D391]">Site is live at /demo/hidamari-matcha</p>
                 <p className="text-xs text-[#8C7F73] mt-0.5">Pitch drafted and awaiting your approval in Controlled Mode.</p>
               </div>
               <div className="flex items-center gap-2">

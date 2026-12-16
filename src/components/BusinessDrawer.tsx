@@ -142,7 +142,7 @@ export const BusinessDrawer: React.FC<BusinessDrawerProps> = ({
             </div>
             <div className="flex items-center justify-between text-xs text-[#C4B5A5] pt-2 relative z-10">
               <span className="font-mono text-[11px] truncate max-w-[200px]">
-                {business.website?.deployedUrl || `${business.name.toLowerCase().replace(/[^a-z0-9]+/g, '-')}.vercel.app`}
+                {business.website?.deployedUrl || `/demo/${business.website?.slug || business.name.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`}
               </span>
               <span className="flex items-center gap-1 text-[#E07A5F] font-semibold text-xs">
                 Inspect <ExternalLink className="w-3 h-3" />

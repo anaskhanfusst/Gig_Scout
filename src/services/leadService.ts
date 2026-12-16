@@ -368,7 +368,7 @@ function buildBusinessFromTemplate(params: {
     rating: tpl.rating,
     reviewCount: tpl.reviews,
     hasWebsite,
-    existingWebsiteUrl: hasWebsite ? `https://${name.toLowerCase().replace(/[^a-z0-9]+/g, '')}.example` : undefined,
+    existingWebsiteUrl: hasWebsite ? `/demo/${name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')}` : undefined,
     phone: formatPhone(countryCode, tpl.phoneSuffix),
     email: `hello@${name.toLowerCase().replace(/[^a-z0-9]+/g, '')}.example`,
     address: `Main Boulevard (${roundedDist} km), ${areaLabel}`,

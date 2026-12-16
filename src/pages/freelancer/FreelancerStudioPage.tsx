@@ -274,7 +274,7 @@ export const FreelancerStudioPage: React.FC = () => {
           <div className="bg-[#0E0C0A] p-3 flex justify-center overflow-auto max-h-[72vh]">
             {previewLib ? (
               <div data-gs-preserve-theme="true" className={`w-full ${vpWidth} bg-white rounded-lg overflow-hidden shadow-2xl transition-all`}>
-                <LiveWebsiteRenderer website={previewLib} />
+                <LiveWebsiteRenderer website={previewLib} deviceMode={viewport} />
               </div>
             ) : (
               <div className="py-20 px-6 text-center text-xs text-[#8C7F73]">

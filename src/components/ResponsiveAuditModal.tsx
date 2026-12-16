@@ -11,10 +11,12 @@ import {
   Sparkles, 
   ShieldCheck, 
   Check, 
-  Sliders
+  Sliders,
+  Menu
 } from 'lucide-react';
 import { BrandLogo } from './BrandLogo.tsx';
 import { LibraryWebsite } from '../types.ts';
+import { useImmersiveOverlay } from '../hooks/useLayoutSidebar.tsx';
 
 interface ResponsiveAuditModalProps {
   website: LibraryWebsite;
@@ -27,6 +29,7 @@ export const ResponsiveAuditModal: React.FC<ResponsiveAuditModalProps> = ({
   onClose,
   onAutoFixApplied
 }) => {
+  const sidebar = useImmersiveOverlay();
   const [isRunningTest, setIsRunningTest] = useState(false);
   const [activeViewportTest, setActiveViewportTest] = useState<string | null>(null);
   const [isOptimized, setIsOptimized] = useState(false);
@@ -68,6 +71,16 @@ export const ResponsiveAuditModal: React.FC<ResponsiveAuditModalProps> = ({
         {/* Header */}
         <div className="px-6 py-4 bg-[#14110E] border-b border-[#26211C] flex items-center justify-between text-xs">
           <div className="flex items-center gap-2.5">
+            {sidebar && (
+              <button
+                onClick={sidebar.openDrawer}
+                className="p-1.5 rounded-lg bg-[#221B16] hover:bg-[#2E251E] border border-[#332A22] text-[#F4EBD9] transition-colors cursor-pointer"
+                title="Open Navigation Menu"
+                aria-label="Open navigation menu"
+              >
+                <Menu className="w-4 h-4" />
+              </button>
+            )}
             <ShieldCheck className="w-5 h-5 text-[#68D391]" />
             <div>
               <h3 className="text-sm font-serif font-bold text-[#F4EBD9]">

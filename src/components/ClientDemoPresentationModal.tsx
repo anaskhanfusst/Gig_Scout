@@ -10,11 +10,13 @@ import {
   Monitor, 
   History,
   CheckCircle2,
-  RefreshCw
+  RefreshCw,
+  Menu
 } from 'lucide-react';
 import { BrandLogo } from './BrandLogo.tsx';
 import { LibraryWebsite } from '../types.ts';
 import { LiveWebsiteRenderer } from './LiveWebsiteRenderer.tsx';
+import { useImmersiveOverlay } from '../hooks/useLayoutSidebar.tsx';
 
 interface ClientDemoPresentationModalProps {
   website: LibraryWebsite;
@@ -29,6 +31,7 @@ export const ClientDemoPresentationModal: React.FC<ClientDemoPresentationModalPr
   onSubmitFeedback,
   onDeployLive
 }) => {
+  const sidebar = useImmersiveOverlay();
   const [activeTab, setActiveTab] = useState<'preview' | 'feedback' | 'pitch'>('preview');
   const [feedbackInput, setFeedbackInput] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -50,26 +53,36 @@ export const ClientDemoPresentationModal: React.FC<ClientDemoPresentationModalPr
     <div className="fixed inset-0 bg-black/90 backdrop-blur-md z-50 flex items-center justify-center p-2 sm:p-4">
       <div className="bg-[#14110E] border border-[#2B241D] rounded-2xl max-w-6xl w-full h-[95vh] flex flex-col overflow-hidden shadow-2xl">
         {/* Presentation Top Bar */}
-        <div className="px-6 py-3.5 bg-[#181512] border-b border-[#26211C] flex items-center justify-between text-xs">
-          <div className="flex items-center gap-3">
-            <span className="font-serif font-bold text-sm text-[#F4EBD9]">
+        <div className="px-4 sm:px-6 py-3 bg-[#181512] border-b border-[#26211C] flex items-center justify-between gap-3 text-xs shrink-0 overflow-hidden">
+          <div className="flex items-center gap-2.5 min-w-0 shrink">
+            {sidebar && (
+              <button
+                onClick={sidebar.openDrawer}
+                className="p-1.5 rounded-lg bg-[#221B16] hover:bg-[#2E251E] border border-[#332A22] text-[#F4EBD9] transition-colors cursor-pointer shrink-0"
+                title="Open Navigation Menu"
+                aria-label="Open navigation menu"
+              >
+                <Menu className="w-4 h-4" />
+              </button>
+            )}
+            <span className="font-serif font-bold text-sm text-[#F4EBD9] truncate max-w-[140px] sm:max-w-[200px]" title={website.name}>
               {website.name}
             </span>
-            <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-[#2B231D] text-[#E07A5F] border border-[#E07A5F]/30 uppercase font-semibold">
-              v{website.version} Client Demo
+            <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-[#2B231D] text-[#E07A5F] border border-[#E07A5F]/30 uppercase font-semibold whitespace-nowrap shrink-0">
+              v{website.version} Demo
             </span>
-            <span className="hidden sm:inline-block text-[#8C7F73]">·</span>
-            <span className="hidden sm:inline-block text-[#8C7F73] text-[11px]">
+            <span className="hidden xl:inline-block text-[#8C7F73] shrink-0">·</span>
+            <span className="hidden xl:inline-block text-[#8C7F73] text-[11px] truncate">
               Concept Preview for {website.businessName}
             </span>
           </div>
 
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2 sm:gap-3 shrink-0">
             {/* View switcher tabs */}
-            <div className="flex items-center bg-[#14110E] p-0.5 rounded-lg border border-[#2B241D]">
+            <div className="flex items-center bg-[#14110E] p-0.5 rounded-lg border border-[#2B241D] shrink-0">
               <button
                 onClick={() => setActiveTab('preview')}
-                className={`px-3 py-1 rounded text-xs font-medium transition-colors ${
+                className={`px-2.5 sm:px-3 py-1 rounded text-xs font-medium transition-colors whitespace-nowrap cursor-pointer ${
                   activeTab === 'preview' ? 'bg-[#E07A5F] text-[#12100E] font-bold' : 'text-[#8C7F73] hover:text-[#F4EBD9]'
                 }`}
               >
@@ -77,7 +90,7 @@ export const ClientDemoPresentationModal: React.FC<ClientDemoPresentationModalPr
               </button>
               <button
                 onClick={() => setActiveTab('pitch')}
-                className={`px-3 py-1 rounded text-xs font-medium transition-colors ${
+                className={`px-2.5 sm:px-3 py-1 rounded text-xs font-medium transition-colors whitespace-nowrap cursor-pointer ${
                   activeTab === 'pitch' ? 'bg-[#E07A5F] text-[#12100E] font-bold' : 'text-[#8C7F73] hover:text-[#F4EBD9]'
                 }`}
               >
@@ -85,14 +98,14 @@ export const ClientDemoPresentationModal: React.FC<ClientDemoPresentationModalPr
               </button>
               <button
                 onClick={() => setActiveTab('feedback')}
-                className={`px-3 py-1 rounded text-xs font-medium transition-colors flex items-center gap-1 ${
+                className={`px-2.5 sm:px-3 py-1 rounded text-xs font-medium transition-colors flex items-center gap-1 whitespace-nowrap cursor-pointer ${
                   activeTab === 'feedback' ? 'bg-[#E07A5F] text-[#12100E] font-bold' : 'text-[#8C7F73] hover:text-[#F4EBD9]'
                 }`}
               >
-                <MessageSquare className="w-3 h-3" />
-                <span>Client Feedback Loop</span>
+                <MessageSquare className="w-3 h-3 shrink-0" />
+                <span>Feedback</span>
                 {website.clientFeedback && website.clientFeedback.length > 0 && (
-                  <span className="text-[10px] font-mono ml-1 font-bold">({website.clientFeedback.length})</span>
+                  <span className="text-[10px] font-mono ml-0.5 font-bold">({website.clientFeedback.length})</span>
                 )}
               </button>
             </div>
@@ -145,21 +158,25 @@ export const ClientDemoPresentationModal: React.FC<ClientDemoPresentationModalPr
         <div className="flex-1 overflow-auto p-4 sm:p-6 bg-[#0E0C0A] flex items-start justify-center">
           {activeTab === 'preview' && (
             <div
-              className={`bg-[#F9F7F2] text-[#222] rounded-2xl shadow-2xl transition-all duration-300 overflow-hidden border border-[#2B231D] ${
-                deviceMode === 'desktop' ? 'w-full max-w-5xl min-h-[750px]' : 'w-[375px] min-h-[650px]'
+              className={`bg-[#F9F7F2] text-[#222] shadow-2xl transition-all duration-300 overflow-hidden flex flex-col ${
+                deviceMode === 'desktop'
+                  ? 'w-full max-w-5xl min-h-[750px] rounded-2xl border border-[#2B231D]'
+                  : 'w-[375px] max-w-full max-h-[calc(95vh-150px)] rounded-[28px] border-[6px] border-[#26211C]'
               }`}
             >
               {/* Subtle Speaker Notch on Mobile */}
               {deviceMode === 'mobile' && (
-                <div className="w-full bg-[#1A1613] py-1.5 flex items-center justify-center border-b border-black/20">
-                  <div className="w-16 h-1.5 rounded-full bg-black/40" />
+                <div className="w-full shrink-0 bg-[#1A1613] py-2 flex items-center justify-center border-b border-black/30">
+                  <div className="w-16 h-1.5 rounded-full bg-white/15" />
                 </div>
               )}
 
-              <LiveWebsiteRenderer
-                website={website}
-                deviceMode={deviceMode}
-              />
+              <div className="w-full flex-1 overflow-y-auto overflow-x-hidden">
+                <LiveWebsiteRenderer
+                  website={website}
+                  deviceMode={deviceMode}
+                />
+              </div>
             </div>
           )}
 

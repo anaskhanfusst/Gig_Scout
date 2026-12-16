@@ -90,7 +90,19 @@ const CATEGORY_PHOTO_SETS: PhotoSet[] = [
     reviewers: ['Dr. Kamran I.', 'Hira N.', 'Omar F.'],
   },
   {
-    keywords: /salon|spa|aesthetic|beauty|skin|hair|barber|groom/i,
+    keywords: /\bdogs?\b|\bpets?\b|\bcanine|\bpupp(y|ies)|\bvet\b|\bveterinar/i,
+    photos: [
+      { url: 'https://images.unsplash.com/photo-1516734212186-a967f81ad0d7?auto=format&fit=crop&w=900&q=80', caption: '1-to-1 Gentle Grooming', source: 'Owner' },
+      { url: 'https://images.unsplash.com/photo-1587300003388-59208cc962cb?auto=format&fit=crop&w=900&q=80', caption: 'Happy Groomed Pups', source: 'Customer' },
+      { url: 'https://images.unsplash.com/photo-1548199973-03cce0bbc87b?auto=format&fit=crop&w=900&q=80', caption: 'Calm Cage-Free Care', source: 'Google Maps' },
+      { url: 'https://images.unsplash.com/photo-1535930891776-0c2dfb7fda1a?auto=format&fit=crop&w=900&q=80', caption: 'Puppy Spa Bath', source: 'Owner' },
+    ],
+    highlights: ['Cage-Free Salon', 'One-to-One Care', 'Organic Shampoos', 'Canine First-Aid'],
+    defaultPrice: '$$ · Per Breed',
+    reviewers: ['Claire B.', 'Tom W.', 'Sophie H.'],
+  },
+  {
+    keywords: /salon|spa|aesthetic|beauty|skin|hair|barber|blade|bridal/i,
     photos: [
       { url: 'https://images.unsplash.com/photo-1560066984-138dadb4c035?auto=format&fit=crop&w=900&q=80', caption: 'Studio Interior', source: 'Owner' },
       { url: 'https://images.unsplash.com/photo-1522337360788-8b13dee7a37e?auto=format&fit=crop&w=900&q=80', caption: 'Styling & Treatments', source: 'Owner' },
@@ -100,6 +112,42 @@ const CATEGORY_PHOTO_SETS: PhotoSet[] = [
     highlights: ['By Appointment', 'Walk-ins Welcome', 'Certified Specialists', 'Private Rooms'],
     defaultPrice: '$$ · Premium',
     reviewers: ['Sana B.', 'Emily W.', 'Maham Z.'],
+  },
+  {
+    keywords: /electric|plumb|boiler|heating|window\s*clean|hvac|solar|ev\s*charger/i,
+    photos: [
+      { url: 'https://images.unsplash.com/photo-1621905251189-08b45d6a269e?auto=format&fit=crop&w=900&q=80', caption: 'Certified Panel & Testing', source: 'Owner' },
+      { url: 'https://images.unsplash.com/photo-1593941707882-a5bba14938c7?auto=format&fit=crop&w=900&q=80', caption: 'Home EV Charger Install', source: 'Owner' },
+      { url: 'https://images.unsplash.com/photo-1581092918056-0c4c3acd3789?auto=format&fit=crop&w=900&q=80', caption: 'Precision Engineering', source: 'Google Maps' },
+      { url: 'https://images.unsplash.com/photo-1504328345606-18bbc8c9d7d1?auto=format&fit=crop&w=900&q=80', caption: 'On-Site Inspection', source: 'Customer' },
+    ],
+    highlights: ['Fully Certified', 'Upfront Fixed Quotes', '5-Year Warranty', '24/7 Emergency'],
+    defaultPrice: '$$ · Fixed Quotes',
+    reviewers: ['Oliver P.', 'Hannah M.', 'David K.'],
+  },
+  {
+    keywords: /law\b|legal|attorney|chambers|advocate|tax\s*associates/i,
+    photos: [
+      { url: 'https://images.unsplash.com/photo-1589829545856-d10d557cf95f?auto=format&fit=crop&w=900&q=80', caption: 'Legal Chambers & Counsel', source: 'Owner' },
+      { url: 'https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=900&q=80', caption: 'Client Conference Room', source: 'Google Maps' },
+      { url: 'https://images.unsplash.com/photo-1450101499163-c8848c66ca85?auto=format&fit=crop&w=900&q=80', caption: 'Corporate Documentation', source: 'Owner' },
+      { url: 'https://images.unsplash.com/photo-1521791136064-7986c2920216?auto=format&fit=crop&w=900&q=80', caption: 'Confidential Advisory', source: 'Customer' },
+    ],
+    highlights: ['Licensed Advocates', 'Strict Confidentiality', 'Corporate & Tax Law', 'By Appointment'],
+    defaultPrice: '$$$ · Fixed Retainers',
+    reviewers: ['Salman R.', 'Farah T.', 'Kamran A.'],
+  },
+  {
+    keywords: /boutique|thread|pret|clothing|fashion|apparel/i,
+    photos: [
+      { url: 'https://images.unsplash.com/photo-1441986300917-64674bd600d8?auto=format&fit=crop&w=900&q=80', caption: 'Boutique Showroom', source: 'Owner' },
+      { url: 'https://images.unsplash.com/photo-1490481651871-ab68de25d43d?auto=format&fit=crop&w=900&q=80', caption: 'Seasonal Ready-to-Wear', source: 'Owner' },
+      { url: 'https://images.unsplash.com/photo-1445205170230-053b83016050?auto=format&fit=crop&w=900&q=80', caption: 'Tailored Collection', source: 'Google Maps' },
+      { url: 'https://images.unsplash.com/photo-1558769132-cb1aea458c5e?auto=format&fit=crop&w=900&q=80', caption: 'Custom Fittings', source: 'Customer' },
+    ],
+    highlights: ['Ready-to-Wear', 'Custom Tailoring', 'Nationwide COD', 'Pure Fabrics'],
+    defaultPrice: '$$ · Seasonal Edit',
+    reviewers: ['Maham Z.', 'Amina S.', 'Sana H.'],
   },
   {
     keywords: /gym|fitness|pilates|crossfit|workout|training/i,

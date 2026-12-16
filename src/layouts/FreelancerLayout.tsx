@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useCallback, useState } from 'react';
 import { NavLink, Outlet, useNavigate, useLocation } from 'react-router-dom';
 import {
   LayoutDashboard, Compass, BookmarkCheck, Globe,
@@ -11,6 +11,7 @@ import { useAuth } from '../hooks/useAuth.tsx';
 import { useDb } from '../services/mockDb.ts';
 import { notificationService } from '../services/marketplaceServices.ts';
 import { Avatar } from '../components/ui/index.tsx';
+import { LayoutSidebarProvider } from '../hooks/useLayoutSidebar.tsx';
 
 export const FreelancerLayout: React.FC = () => {
   const { session, logout } = useAuth();
@@ -19,6 +20,12 @@ export const FreelancerLayout: React.FC = () => {
   const location = useLocation();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [notifOpen, setNotifOpen] = useState(false);
+  const [immersiveCount, setImmersiveCount] = useState(0);
+  const isImmersive = immersiveCount > 0;
+  const enterImmersive = useCallback(() => {
+    setImmersiveCount((c) => c + 1);
+    return () => setImmersiveCount((c) => Math.max(0, c - 1));
+  }, []);
 
   const fpId = session?.freelancerProfile?.id;
   const unreadNotifs = session ? db.notifications.filter((n) => n.userId === session.user.id && !n.read) : [];
@@ -92,7 +99,7 @@ export const FreelancerLayout: React.FC = () => {
             <p className="text-[10px] text-[var(--gs-text-muted)]">Freelancer Portal</p>
           </div>
         </button>
-        <button onClick={() => setMobileOpen(false)} className="lg:hidden p-1 text-[var(--gs-text-muted)] hover:text-[var(--gs-text-heading)] cursor-pointer">
+        <button onClick={() => setMobileOpen(false)} className={`${mobileOpen ? 'inline-flex' : 'lg:hidden'} p-1 text-[var(--gs-text-muted)] hover:text-[var(--gs-text-heading)] cursor-pointer`} aria-label="Close menu">
           <X className="w-5 h-5" />
         </button>
       </div>
@@ -168,26 +175,28 @@ export const FreelancerLayout: React.FC = () => {
   );
 
   return (
-    <div className="h-screen overflow-hidden gs-shell flex relative">
-      <ThemeBackgroundSpheres />
-      <aside className="hidden lg:flex w-60 shrink-0 h-screen p-3 pr-0 z-20">{sidebar}</aside>
-      {mobileOpen && (
-        <div className="fixed inset-0 z-50 lg:hidden flex">
-          <div className="fixed inset-0 bg-black/60" onClick={() => setMobileOpen(false)} />
-          <div className="relative w-64 max-w-[85vw] h-full p-2 z-10">{sidebar}</div>
-        </div>
-      )}
+    <LayoutSidebarProvider
+      drawerOpen={mobileOpen}
+      setDrawerOpen={setMobileOpen}
+      isImmersive={isImmersive}
+      enterImmersive={enterImmersive}
+    >
+      <div className="h-screen overflow-hidden gs-shell flex relative">
+        <ThemeBackgroundSpheres />
+        {!isImmersive && (
+          <aside className="hidden lg:flex w-60 shrink-0 h-screen p-3 pr-0 relative z-10">{sidebar}</aside>
+        )}
 
-      <div className="flex-1 flex flex-col min-w-0 h-screen overflow-hidden relative z-10">
-        <header className="h-14 lg:h-[72px] shrink-0 px-4 sm:px-6 border-b border-[var(--gs-divider)] bg-[var(--gs-surface-header)] flex items-center justify-between z-30">
-          <div className="flex items-center gap-3 min-w-0">
-            <button
-              onClick={() => setMobileOpen(true)}
-              className="lg:hidden p-2 rounded-xl gs-surface-inner border border-[var(--gs-border)] text-[var(--gs-text-primary)] cursor-pointer"
-              aria-label="Open menu"
-            >
-              <Menu className="w-4 h-4" />
-            </button>
+        <div className="flex-1 flex flex-col min-w-0 h-screen overflow-hidden relative z-20">
+          <header className="h-14 lg:h-[72px] shrink-0 px-4 sm:px-6 border-b border-[var(--gs-divider)] bg-[var(--gs-surface-header)] flex items-center justify-between z-30">
+            <div className="flex items-center gap-3 min-w-0">
+              <button
+                onClick={() => setMobileOpen(true)}
+                className={`${isImmersive ? '' : 'lg:hidden'} p-2 rounded-xl gs-surface-inner border border-[var(--gs-border)] text-[var(--gs-text-primary)] cursor-pointer`}
+                aria-label="Open menu"
+              >
+                <Menu className="w-4 h-4" />
+              </button>
             <h1 className="text-sm sm:text-base font-bold text-[var(--gs-text-heading)] truncate">{pageTitle}</h1>
           </div>
           <div className="flex items-center gap-2">
@@ -298,7 +307,15 @@ export const FreelancerLayout: React.FC = () => {
             );
           })}
         </nav>
+        </div>
+
+        {mobileOpen && (
+          <div className="fixed inset-0 z-[70] flex">
+            <div className="fixed inset-0 bg-black/60 backdrop-blur-[2px]" onClick={() => setMobileOpen(false)} />
+            <div className="relative w-64 max-w-[85vw] h-full p-2 z-10">{sidebar}</div>
+          </div>
+        )}
       </div>
-    </div>
+    </LayoutSidebarProvider>
   );
 };
