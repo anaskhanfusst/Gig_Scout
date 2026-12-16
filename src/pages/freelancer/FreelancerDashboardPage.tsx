@@ -48,7 +48,7 @@ export const FreelancerDashboardPage: React.FC = () => {
       {/* Type A — External Business Leads CRM */}
       <section className="space-y-3">
         <div className="flex items-center justify-between">
-          <h3 className="text-xs font-mono uppercase tracking-wider text-[#9E9084]">Type A · External Business Leads</h3>
+          <h3 className="text-xs font-mono font-semibold uppercase tracking-wider gs-section-label">Type A · External Business Leads</h3>
           <Badge tone="neutral">No registration needed</Badge>
         </div>
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
@@ -57,21 +57,21 @@ export const FreelancerDashboardPage: React.FC = () => {
           <StatCard label="Demos Built" value={demos.length} sub={`${published.length} published`} onClick={() => navigate('/f/studio')} />
           <StatCard label="Pitches Sent" value={sentEmails.length} onClick={() => navigate('/f/leads')} />
           <StatCard label="Replied" value={interested.length} onClick={() => navigate('/f/leads')} />
-          <StatCard label="Converted" value={converted.length} onClick={() => navigate('/f/clients')} />
+          <StatCard highlight label="Converted" value={converted.length} onClick={() => navigate('/f/clients')} />
         </div>
       </section>
 
       {/* Type B — Marketplace & Earnings */}
       <section className="space-y-3">
         <div className="flex items-center justify-between">
-          <h3 className="text-xs font-mono uppercase tracking-wider text-[#9E9084]">Type B · Platform Customers & Business</h3>
-          {profileView && <Badge tone="info">Rank Score: {profileView.rankScore}</Badge>}
+          <h3 className="text-xs font-mono font-semibold uppercase tracking-wider gs-section-label">Type B · Platform Customers & Business</h3>
+          {profileView && <Badge tone="accent">Rank Score: {profileView.rankScore}</Badge>}
         </div>
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
           <StatCard label="Open Requests" value={openReqs.length} sub="Marketplace inbox" onClick={() => navigate('/f/marketplace')} />
           <StatCard label="Active Projects" value={activeProjects.length} sub={`${completedProjects.length} completed`} onClick={() => navigate('/f/projects')} />
           <StatCard label="Total Revenue" value={formatMoney(earnings.totalPaid, 'PKR')} sub="Paid invoices & milestones" onClick={() => navigate('/f/earnings')} />
-          <StatCard label="Pending Payments" value={formatMoney(earnings.totalPending, 'PKR')} onClick={() => navigate('/f/earnings')} />
+          <StatCard highlight label="Pending Payments" value={formatMoney(earnings.totalPending, 'PKR')} onClick={() => navigate('/f/earnings')} />
         </div>
       </section>
 
@@ -107,7 +107,7 @@ export const FreelancerDashboardPage: React.FC = () => {
                     <Badge tone={business.hasWebsite && meta.websiteStatus !== 'NONE' ? 'success' : 'warning'}>
                       {business.hasWebsite && meta.websiteStatus !== 'NONE' ? 'Has Website' : 'No Website'}
                     </Badge>
-                    <span className="text-xs font-mono font-bold text-[#E07A5F]">{computedScore}</span>
+                    <span className="text-[11px] font-mono font-bold px-2.5 py-0.5 rounded-full gs-pill-accent">{computedScore}</span>
                     <button onClick={() => navigate(`/f/studio/${business.id}`)} className="p-1.5 rounded-lg hover:bg-[#2B241D] text-[#C4B5A5] cursor-pointer" title="Open in Studio">
                       <Globe className="w-3.5 h-3.5" />
                     </button>
@@ -141,7 +141,7 @@ export const FreelancerDashboardPage: React.FC = () => {
                 >
                   <div className="flex items-center justify-between gap-2">
                     <span className="text-xs font-semibold truncate">{r.title}</span>
-                    <Badge tone={r.visibility === 'INVITED' ? 'accent' : 'info'}>{r.visibility}</Badge>
+                    <Badge tone="accent">{r.visibility}</Badge>
                   </div>
                   <div className="text-[11px] text-[#8C7F73] mt-1">
                     {formatMoney(r.budgetMin, r.currency)} – {formatMoney(r.budgetMax, r.currency)} · Due {r.deadline}

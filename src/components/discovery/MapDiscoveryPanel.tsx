@@ -23,6 +23,7 @@ import {
   type LatLng,
 } from '../../services/leadService.ts';
 import { Badge } from '../ui/index.tsx';
+import { useTheme } from '../../hooks/useTheme.tsx';
 
 type MapSelectionMode = 'RADIUS' | 'TWO_POINT';
 type TwoPointShape = 'CORRIDOR' | 'BOX';
@@ -125,9 +126,14 @@ export const MapDiscoveryPanel: React.FC<MapDiscoveryPanelProps> = ({
   const overlayLayerRef = useRef<L.LayerGroup | null>(null);
   const businessLayerRef = useRef<L.LayerGroup | null>(null);
 
+  const { isDark } = useTheme();
   const [mapMode, setMapMode] = useState<MapSelectionMode>('RADIUS');
   const [twoPointShape, setTwoPointShape] = useState<TwoPointShape>('CORRIDOR');
-  const [tileTheme, setTileTheme] = useState<'dark' | 'street'>('dark');
+  const [tileTheme, setTileTheme] = useState<'dark' | 'street'>(() => (isDark ? 'dark' : 'street'));
+
+  useEffect(() => {
+    setTileTheme(isDark ? 'dark' : 'street');
+  }, [isDark]);
   const [selectedPresetId, setSelectedPresetId] = useState<string>('lhr-dha');
   const [category, setCategory] = useState<string>(initialCategory);
 

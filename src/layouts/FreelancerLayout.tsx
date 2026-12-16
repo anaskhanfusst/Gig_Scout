@@ -6,6 +6,7 @@ import {
   Menu, X, Bell, ExternalLink,
 } from 'lucide-react';
 import { BrandLogoBadge } from '../components/BrandLogo.tsx';
+import { ThemeBackgroundSpheres, ThemeSwitcher } from '../components/ThemeShell.tsx';
 import { useAuth } from '../hooks/useAuth.tsx';
 import { useDb } from '../services/mockDb.ts';
 import { notificationService } from '../services/marketplaceServices.ts';
@@ -79,28 +80,28 @@ export const FreelancerLayout: React.FC = () => {
   })();
 
   const sidebar = (
-    <div className="flex flex-col h-full bg-[#14110E] text-[#F4EBD9]">
-      <div className="p-5 flex items-center justify-between border-b border-[#241E19]">
+    <div className="flex flex-col h-full gs-surface overflow-hidden">
+      <div className="p-4 flex items-center justify-between border-b border-[var(--gs-divider)]">
         <button onClick={() => navigate('/f')} className="flex items-center gap-2.5 text-left cursor-pointer">
           <BrandLogoBadge size="md" />
           <div>
             <div className="flex items-center gap-1.5">
-              <span className="font-semibold text-sm">Gig Scout</span>
-              <span className="text-[9px] font-mono uppercase px-1.5 py-0.5 rounded bg-[#2B231D] text-[#E07A5F]">Pro</span>
+              <span className="font-bold text-sm text-[var(--gs-text-heading)]">Gig Scout</span>
+              <span className="text-[9px] font-mono uppercase px-1.5 py-0.5 rounded-full gs-pill-accent font-semibold">Pro</span>
             </div>
-            <p className="text-[10px] text-[#8C7F73]">Freelancer Portal</p>
+            <p className="text-[10px] text-[var(--gs-text-muted)]">Freelancer Portal</p>
           </div>
         </button>
-        <button onClick={() => setMobileOpen(false)} className="lg:hidden p-1 text-[#8C7F73] hover:text-[#F4EBD9] cursor-pointer">
+        <button onClick={() => setMobileOpen(false)} className="lg:hidden p-1 text-[var(--gs-text-muted)] hover:text-[var(--gs-text-heading)] cursor-pointer">
           <X className="w-5 h-5" />
         </button>
       </div>
 
-      <nav className="flex-1 overflow-y-auto px-3 py-4 space-y-5">
+      <nav className="flex-1 overflow-y-auto px-3 py-4 space-y-4">
         {sections.map((sec) => (
           <div key={sec.label}>
-            <div className="px-3 mb-1.5 text-[10px] font-mono uppercase tracking-wider text-[#6F6358]">{sec.label}</div>
-            <div className="space-y-0.5">
+            <div className="px-2.5 mb-1.5 text-[10px] font-mono font-semibold uppercase tracking-wider gs-section-label">{sec.label}</div>
+            <div className="space-y-1.5">
               {sec.items.map((item) => {
                 const Icon = item.icon;
                 return (
@@ -111,10 +112,10 @@ export const FreelancerLayout: React.FC = () => {
                     onClick={() => setMobileOpen(false)}
                     className={({ isActive }) => {
                       const on = item.match ? item.match(location.pathname) : isActive;
-                      return `flex items-center justify-between px-3 py-2 rounded-lg text-xs font-medium transition-colors ${
+                      return `flex items-center justify-between px-3 py-2 rounded-xl text-xs font-medium transition-colors ${
                         on
-                          ? 'bg-[#29221C] text-[#F4EBD9] font-semibold'
-                          : 'text-[#9E9084] hover:text-[#F4EBD9] hover:bg-[#1E1915]'
+                          ? 'gs-nav-item-active font-semibold'
+                          : 'gs-nav-item'
                       }`;
                     }}
                   >
@@ -123,11 +124,11 @@ export const FreelancerLayout: React.FC = () => {
                       return (
                       <>
                         <span className="flex items-center gap-2.5 min-w-0">
-                          <Icon className={`w-4 h-4 shrink-0 ${on ? 'text-[#E07A5F]' : 'text-[#84786E]'}`} />
+                          <Icon className={`w-4 h-4 shrink-0 ${on ? 'text-white' : 'text-[var(--gs-text-secondary)]'}`} />
                           <span className="truncate">{item.label}</span>
                         </span>
                         {item.badge !== undefined && (
-                          <span className="text-[10px] font-mono px-1.5 py-0.5 rounded-full bg-[#E07A5F] text-[#14110E] font-bold">
+                          <span className={`text-[10px] font-mono px-1.5 py-0.5 rounded-full font-bold ${on ? 'bg-white/20 text-white' : 'text-[var(--gs-text-secondary)]'}`}>
                             {item.badge}
                           </span>
                         )}
@@ -142,20 +143,20 @@ export const FreelancerLayout: React.FC = () => {
         ))}
       </nav>
 
-      <div className="p-3 border-t border-[#241E19]">
+      <div className="p-3 border-t border-[var(--gs-divider)]">
         {session && (
-          <div className="flex items-center gap-2.5 p-2 rounded-xl bg-[#1A1612] border border-[#2B241D]">
+          <div className="flex items-center gap-2.5 p-2 rounded-xl gs-surface-inner">
             <Avatar name={session.user.name} color={session.user.avatarColor} size="sm" />
             <div className="min-w-0 flex-1">
-              <div className="text-xs font-semibold truncate">{session.user.name}</div>
-              <div className="text-[10px] text-[#8C7F73] truncate">{session.user.email}</div>
+              <div className="text-xs font-semibold truncate text-[var(--gs-text-heading)]">{session.user.name}</div>
+              <div className="text-[10px] text-[var(--gs-text-muted)] truncate">{session.user.email}</div>
             </div>
             <button
               onClick={() => {
                 logout();
                 navigate('/login');
               }}
-              className="p-1.5 rounded-lg text-[#8C7F73] hover:text-red-300 cursor-pointer"
+              className="p-1.5 rounded-lg text-[var(--gs-text-muted)] hover:text-red-500 cursor-pointer"
               title="Log out"
             >
               <LogOut className="w-4 h-4" />
@@ -167,34 +168,36 @@ export const FreelancerLayout: React.FC = () => {
   );
 
   return (
-    <div className="min-h-screen bg-[#12100E] text-[#F4EBD9] flex">
-      <aside className="hidden lg:flex w-60 shrink-0 border-r border-[#26211C] h-screen sticky top-0">{sidebar}</aside>
+    <div className="min-h-screen gs-shell flex relative">
+      <ThemeBackgroundSpheres />
+      <aside className="hidden lg:flex w-60 shrink-0 h-screen sticky top-0 p-3 pr-0 z-20">{sidebar}</aside>
       {mobileOpen && (
         <div className="fixed inset-0 z-50 lg:hidden flex">
-          <div className="fixed inset-0 bg-black/70" onClick={() => setMobileOpen(false)} />
-          <div className="relative w-64 max-w-[85vw] h-full border-r border-[#26211C] z-10">{sidebar}</div>
+          <div className="fixed inset-0 bg-black/60" onClick={() => setMobileOpen(false)} />
+          <div className="relative w-64 max-w-[85vw] h-full p-2 z-10">{sidebar}</div>
         </div>
       )}
 
-      <div className="flex-1 flex flex-col min-w-0">
-        <header className="h-14 px-4 sm:px-6 border-b border-[#26211C] bg-[#12100E]/95 backdrop-blur-md flex items-center justify-between sticky top-0 z-30">
+      <div className="flex-1 flex flex-col min-w-0 relative z-10">
+        <header className="h-14 px-4 sm:px-6 border-b border-[var(--gs-divider)] bg-[var(--gs-surface-header)] flex items-center justify-between sticky top-0 z-30">
           <div className="flex items-center gap-3 min-w-0">
             <button
               onClick={() => setMobileOpen(true)}
-              className="lg:hidden p-2 rounded-lg bg-[#1F1915] border border-[#2B241D] text-[#C4B5A5] cursor-pointer"
+              className="lg:hidden p-2 rounded-xl gs-surface-inner border border-[var(--gs-border)] text-[var(--gs-text-primary)] cursor-pointer"
               aria-label="Open menu"
             >
               <Menu className="w-4 h-4" />
             </button>
-            <h1 className="text-sm sm:text-base font-semibold truncate">{pageTitle}</h1>
+            <h1 className="text-sm sm:text-base font-bold text-[var(--gs-text-heading)] truncate">{pageTitle}</h1>
           </div>
           <div className="flex items-center gap-2">
+            <ThemeSwitcher />
             {session?.freelancerProfile && (
               <button
                 onClick={() => navigate(`/dev/${session.freelancerProfile!.username}`)}
-                className="hidden sm:flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-[#1F1915] border border-[#2B241D] text-[11px] text-[#C4B5A5] hover:text-[#F4EBD9] cursor-pointer"
+                className="hidden sm:flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl gs-surface-inner border border-[var(--gs-border)] text-[11px] font-medium text-[var(--gs-text-primary)] hover:bg-[var(--gs-surface-hover)] cursor-pointer"
               >
-                <ExternalLink className="w-3.5 h-3.5 text-[#E07A5F]" /> Public Profile
+                <ExternalLink className="w-3.5 h-3.5 text-[var(--gs-accent)]" /> Public Profile
               </button>
             )}
             <div className="relative">
@@ -203,21 +206,21 @@ export const FreelancerLayout: React.FC = () => {
                   setNotifOpen((v) => !v);
                   if (!notifOpen && session) notificationService.markAllRead(session.user.id);
                 }}
-                className="relative p-2 rounded-lg bg-[#1F1915] border border-[#2B241D] text-[#C4B5A5] hover:text-[#F4EBD9] cursor-pointer"
+                className="relative p-2 rounded-xl gs-surface-inner border border-[var(--gs-border)] text-[var(--gs-text-primary)] hover:bg-[var(--gs-surface-hover)] cursor-pointer"
                 aria-label="Notifications"
               >
                 <Bell className="w-4 h-4" />
                 {unreadNotifs.length > 0 && (
-                  <span className="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-[#E07A5F] text-[#12100E] text-[9px] font-bold flex items-center justify-center">
+                  <span className="absolute -top-1 -right-1 w-4 h-4 rounded-full gs-pill-accent text-[9px] font-bold flex items-center justify-center">
                     {unreadNotifs.length}
                   </span>
                 )}
               </button>
               {notifOpen && (
-                <div className="absolute right-0 mt-2 w-80 max-w-[90vw] rounded-xl bg-[#181512] border border-[#332A22] shadow-2xl p-3 z-50">
-                  <div className="text-xs font-semibold mb-2">Notifications</div>
+                <div className="absolute right-0 mt-2 w-80 max-w-[90vw] rounded-2xl gs-surface-solid shadow-xl p-3 z-50">
+                  <div className="text-xs font-semibold mb-2 text-[var(--gs-text-heading)]">Notifications</div>
                   {myNotifs.length === 0 ? (
-                    <div className="text-xs text-[#8C7F73] py-4 text-center">No notifications yet.</div>
+                    <div className="text-xs text-[var(--gs-text-muted)] py-4 text-center">No notifications yet.</div>
                   ) : (
                     <div className="space-y-1.5 max-h-64 overflow-y-auto">
                       {myNotifs.map((n) => (
@@ -227,7 +230,7 @@ export const FreelancerLayout: React.FC = () => {
                             setNotifOpen(false);
                             if (n.link) navigate(n.link);
                           }}
-                          className="w-full text-left p-2 rounded-lg bg-[#201B16] hover:bg-[#2A221C] text-xs text-[#E5D7C3] cursor-pointer"
+                          className="w-full text-left p-2.5 rounded-xl gs-surface-inner hover:bg-[var(--gs-surface-hover)] text-xs text-[var(--gs-text-primary)] cursor-pointer"
                         >
                           {n.text}
                         </button>

@@ -435,14 +435,14 @@ export const MyLeadsHub: React.FC = () => {
                 onClick={() => setStageFilter(pill.key)}
                 className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium transition-all cursor-pointer border ${
                   active
-                    ? 'bg-[#E07A5F] text-[#12100E] border-[#E07A5F] font-bold'
-                    : 'bg-[#181512] text-[#C4B5A5] border-[#2B241D] hover:border-[#3D3328] hover:text-[#F4EBD9]'
+                    ? 'gs-nav-item-active border-transparent font-bold'
+                    : 'gs-nav-item border-[var(--gs-border)]'
                 }`}
               >
                 <span>{pill.label}</span>
                 <span
                   className={`font-mono text-[10px] px-1.5 py-0.5 rounded-full ${
-                    active ? 'bg-[#12100E]/20 text-[#12100E]' : 'bg-[#241E19] text-[#9E9084]'
+                    active ? 'bg-white/20 text-white' : 'bg-[var(--gs-surface-solid)] text-[var(--gs-text-secondary)]'
                   }`}
                 >
                   {count}
@@ -828,6 +828,7 @@ export const MyLeadsHub: React.FC = () => {
                       {/* Embedded Live Website Renderer */}
                       <div className="rounded-xl bg-[#0D0B09] border border-[#2B241D] p-3 flex justify-center overflow-auto max-h-[560px]">
                         <div
+                          data-gs-preserve-theme="true"
                           className={`bg-white text-[#1A1A1A] rounded-xl overflow-hidden shadow-2xl border border-[#2B241D] transition-all ${
                             previewDevice === 'mobile' ? 'w-[375px]' : 'w-full'
                           }`}

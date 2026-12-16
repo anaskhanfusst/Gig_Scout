@@ -48,8 +48,8 @@ export const BrandLogoBadge: React.FC<BrandLogoBadgeProps> = ({
       : 'w-8 h-8 rounded-lg p-1';
 
   const surface = light
-    ? 'bg-[#FFF5F0] border border-[#E07A5F]/25 shadow-sm'
-    : 'bg-[#1F1915] border border-[#332A22] shadow-md shadow-black/30';
+    ? 'bg-[#F3F2F0] border border-white shadow-xs'
+    : 'bg-[var(--gs-surface-inner)] border border-[var(--gs-border)]';
 
   return (
     <span

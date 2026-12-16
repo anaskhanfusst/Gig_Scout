@@ -212,14 +212,14 @@ export const DiscoverBusinessesPage: React.FC = () => {
     <div className="p-4 sm:p-6 max-w-7xl mx-auto space-y-5">
       {/* Discovery Mode Switcher */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div className="inline-flex flex-wrap items-center gap-1.5 p-1 rounded-2xl bg-[#181512] border border-[#2B241D]">
+        <div className="inline-flex flex-wrap items-center gap-1.5 p-1 rounded-2xl gs-surface">
           <button
             type="button"
             onClick={() => setDiscoveryMode('FILTER')}
             className={`flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
               discoveryMode === 'FILTER'
-                ? 'bg-[#E07A5F] text-[#12100E] shadow-sm'
-                : 'text-[#9E9084] hover:text-[#F4EBD9]'
+                ? 'gs-nav-item-active'
+                : 'gs-nav-item'
             }`}
           >
             <SlidersHorizontal className="w-3.5 h-3.5" />
@@ -230,8 +230,8 @@ export const DiscoverBusinessesPage: React.FC = () => {
             onClick={() => setDiscoveryMode('MAP')}
             className={`flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
               discoveryMode === 'MAP'
-                ? 'bg-[#E07A5F] text-[#12100E] shadow-sm'
-                : 'text-[#9E9084] hover:text-[#F4EBD9]'
+                ? 'gs-nav-item-active'
+                : 'gs-nav-item'
             }`}
           >
             <MapIcon className="w-3.5 h-3.5" />
@@ -242,11 +242,11 @@ export const DiscoverBusinessesPage: React.FC = () => {
             onClick={() => setDiscoveryMode('AI_CHAT')}
             className={`flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
               discoveryMode === 'AI_CHAT'
-                ? 'bg-[#E07A5F] text-[#12100E] shadow-sm'
-                : 'text-[#9E9084] hover:text-[#F4EBD9]'
+                ? 'gs-nav-item-active'
+                : 'gs-nav-item'
             }`}
           >
-            <BrandLogo className="w-4 h-4" tone={discoveryMode === 'AI_CHAT' ? 'dark' : 'brand'} />
+            <BrandLogo className="w-4 h-4" tone={discoveryMode === 'AI_CHAT' ? 'light' : 'brand'} />
             AI Lead Finder Chat
           </button>
         </div>

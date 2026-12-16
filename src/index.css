@@ -1,5 +1,6 @@
 @import "tailwindcss";
-@custom-variant dark (&:where(.dark, .dark *));
+@import "./styles/theme.css";
+@custom-variant dark (&:where(.dark, .dark *, [data-theme="dark"], [data-theme="dark"] *));
 
 @layer base {
   :root {
@@ -8,51 +9,52 @@
     --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
   }
 
+  html,
   body {
     font-family: var(--font-sans);
-    background-color: #12100E;
-    color: #F4EBD9;
+    background-color: var(--gs-bg);
+    color: var(--gs-text-primary);
     overflow-x: hidden;
   }
 }
 
-/* Custom subtle scrollbar */
+/* Custom subtle scrollbar synced with active theme */
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
 }
 ::-webkit-scrollbar-track {
-  background: rgba(24, 21, 18, 0.5);
+  background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: rgba(224, 122, 95, 0.25);
+  background: var(--gs-accent-border);
   border-radius: 9999px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(224, 122, 95, 0.5);
+  background: var(--gs-accent);
 }
 
-/* Dark theme Leaflet controls */
+/* Theme-aware Leaflet controls */
 .leaflet-container {
-  background: #12100E;
+  background: var(--gs-surface-solid);
   font-family: var(--font-sans);
 }
 .leaflet-control-zoom a {
-  background-color: #181512 !important;
-  color: #F4EBD9 !important;
-  border-color: #2B241D !important;
+  background-color: var(--gs-surface-solid) !important;
+  color: var(--gs-text-primary) !important;
+  border-color: var(--gs-border) !important;
 }
 .leaflet-control-zoom a:hover {
-  background-color: #29221C !important;
-  color: #E07A5F !important;
+  background-color: var(--gs-surface-hover) !important;
+  color: var(--gs-accent) !important;
 }
 .leaflet-control-attribution {
-  background: rgba(18, 16, 14, 0.78) !important;
-  color: #8C7F73 !important;
+  background: var(--gs-surface) !important;
+  color: var(--gs-text-muted) !important;
   font-size: 10px !important;
 }
 .leaflet-control-attribution a {
-  color: #C4B5A5 !important;
+  color: var(--gs-text-secondary) !important;
 }
 .gs-map-pin {
   background: transparent;

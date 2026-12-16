@@ -11,38 +11,41 @@ import { useDb } from '../../services/mockDb.ts';
 import { LiveWebsiteRenderer } from '../../components/LiveWebsiteRenderer.tsx';
 import { Avatar, Badge, RatingStars, formatMoney } from '../../components/ui/index.tsx';
 import { BrandLogoBadge } from '../../components/BrandLogo.tsx';
+import { ThemeBackgroundSpheres, ThemeSwitcher } from '../../components/ThemeShell.tsx';
 
 export const LandingPage: React.FC = () => {
   const { session } = useAuth();
   const navigate = useNavigate();
 
   return (
-    <div className="min-h-screen bg-[#12100E] text-[#F4EBD9] flex flex-col">
-      <header className="border-b border-[#26211C]">
+    <div className="min-h-screen gs-shell flex flex-col relative">
+      <ThemeBackgroundSpheres />
+      <header className="border-b border-[var(--gs-divider)] bg-[var(--gs-surface-header)] relative z-20">
         <div className="max-w-6xl mx-auto px-5 h-16 flex items-center justify-between">
           <div className="flex items-center gap-2.5">
             <BrandLogoBadge size="md" />
-            <span className="font-semibold tracking-tight">Gig Scout</span>
+            <span className="font-bold tracking-tight text-[var(--gs-text-heading)]">Gig Scout</span>
           </div>
           <div className="flex items-center gap-2.5">
+            <ThemeSwitcher />
             {session ? (
               <button
                 onClick={() => navigate(authService.homePathForRole(session.user.role))}
-                className="px-4 py-2 rounded-lg bg-[#E07A5F] text-[#12100E] text-xs font-bold cursor-pointer"
+                className="px-4 py-2 rounded-xl bg-[#E07A5F] text-white text-xs font-bold cursor-pointer"
               >
                 Open My Portal
               </button>
             ) : (
               <>
-                <Link to="/login" className="px-3.5 py-2 text-xs text-[#C4B5A5] hover:text-[#F4EBD9]">Log in</Link>
-                <Link to="/register" className="px-4 py-2 rounded-lg bg-[#E07A5F] text-[#12100E] text-xs font-bold">Get started</Link>
+                <Link to="/login" className="px-3.5 py-2 text-xs font-medium text-[var(--gs-text-secondary)] hover:text-[var(--gs-text-heading)]">Log in</Link>
+                <Link to="/register" className="px-4 py-2 rounded-xl bg-[#E07A5F] text-white text-xs font-bold">Get started</Link>
               </>
             )}
           </div>
         </div>
       </header>
 
-      <section className="flex-1 max-w-6xl mx-auto px-5 py-16 sm:py-24 flex flex-col items-center text-center">
+      <section className="flex-1 max-w-6xl mx-auto px-5 py-16 sm:py-24 flex flex-col items-center text-center relative z-10">
         <Badge tone="accent">Frontend Prototype · Connected Mock Data</Badge>
         <h1 className="mt-6 text-4xl sm:text-6xl font-serif font-bold tracking-tight max-w-3xl leading-[1.1]">
           Where web developers win clients — and businesses hire with confidence.
@@ -112,8 +115,10 @@ export const LoginPage: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-[#12100E] text-[#F4EBD9] flex items-center justify-center p-4">
-      <div className="w-full max-w-md space-y-5">
+    <div className="min-h-screen gs-shell flex items-center justify-center p-4 relative">
+      <ThemeBackgroundSpheres />
+      <div className="fixed top-4 right-4 z-20"><ThemeSwitcher /></div>
+      <div className="w-full max-w-md space-y-5 relative z-10">
         <div className="text-center">
           <Link to="/" className="inline-flex items-center gap-2 mb-4">
             <BrandLogoBadge size="lg" />
@@ -207,8 +212,10 @@ export const RegisterPage: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-[#12100E] text-[#F4EBD9] flex items-center justify-center p-4">
-      <div className="w-full max-w-md space-y-5">
+    <div className="min-h-screen gs-shell flex items-center justify-center p-4 relative">
+      <ThemeBackgroundSpheres />
+      <div className="fixed top-4 right-4 z-20"><ThemeSwitcher /></div>
+      <div className="w-full max-w-md space-y-5 relative z-10">
         <div className="text-center">
           <Link to="/" className="inline-flex items-center gap-2 mb-4">
             <BrandLogoBadge size="lg" />
@@ -263,8 +270,10 @@ export const AccessDeniedPage: React.FC = () => {
   const home = session ? authService.homePathForRole(session.user.role) : '/login';
 
   return (
-    <div className="min-h-screen bg-[#12100E] text-[#F4EBD9] flex items-center justify-center p-4">
-      <div className="max-w-md text-center space-y-4 p-8 rounded-2xl bg-[#181512] border border-[#2B241D]">
+    <div className="min-h-screen gs-shell flex items-center justify-center p-4 relative">
+      <ThemeBackgroundSpheres />
+      <div className="fixed top-4 right-4 z-20"><ThemeSwitcher /></div>
+      <div className="max-w-md text-center space-y-4 p-8 rounded-2xl gs-surface relative z-10">
         <ShieldAlert className="w-10 h-10 text-[#E07A5F] mx-auto" />
         <h1 className="text-xl font-bold">Access denied</h1>
         <p className="text-xs text-[#9E9084] leading-relaxed">
@@ -272,8 +281,8 @@ export const AccessDeniedPage: React.FC = () => {
           <strong>{session?.user.role || 'guest'}</strong>. (Frontend role guard simulation.)
         </p>
         <div className="flex justify-center gap-2 pt-2">
-          <Link to={home} className="px-4 py-2 rounded-lg bg-[#E07A5F] text-[#12100E] text-xs font-bold">Go to my portal</Link>
-          <Link to="/" className="px-4 py-2 rounded-lg bg-[#241E19] text-[#F4EBD9] text-xs">Home</Link>
+          <Link to={home} className="px-4 py-2 rounded-lg bg-[#E07A5F] text-white text-xs font-bold">Go to my portal</Link>
+          <Link to="/" className="px-4 py-2 rounded-lg gs-nav-item text-xs font-medium">Home</Link>
         </div>
       </div>
     </div>
@@ -281,11 +290,13 @@ export const AccessDeniedPage: React.FC = () => {
 };
 
 export const NotFoundPage: React.FC = () => (
-  <div className="min-h-screen bg-[#12100E] text-[#F4EBD9] flex items-center justify-center p-4">
-    <div className="max-w-md text-center space-y-3 p-8 rounded-2xl bg-[#181512] border border-[#2B241D]">
+  <div className="min-h-screen gs-shell flex items-center justify-center p-4 relative">
+    <ThemeBackgroundSpheres />
+    <div className="fixed top-4 right-4 z-20"><ThemeSwitcher /></div>
+    <div className="max-w-md text-center space-y-3 p-8 rounded-2xl gs-surface relative z-10">
       <div className="text-4xl font-serif font-bold text-[#E07A5F]">404</div>
       <h1 className="text-lg font-semibold">Page not found</h1>
-      <Link to="/" className="inline-block mt-2 px-4 py-2 rounded-lg bg-[#E07A5F] text-[#12100E] text-xs font-bold">Back to Gig Scout</Link>
+      <Link to="/" className="inline-block mt-2 px-4 py-2 rounded-lg bg-[#E07A5F] text-white text-xs font-bold">Back to Gig Scout</Link>
     </div>
   </div>
 );
@@ -297,21 +308,23 @@ export const DemoPublicPage: React.FC = () => {
 
   if (!found) {
     return (
-      <div className="min-h-screen bg-[#12100E] text-[#F4EBD9] flex items-center justify-center p-4">
-        <div className="max-w-md text-center space-y-3 p-8 rounded-2xl bg-[#181512] border border-[#2B241D]">
+      <div className="min-h-screen gs-shell flex items-center justify-center p-4 relative">
+        <ThemeBackgroundSpheres />
+        <div className="fixed top-4 right-4 z-20"><ThemeSwitcher /></div>
+        <div className="max-w-md text-center space-y-3 p-8 rounded-2xl gs-surface relative z-10">
           <Globe className="w-10 h-10 text-[#8C7F73] mx-auto" />
           <h1 className="text-lg font-semibold">Demo not available</h1>
           <p className="text-xs text-[#9E9084]">
             The demo at <code>/demo/{slug}</code> is unpublished or does not exist.
           </p>
-          <Link to="/" className="inline-block mt-2 px-4 py-2 rounded-lg bg-[#E07A5F] text-[#12100E] text-xs font-bold">Back to Gig Scout</Link>
+          <Link to="/" className="inline-block mt-2 px-4 py-2 rounded-lg bg-[#E07A5F] text-white text-xs font-bold">Back to Gig Scout</Link>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-white">
+    <div className="min-h-screen" data-gs-preserve-theme="true" style={{ backgroundColor: '#FFFFFF' }}>
       <div className="bg-[#12100E] text-[#F4EBD9] px-4 py-2 text-[11px] flex items-center justify-between">
         <span>Demo preview · <strong>{found.website.businessName}</strong> ({found.website.version})</span>
         <Link to="/" className="text-[#E07A5F] hover:underline">Built with Gig Scout</Link>
@@ -328,8 +341,10 @@ export const DevProfilePublicPage: React.FC = () => {
 
   if (!dev) {
     return (
-      <div className="min-h-screen bg-[#FAF6F0] text-[#2B241D] flex items-center justify-center p-4">
-        <div className="max-w-md text-center space-y-3 p-8 rounded-2xl bg-white border border-[#E4DACE]">
+      <div className="min-h-screen gs-shell flex items-center justify-center p-4 relative">
+        <ThemeBackgroundSpheres />
+        <div className="fixed top-4 right-4 z-20"><ThemeSwitcher /></div>
+        <div className="max-w-md text-center space-y-3 p-8 rounded-2xl gs-surface relative z-10">
           <h1 className="text-lg font-semibold">Developer profile not found</h1>
           <Link to="/" className="inline-block px-4 py-2 rounded-lg bg-[#E07A5F] text-white text-xs font-bold">Home</Link>
         </div>
@@ -340,17 +355,21 @@ export const DevProfilePublicPage: React.FC = () => {
   const reviews = reviewService.listForFreelancer(dev.profile.id);
 
   return (
-    <div className="min-h-screen bg-[#FAF6F0] text-[#2B241D]">
-      <header className="bg-white border-b border-[#E6DDD0]">
+    <div className="min-h-screen gs-shell relative">
+      <ThemeBackgroundSpheres />
+      <header className="bg-[var(--gs-surface)] border-b border-[var(--gs-border)] relative z-20">
         <div className="max-w-5xl mx-auto px-4 h-14 flex items-center justify-between">
-          <Link to="/" className="font-semibold text-sm flex items-center gap-2">
-            <BrandLogoBadge size="sm" light />
+          <Link to="/" className="font-bold text-sm flex items-center gap-2 text-[var(--gs-text-heading)]">
+            <BrandLogoBadge size="sm" />
             Gig Scout
           </Link>
-          <Link to="/c/developers" className="text-xs font-semibold text-[#C2593F] hover:underline">Browse all developers</Link>
+          <div className="flex items-center gap-3">
+            <ThemeSwitcher />
+            <Link to="/c/developers" className="text-xs font-semibold text-[var(--gs-accent)] hover:underline">Browse all developers</Link>
+          </div>
         </div>
       </header>
-      <div className="max-w-5xl mx-auto px-4 py-8 space-y-6">
+      <div className="max-w-5xl mx-auto px-4 py-8 space-y-6 relative z-10">
         <div className="bg-white border border-[#E4DACE] rounded-2xl p-6 flex flex-col sm:flex-row gap-5 items-start">
           <Avatar name={dev.user.name} color={dev.user.avatarColor} size="lg" />
           <div className="flex-1 space-y-2">

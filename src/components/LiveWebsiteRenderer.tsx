@@ -154,6 +154,7 @@ export const LiveWebsiteRenderer: React.FC<LiveWebsiteRendererProps> = ({
 
   return (
     <div 
+      data-gs-preserve-theme="true"
       className="w-full min-h-full font-sans transition-all duration-200 relative select-text"
       style={{
         backgroundColor: palette.background || '#F9F7F2',

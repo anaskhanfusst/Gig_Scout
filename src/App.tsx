@@ -1,6 +1,7 @@
 import React from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { AuthProvider } from './hooks/useAuth.tsx';
+import { ThemeProvider } from './hooks/useTheme.tsx';
 import { ToastProvider } from './hooks/useToast.tsx';
 import { RequireAuth, RedirectIfAuthed } from './routes/guards.tsx';
 import { DevRoleSwitcher } from './components/ui/index.tsx';
@@ -49,7 +50,9 @@ export default function App() {
     <BrowserRouter>
       <ToastProvider>
         <AuthProvider>
-          <Routes>
+          <ThemeProvider>
+            <div data-gs-app="true" className="min-h-screen gs-shell">
+              <Routes>
             {/* Public */}
             <Route path="/" element={<LandingPage />} />
             <Route path="/login" element={<RedirectIfAuthed><LoginPage /></RedirectIfAuthed>} />
@@ -118,7 +121,9 @@ export default function App() {
             <Route path="*" element={<NotFoundPage />} />
           </Routes>
 
-          <DevRoleSwitcher />
+              <DevRoleSwitcher />
+            </div>
+          </ThemeProvider>
         </AuthProvider>
       </ToastProvider>
     </BrowserRouter>

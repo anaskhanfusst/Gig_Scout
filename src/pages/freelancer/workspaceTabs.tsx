@@ -2,8 +2,8 @@ import React from 'react';
 import { NavLink, useLocation } from 'react-router-dom';
 
 const tabCls = (on: boolean) =>
-  `px-3 py-2 text-xs font-semibold border-b-2 whitespace-nowrap cursor-pointer ${
-    on ? 'border-[#E07A5F] text-[#F4EBD9]' : 'border-transparent text-[#8C7F73] hover:text-[#F4EBD9]'
+  `px-3.5 py-2 rounded-xl text-xs font-semibold whitespace-nowrap cursor-pointer transition-colors ${
+    on ? 'gs-nav-item-active' : 'gs-nav-item'
   }`;
 
 export const BuildWorkspaceTabs: React.FC = () => {

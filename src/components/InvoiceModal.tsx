@@ -53,7 +53,7 @@ export const InvoiceModal: React.FC<InvoiceModalProps> = ({
         </div>
 
         {/* Printable Invoice Paper Canvas */}
-        <div className="p-8 overflow-y-auto space-y-6 text-xs text-[#2B2625] bg-[#FFFDF9]">
+        <div data-gs-preserve-theme="true" className="p-8 overflow-y-auto space-y-6 text-xs text-[#2B2625] bg-[#FFFDF9]">
           {/* Header */}
           <div className="flex justify-between items-start border-b border-[#E6E1D6] pb-6">
             <div>

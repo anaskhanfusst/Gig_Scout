@@ -273,7 +273,7 @@ export const FreelancerStudioPage: React.FC = () => {
           </div>
           <div className="bg-[#0E0C0A] p-3 flex justify-center overflow-auto max-h-[72vh]">
             {previewLib ? (
-              <div className={`w-full ${vpWidth} bg-white rounded-lg overflow-hidden shadow-2xl transition-all`}>
+              <div data-gs-preserve-theme="true" className={`w-full ${vpWidth} bg-white rounded-lg overflow-hidden shadow-2xl transition-all`}>
                 <LiveWebsiteRenderer website={previewLib} />
               </div>
             ) : (

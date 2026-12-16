@@ -1,0 +1,597 @@
+/* ============================================================================
+   GIGSCOUT — CENTRALIZED VISUAL THEME DESIGN TOKENS (LIGHT & DARK)
+   Shared consistently across Freelancer, Customer, Admin & Public portals.
+   ============================================================================ */
+
+:root,
+[data-theme="light"] {
+  /* Core Canvas */
+  --gs-bg: #D6D1CB;
+
+  /* Decorative Background Spheres (exact reference tones, no blur/glow) */
+  --gs-sphere-1: #E9E8E4;
+  --gs-sphere-1-opacity: 0.88;
+  --gs-sphere-2: #E8E1DB;
+  --gs-sphere-2-opacity: 0.85;
+  --gs-sphere-3: #E3E2DD;
+  --gs-sphere-3-opacity: 0.88;
+
+  /* Surfaces & Cards */
+  --gs-surface: rgba(231, 230, 226, 0.88);
+  --gs-surface-solid: #E7E6E2;
+  --gs-surface-inner: #F3F2F0;
+  --gs-surface-hover: #E9E7E3;
+  --gs-surface-input: #F3F2F0;
+  --gs-surface-header: rgba(214, 209, 203, 0.86);
+
+  /* Contrast / Highlighted Cards (Dark cards within Light Mode) */
+  --gs-surface-contrast: #1D1D1B;
+  --gs-surface-contrast-border: #1D1D1B;
+  --gs-surface-contrast-text: #FFFFFF;
+  --gs-surface-contrast-muted: #C8C4BE;
+
+  /* Borders */
+  --gs-border: #FFFFFF;
+  --gs-border-subtle: rgba(255, 255, 255, 0.78);
+  --gs-border-input: #CFCAC3;
+  --gs-divider: rgba(23, 23, 23, 0.08);
+
+  /* Selected & Non-Selected Nav / Control States */
+  --gs-selected-bg: #080808;
+  --gs-selected-text: #FFFFFF;
+  --gs-nav-bg: #F3F2F0;
+  --gs-nav-text: #171717;
+  --gs-nav-hover: #E6E4E0;
+
+  /* Typography */
+  --gs-text-heading: #111110;
+  --gs-text-primary: #171717;
+  --gs-text-secondary: #534F4B;
+  --gs-text-muted: #6F6A65;
+
+  /* Accent (Burnt Orange) */
+  --gs-accent: #B24115;
+  --gs-accent-secondary: #C34A16;
+  --gs-accent-hover: #993711;
+  --gs-accent-text: #FFFFFF;
+  --gs-accent-soft: rgba(178, 65, 21, 0.13);
+  --gs-accent-border: rgba(178, 65, 21, 0.35);
+  --gs-section-label: #B24115;
+
+  /* Status Semantics (restrained to stay cohesive with warm palette) */
+  --gs-success-bg: rgba(22, 101, 52, 0.12);
+  --gs-success-text: #166534;
+  --gs-success-border: rgba(22, 101, 52, 0.28);
+  --gs-warning-bg: rgba(178, 65, 21, 0.12);
+  --gs-warning-text: #9A3412;
+  --gs-warning-border: rgba(178, 65, 21, 0.3);
+  --gs-danger-bg: rgba(185, 28, 28, 0.11);
+  --gs-danger-text: #991B1B;
+  --gs-danger-border: rgba(185, 28, 28, 0.28);
+  --gs-info-bg: rgba(23, 23, 23, 0.08);
+  --gs-info-text: #2B2927;
+  --gs-info-border: rgba(23, 23, 23, 0.16);
+
+  /* Shared Geometry */
+  --gs-radius-card: 18px;
+  --gs-radius-inner: 14px;
+  --gs-radius-pill: 9999px;
+  --gs-border-width: 1px;
+}
+
+[data-theme="dark"] {
+  /* Core Canvas — Deep Rich Black */
+  --gs-bg: #080808;
+
+  /* Decorative Background Spheres — Dark Burnt Orange / Brown */
+  --gs-sphere-1: #773516;
+  --gs-sphere-1-opacity: 0.66;
+  --gs-sphere-2: #5A2B18;
+  --gs-sphere-2-opacity: 0.58;
+  --gs-sphere-3: #6B331B;
+  --gs-sphere-3-opacity: 0.64;
+
+  /* Surfaces & Cards */
+  --gs-surface: rgba(23, 23, 22, 0.86);
+  --gs-surface-solid: #171716;
+  --gs-surface-inner: #222222;
+  --gs-surface-hover: #2C2B29;
+  --gs-surface-input: #1E1E1D;
+  --gs-surface-header: rgba(8, 8, 8, 0.84);
+
+  /* Contrast / Highlighted Cards (Dark Burnt Orange within Dark Mode) */
+  --gs-surface-contrast: rgba(104, 39, 11, 0.58);
+  --gs-surface-contrast-border: #B74717;
+  --gs-surface-contrast-text: #F1EFEC;
+  --gs-surface-contrast-muted: #D5C4B8;
+
+  /* Borders */
+  --gs-border: #55514D;
+  --gs-border-subtle: #3A3734;
+  --gs-border-input: #484440;
+  --gs-divider: rgba(241, 239, 236, 0.08);
+
+  /* Selected & Non-Selected Nav / Control States */
+  --gs-selected-bg: #B74717;
+  --gs-selected-text: #FFFFFF;
+  --gs-nav-bg: #222222;
+  --gs-nav-text: #D0CBC7;
+  --gs-nav-hover: #2E2D2B;
+
+  /* Typography */
+  --gs-text-heading: #F1EFEC;
+  --gs-text-primary: #E7E3DF;
+  --gs-text-secondary: #AAA49F;
+  --gs-text-muted: #8E8883;
+
+  /* Accent (Burnt Orange) */
+  --gs-accent: #B74717;
+  --gs-accent-secondary: #C34A16;
+  --gs-accent-hover: #C34A16;
+  --gs-accent-text: #FFFFFF;
+  --gs-accent-soft: rgba(183, 71, 23, 0.22);
+  --gs-accent-border: rgba(183, 71, 23, 0.5);
+  --gs-section-label: #B74717;
+
+  /* Status Semantics */
+  --gs-success-bg: rgba(74, 222, 128, 0.14);
+  --gs-success-text: #86EFAC;
+  --gs-success-border: rgba(74, 222, 128, 0.3);
+  --gs-warning-bg: rgba(183, 71, 23, 0.24);
+  --gs-warning-text: #F4A582;
+  --gs-warning-border: rgba(183, 71, 23, 0.45);
+  --gs-danger-bg: rgba(239, 68, 68, 0.16);
+  --gs-danger-text: #FCA5A5;
+  --gs-danger-border: rgba(239, 68, 68, 0.35);
+  --gs-info-bg: rgba(241, 239, 236, 0.1);
+  --gs-info-text: #E7E3DF;
+  --gs-info-border: rgba(241, 239, 236, 0.2);
+
+  /* Shared Geometry */
+  --gs-radius-card: 18px;
+  --gs-radius-inner: 14px;
+  --gs-radius-pill: 9999px;
+  --gs-border-width: 1px;
+}
+
+/* ============================================================================
+   DECORATIVE 3-SPHERE BACKGROUND (EXACT REFERENCE PROPORTIONS)
+   ============================================================================ */
+
+.gs-sphere {
+  position: absolute;
+  border-radius: 9999px;
+  pointer-events: none;
+  transition: background-color 260ms ease, opacity 260ms ease;
+}
+
+.gs-sphere-top-right {
+  width: clamp(320px, 34vw, 520px);
+  height: clamp(320px, 34vw, 520px);
+  top: clamp(-140px, -11vw, -70px);
+  right: clamp(-110px, -7vw, -40px);
+  background-color: var(--gs-sphere-1);
+  opacity: var(--gs-sphere-1-opacity);
+}
+
+.gs-sphere-center {
+  width: clamp(190px, 20vw, 290px);
+  height: clamp(190px, 20vw, 290px);
+  top: 41%;
+  left: 46%;
+  background-color: var(--gs-sphere-2);
+  opacity: var(--gs-sphere-2-opacity);
+}
+
+.gs-sphere-bottom-left {
+  width: clamp(280px, 30vw, 440px);
+  height: clamp(280px, 30vw, 440px);
+  bottom: clamp(-150px, -12vw, -75px);
+  left: clamp(10px, 6vw, 110px);
+  background-color: var(--gs-sphere-3);
+  opacity: var(--gs-sphere-3-opacity);
+}
+
+/* ============================================================================
+   REUSABLE SEMANTIC THEME CLASSES
+   ============================================================================ */
+
+.gs-shell {
+  background-color: var(--gs-bg);
+  color: var(--gs-text-primary);
+  transition: background-color 220ms ease, color 220ms ease;
+}
+
+.gs-surface {
+  background-color: var(--gs-surface);
+  border: var(--gs-border-width) solid var(--gs-border);
+  border-radius: var(--gs-radius-card);
+  color: var(--gs-text-primary);
+}
+
+.gs-surface-solid {
+  background-color: var(--gs-surface-solid);
+  border: var(--gs-border-width) solid var(--gs-border);
+  color: var(--gs-text-primary);
+}
+
+.gs-surface-inner {
+  background-color: var(--gs-surface-inner);
+  border-radius: var(--gs-radius-inner);
+  color: var(--gs-text-primary);
+}
+
+.gs-surface-contrast {
+  background-color: var(--gs-surface-contrast);
+  border: var(--gs-border-width) solid var(--gs-surface-contrast-border);
+  border-radius: var(--gs-radius-card);
+  color: var(--gs-surface-contrast-text);
+}
+
+.gs-section-label {
+  color: var(--gs-section-label);
+}
+
+.gs-nav-item {
+  background-color: var(--gs-nav-bg);
+  color: var(--gs-nav-text);
+}
+.gs-nav-item:hover {
+  background-color: var(--gs-nav-hover);
+  color: var(--gs-text-heading);
+}
+
+.gs-nav-item-active {
+  background-color: var(--gs-selected-bg);
+  color: var(--gs-selected-text);
+}
+
+.gs-theme-switcher {
+  background-color: var(--gs-surface-solid);
+  border-color: var(--gs-border);
+}
+
+.gs-theme-btn-active {
+  background-color: var(--gs-selected-bg);
+  color: var(--gs-selected-text);
+}
+
+.gs-theme-btn-inactive {
+  background-color: transparent;
+  color: var(--gs-text-secondary);
+}
+.gs-theme-btn-inactive:hover {
+  color: var(--gs-text-heading);
+}
+
+.gs-pill-accent {
+  background-color: var(--gs-accent);
+  color: var(--gs-accent-text);
+}
+
+/* ============================================================================
+   UNIFIED PORTAL HARMONIZATION (ALL 3 PORTALS + PUBLIC PAGES)
+   Maps existing hardcoded hex utility classes across all pages to centralized
+   design tokens while preserving bespoke client demo previews
+   ([data-gs-preserve-theme="true"]).
+   ============================================================================ */
+
+/* Outer canvas backgrounds */
+[data-gs-app] :where(.bg-\[\#12100E\], .bg-\[\#FAF6F0\]):not([data-gs-preserve-theme] *):not([data-gs-preserve-theme]) {
+  background-color: var(--gs-surface-input);
+}
+
+/* Main card / panel surfaces (soft translucent so spheres show through) */
+[data-gs-app] :where(
+  .bg-\[\#181512\],
+  .bg-\[\#181512\]\/95,
+  .bg-\[\#14110E\],
+  .bg-\[\#14110E\]\/90,
+  .bg-\[\#15120F\],
+  .bg-\[\#161310\],
+  .bg-\[\#1A1612\],
+  .bg-white:not(.rounded-full),
+  .bg-white\/95
+):not([data-gs-preserve-theme] *):not([data-gs-preserve-theme]) {
+  background-color: var(--gs-surface);
+}
+
+/* Inner cards, rows, list items, secondary buttons */
+[data-gs-app] :where(
+  .bg-\[\#1A1613\],
+  .bg-\[\#1C1814\],
+  .bg-\[\#1D1B1A\],
+  .bg-\[\#1E1915\],
+  .bg-\[\#1F1915\],
+  .bg-\[\#1F1A15\],
+  .bg-\[\#201A14\],
+  .bg-\[\#201B16\],
+  .bg-\[\#211A14\],
+  .bg-\[\#221B16\],
+  .bg-\[\#241B15\],
+  .bg-\[\#241D17\],
+  .bg-\[\#241E18\],
+  .bg-\[\#241E19\],
+  .bg-\[\#241F1A\],
+  .bg-\[\#261E18\],
+  .bg-\[\#261F1A\],
+  .bg-\[\#26201A\],
+  .bg-\[\#291E18\],
+  .bg-\[\#29221C\],
+  .bg-\[\#2A1D16\],
+  .bg-\[\#2A2018\],
+  .bg-\[\#2A211A\],
+  .bg-\[\#2A221C\],
+  .bg-\[\#2B231D\],
+  .bg-\[\#2B241D\],
+  .bg-\[\#2C231C\],
+  .bg-\[\#2F2620\],
+  .bg-\[\#33271F\],
+  .bg-\[\#332A22\],
+  .bg-\[\#EFE7DA\],
+  .bg-\[\#F0E8DC\],
+  .bg-\[\#F0E9DE\],
+  .bg-\[\#F3ECE1\],
+  .bg-\[\#F9F7F2\],
+  .bg-\[\#FAF9F5\]
+):not([data-gs-preserve-theme] *):not([data-gs-preserve-theme]) {
+  background-color: var(--gs-surface-inner);
+}
+
+/* Deep recessed containers (inputs, dark map frames, table headers) */
+[data-gs-app] :where(
+  .bg-\[\#0A0908\],
+  .bg-\[\#0C0A08\],
+  .bg-\[\#0D0B09\],
+  .bg-\[\#0E0C0A\],
+  .bg-\[\#100E0C\],
+  .bg-\[\#12100E\]\/60,
+  .bg-\[\#12100E\]\/95
+):not([data-gs-preserve-theme] *):not([data-gs-preserve-theme]) {
+  background-color: var(--gs-surface-inner);
+}
+
+/* Hover states on inner rows & buttons */
+[data-gs-app] :where(
+  .hover\:bg-\[\#1E1915\]:hover,
+  .hover\:bg-\[\#201B16\]:hover,
+  .hover\:bg-\[\#221B16\]:hover,
+  .hover\:bg-\[\#241E19\]:hover,
+  .hover\:bg-\[\#241F1A\]:hover,
+  .hover\:bg-\[\#26201A\]:hover,
+  .hover\:bg-\[\#29221C\]:hover,
+  .hover\:bg-\[\#2A221C\]:hover,
+  .hover\:bg-\[\#2B231D\]:hover,
+  .hover\:bg-\[\#2B241D\]:hover,
+  .hover\:bg-\[\#2C231C\]:hover,
+  .hover\:bg-\[\#2F2620\]:hover,
+  .hover\:bg-\[\#33271F\]:hover,
+  .hover\:bg-\[\#332A22\]:hover,
+  .hover\:bg-\[\#3A3027\]:hover,
+  .hover\:bg-\[\#3D2817\]:hover,
+  .hover\:bg-\[\#3D3228\]:hover,
+  .hover\:bg-\[\#F3ECE1\]:hover,
+  .hover\:bg-\[\#FAF6F0\]:hover
+):not([data-gs-preserve-theme] *):not([data-gs-preserve-theme]) {
+  background-color: var(--gs-surface-hover);
+}
+
+/* Card & container borders — White in Light Mode, Charcoal Grey (#55514D) in Dark Mode */
+[data-gs-app] :where(
+  .border-\[\#1F1915\],
+  .border-\[\#221B16\],
+  .border-\[\#241E19\],
+  .border-\[\#241F1A\],
+  .border-\[\#26201A\],
+  .border-\[\#26201B\],
+  .border-\[\#26211C\],
+  .border-\[\#2B231D\],
+  .border-\[\#2B241D\],
+  .border-\[\#2D251E\],
+  .border-\[\#2E251E\],
+  .border-\[\#332A22\],
+  .border-\[\#332E2A\],
+  .border-\[\#3D2C20\],
+  .border-\[\#3D2C22\],
+  .border-\[\#3D3025\],
+  .border-\[\#3D3228\],
+  .border-\[\#3D3328\],
+  .border-\[\#473022\],
+  .border-\[\#4D3F33\],
+  .border-\[\#D5CFC2\],
+  .border-\[\#D9CEBE\],
+  .border-\[\#DFD5C7\],
+  .border-\[\#E4DACE\],
+  .border-\[\#E6DDD0\],
+  .border-\[\#E6E1D6\],
+  .border-\[\#EAE5D9\],
+  .border-\[\#ECE3D6\],
+  .border-\[\#EFE7DA\]
+):not([data-gs-preserve-theme] *):not([data-gs-preserve-theme]) {
+  border-color: var(--gs-border);
+}
+
+/* Text inputs, selects, textareas get clear definition (exclude checkboxes, radios, range sliders, color pickers) */
+[data-gs-app] :where(
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]),
+  select,
+  textarea
+):not([data-gs-preserve-theme] *) {
+  background-color: var(--gs-surface-input);
+  border-color: var(--gs-border-input);
+  color: var(--gs-text-primary);
+}
+[data-gs-app] :where(input[type="checkbox"], input[type="radio"], input[type="range"]):not([data-gs-preserve-theme] *) {
+  accent-color: var(--gs-accent);
+}
+[data-gs-app] :where(input, select, textarea)::placeholder {
+  color: var(--gs-text-muted);
+}
+
+/* Dividers */
+[data-gs-app] :where(
+  .divide-\[\#241E19\] > :not(:last-child),
+  .divide-\[\#241F1A\] > :not(:last-child),
+  .divide-\[\#26211C\] > :not(:last-child),
+  .divide-\[\#EAE5D9\] > :not(:last-child),
+  .divide-\[\#EFE7DA\] > :not(:last-child)
+):not([data-gs-preserve-theme] *) {
+  border-color: var(--gs-divider);
+}
+
+/* Primary & Secondary Typography */
+[data-gs-app] :where(
+  .text-\[\#F4EBD9\],
+  .text-\[\#E5D7C3\],
+  .text-\[\#2B241D\],
+  .text-\[\#2B2625\]
+):not([data-gs-preserve-theme] *):not([data-gs-preserve-theme]) {
+  color: var(--gs-text-primary);
+}
+
+[data-gs-app] :where(
+  .text-\[\#C4B5A5\],
+  .text-\[\#D7C8B6\],
+  .text-\[\#5C5146\]
+):not([data-gs-preserve-theme] *):not([data-gs-preserve-theme]) {
+  color: var(--gs-text-secondary);
+}
+
+[data-gs-app] :where(
+  .text-\[\#9E9084\],
+  .text-\[\#8C7F73\],
+  .text-\[\#84786E\],
+  .text-\[\#7C7065\],
+  .text-\[\#7A6E62\],
+  .text-\[\#6E6256\],
+  .text-\[\#6F6358\],
+  .text-\[\#6B5E55\],
+  .text-\[\#4A423D\],
+  .text-\[\#A89A8C\]
+):not([data-gs-preserve-theme] *):not([data-gs-preserve-theme]) {
+  color: var(--gs-text-muted);
+}
+
+[data-gs-app] :where(
+  .hover\:text-\[\#F4EBD9\]:hover,
+  .hover\:text-\[\#2B241D\]:hover
+):not([data-gs-preserve-theme] *) {
+  color: var(--gs-text-heading);
+}
+
+/* Burnt Orange Primary Accent (strictly reference #B24115 / #B74717) */
+[data-gs-app] :where(.bg-\[\#E07A5F\], .bg-\[\#D46B50\], .bg-amber-600):not([data-gs-preserve-theme] *):not([data-gs-preserve-theme]) {
+  background-color: var(--gs-accent);
+  color: var(--gs-accent-text);
+}
+[data-gs-app] :where(.hover\:bg-\[\#D46B50\]:hover, .hover\:bg-\[\#E07A5F\]:hover):not([data-gs-preserve-theme] *) {
+  background-color: var(--gs-accent-hover);
+  color: var(--gs-accent-text);
+}
+[data-gs-app] :where(.bg-\[\#E07A5F\]\/15, .bg-\[\#E07A5F\]\/20):not([data-gs-preserve-theme] *):not([data-gs-preserve-theme]) {
+  background-color: var(--gs-accent-soft);
+}
+[data-gs-app] :where(.text-\[\#E07A5F\], .text-\[\#C2593F\], .text-\[\#D4A373\]):not([data-gs-preserve-theme] *):not([data-gs-preserve-theme]) {
+  color: var(--gs-accent);
+}
+[data-gs-app] :where(.border-\[\#E07A5F\]):not([data-gs-preserve-theme] *):not([data-gs-preserve-theme]) {
+  border-color: var(--gs-accent);
+}
+[data-gs-app] :where(
+  .border-\[\#E07A5F\]\/20,
+  .border-\[\#E07A5F\]\/30,
+  .border-\[\#E07A5F\]\/40,
+  .border-\[\#E07A5F\]\/50
+):not([data-gs-preserve-theme] *):not([data-gs-preserve-theme]) {
+  border-color: var(--gs-accent-border);
+}
+
+/* Semantic Status Pills & Banners (Success / Warning / Danger / Info) — consistent in both Light & Dark */
+[data-gs-app] :where(.bg-\[\#183626\], .bg-\[\#68D391\]\/15, .bg-\[\#17211B\]):not([data-gs-preserve-theme] *):not([data-gs-preserve-theme]) {
+  background-color: var(--gs-success-bg);
+}
+[data-gs-app] :where(.border-\[\#22543D\], .border-\[\#68D391\]\/30, .border-\[\#68D391\]\/35, .border-\[\#68D391\]\/40):not([data-gs-preserve-theme] *):not([data-gs-preserve-theme]) {
+  border-color: var(--gs-success-border);
+}
+[data-gs-app] :where(.bg-\[\#3D2817\]):not([data-gs-preserve-theme] *):not([data-gs-preserve-theme]) {
+  background-color: var(--gs-warning-bg);
+}
+[data-gs-app] :where(.border-\[\#593922\]):not([data-gs-preserve-theme] *):not([data-gs-preserve-theme]) {
+  border-color: var(--gs-warning-border);
+}
+[data-gs-app] :where(.bg-\[\#261616\], .bg-\[\#241414\]):not([data-gs-preserve-theme] *):not([data-gs-preserve-theme]) {
+  background-color: var(--gs-danger-bg);
+}
+
+/* Subtle warning / info banners in Customer pages on Dark Mode */
+[data-theme="dark"] [data-gs-app] :where(.bg-amber-50):not([data-gs-preserve-theme] *) {
+  background-color: var(--gs-surface-contrast);
+  border-color: var(--gs-surface-contrast-border);
+  color: var(--gs-surface-contrast-text);
+}
+[data-theme="dark"] [data-gs-app] :where(.text-amber-900, .text-amber-800):not([data-gs-preserve-theme] *) {
+  color: var(--gs-surface-contrast-text);
+}
+[data-theme="dark"] [data-gs-app] :where(.bg-emerald-50):not([data-gs-preserve-theme] *) {
+  background-color: var(--gs-success-bg);
+  border-color: var(--gs-success-border);
+}
+[data-theme="dark"] [data-gs-app] :where(.text-emerald-700, .text-emerald-800):not([data-gs-preserve-theme] *) {
+  color: var(--gs-success-text);
+}
+[data-theme="dark"] [data-gs-app] :where(.bg-red-50):not([data-gs-preserve-theme] *) {
+  background-color: var(--gs-danger-bg);
+  border-color: var(--gs-danger-border);
+}
+[data-theme="dark"] [data-gs-app] :where(.text-red-700, .text-red-800):not([data-gs-preserve-theme] *) {
+  color: var(--gs-danger-text);
+}
+
+/* Light-mode readable green, blue, amber & red buttons/text */
+[data-theme="light"] [data-gs-app] :where(.text-\[\#68D391\]):not([data-gs-preserve-theme] *) {
+  color: #166534;
+}
+[data-theme="light"] [data-gs-app] :where(.bg-\[\#68D391\]):not([data-gs-preserve-theme] *) {
+  background-color: #1D1D1B;
+  color: #FFFFFF;
+}
+[data-theme="light"] [data-gs-app] :where(.text-red-300, .text-red-200, .hover\:text-red-300:hover):not([data-gs-preserve-theme] *) {
+  color: #991B1B;
+}
+[data-theme="light"] [data-gs-app] :where(.text-amber-300):not([data-gs-preserve-theme] *) {
+  color: #9A3412;
+}
+[data-theme="light"] [data-gs-app] :where(.bg-\[\#63B3ED\]\/20):not([data-gs-preserve-theme] *) {
+  background-color: var(--gs-info-bg);
+}
+[data-theme="light"] [data-gs-app] :where(.text-\[\#63B3ED\]):not([data-gs-preserve-theme] *) {
+  color: #1D4ED8;
+}
+[data-theme="light"] [data-gs-app] :where(.border-\[\#63B3ED\]\/40):not([data-gs-preserve-theme] *) {
+  border-color: rgba(29, 78, 216, 0.35);
+}
+
+/* Keep icons inside burnt-orange buttons white for crisp contrast */
+[data-gs-app] :where(.bg-\[\#E07A5F\], .gs-btn-primary) img[src="/logo.png"] {
+  filter: brightness(0) invert(1);
+}
+
+/* Ensure contrast/highlight stat cards and active nav pills retain explicit high contrast */
+.gs-surface-contrast,
+.gs-surface-contrast * {
+  color: var(--gs-surface-contrast-text) !important;
+}
+.gs-surface-contrast .gs-contrast-muted {
+  color: var(--gs-surface-contrast-muted) !important;
+}
+.gs-nav-item-active {
+  background-color: var(--gs-selected-bg) !important;
+  color: var(--gs-selected-text) !important;
+}
+.gs-pill-accent {
+  background-color: var(--gs-accent) !important;
+  color: var(--gs-accent-text) !important;
+}
+.gs-section-label {
+  color: var(--gs-section-label) !important;
+}
