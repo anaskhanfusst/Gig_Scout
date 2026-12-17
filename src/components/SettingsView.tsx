@@ -123,7 +123,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
           <div className="space-y-1">
             <h3 className="text-sm font-semibold text-[#F4EBD9]">Daily follow-ups schedule</h3>
             <p className="text-xs text-[#8C7F73] max-w-md leading-relaxed">
-              Gig Scout writes the day's follow-ups at this time. You review and approve each one in Inbox.
+              Gig Scout writes the day's follow-ups at this time. You review and approve each one in Conversations.
             </p>
           </div>
           <div className="flex items-center gap-2">

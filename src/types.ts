@@ -72,12 +72,23 @@ export interface OutreachPitch {
   sentAt?: string;
 }
 
+export interface ChatAttachment {
+  id: string;
+  kind: 'DEMO' | 'LINK' | 'IMAGE' | 'VIDEO' | 'FILE';
+  title: string;
+  url: string;
+  subtitle?: string;
+  thumbnailUrl?: string;
+  fileSize?: string;
+}
+
 export interface ConversationMessage {
   id: string;
   sender: 'owner' | 'agency' | 'ai';
   text: string;
   timestamp: string;
   intent?: string;
+  attachments?: ChatAttachment[];
 }
 
 export interface ClientProfile {

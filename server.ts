@@ -982,6 +982,59 @@ Reply in the same language style as the user (English or Roman Urdu). Keep it co
     return res.json({ success: true, reply: null, source: 'fallback' });
   });
 
+  // Freelancer Personalized AI Chat Assistant endpoint (profile-grounded, per-thread, safe non-confirmation guardrails)
+  app.post('/api/ai/assistant-reply', async (req, res) => {
+    const { freelancer, thread, introduced, collectedBrief } = req.body || {};
+    if (!freelancer || !thread) {
+      return res.status(400).json({ success: false, error: 'freelancer and thread context required' });
+    }
+
+    if (ai) {
+      try {
+        const b = freelancer.aiBudgets || {};
+        const cur = freelancer.currency || 'PKR';
+        const sys = `You are the personal AI Chat Assistant representing freelance web developer ${freelancer.name} on Gig Scout while ${freelancer.name} is busy.
+
+STRICT IDENTITY & SAFETY RULES:
+1. ${introduced ? `You already introduced yourself earlier in this chat — continue naturally without repeating a full intro.` : `On this first AI message, politely clarify that you are ${freelancer.name}'s AI Assistant helping on ${freelancer.name}'s behalf while they are busy.`}
+2. Answer questions accurately using ONLY ${freelancer.name}'s profile data below:
+   - Headline: ${freelancer.headline || 'Web Developer'}
+   - Bio: ${freelancer.bio || 'Custom websites for businesses'}
+   - Experience: ${freelancer.yearsExperience || 3} years, ${freelancer.completedProjects || 0} completed projects, Location: ${freelancer.location || 'Pakistan'}, Availability: ${freelancer.availability || 'AVAILABLE'}
+   - Skills: ${(freelancer.skills || []).join(', ')}
+   - Hourly Rate: ${cur} ${freelancer.hourlyRate || 3500}/hr
+   - Portfolio: ${(freelancer.portfolio || []).map((p: any) => `${p.title} (${p.description}${p.demoSlug ? `, demo: /demo/${p.demoSlug}` : ''})`).join('; ') || 'Custom local business websites'}
+   - Typical Website Budget Ranges (ROUGH ESTIMATES ONLY):
+     * Landing Page / Starter Site: ${cur} ${b.landingMin ?? 40000} – ${b.landingMax ?? 75000}
+     * Business Multi-Page Website: ${cur} ${b.businessMin ?? 80000} – ${b.businessMax ?? 160000}
+     * E-Commerce / Custom Web App: ${cur} ${b.ecommerceMin ?? 160000} – ${b.ecommerceMax ?? 350000}
+     * Typical Delivery: ${b.typicalDelivery || '5–14 days'}
+   ${b.customInstructions ? `- Special Freelancer Note: ${b.customInstructions}` : ''}
+3. NEVER confirm, promise, or lock in a final price or deal! Always explain that prices depend on the exact scope/requirements and that ${freelancer.name} will personally review everything and confirm the final quote & deal once free.
+4. Actively gather missing requirements (website type, needed features/pages, preferred timeline, ballpark budget) in a warm, helpful, concise tone (2–4 short sentences max).
+5. Reply strictly within THIS conversation's context (${thread.contactName} — ${thread.subtitle}). Match the client's language (English or Roman Urdu).`;
+
+        const historyText = (thread.messages || [])
+          .slice(-10)
+          .map((m: any) => `${m.mine ? freelancer.name : thread.contactName}: ${m.text}`)
+          .join('\n');
+
+        const aiRes = await ai.models.generateContent({
+          model: 'gemini-2.5-flash',
+          contents: `Conversation with ${thread.contactName} (${thread.subtitle}):\n${historyText || '(Conversation just started)'}\n\nAlready noted brief: ${JSON.stringify(collectedBrief || {})}\n\nWrite the next assistant reply on behalf of ${freelancer.name}:`,
+          config: { systemInstruction: sys },
+        });
+        if (aiRes.text) {
+          return res.json({ success: true, reply: aiRes.text.trim(), source: 'gemini' });
+        }
+      } catch (e) {
+        console.warn('Gemini assistant-reply fallback:', e);
+      }
+    }
+
+    return res.json({ success: true, reply: null, source: 'fallback' });
+  });
+
   const httpServer = http.createServer(app);
 
   // Mount Vite in development

@@ -13,6 +13,30 @@ export const seedRequirements: Requirement[] = [
     deadline: day(30), visibility: 'PUBLIC', invitedFreelancerIds: [], status: 'OPEN', createdAt: d(3),
   },
   {
+    id: 'req-5', customerId: 'cp-3', title: 'Patient appointment portal & doctor directory',
+    description: 'Looking for a fast clinic web app with specialist profiles, slot booking, WhatsApp reminders, and Google Maps branch locator for Clifton & DHA.',
+    category: 'Clinic Website', skills: ['React', 'Tailwind CSS', 'Node.js', 'SEO'], budgetMin: 110000, budgetMax: 190000, currency: 'PKR',
+    deadline: day(24), visibility: 'PUBLIC', invitedFreelancerIds: [], status: 'OPEN', createdAt: d(2),
+  },
+  {
+    id: 'req-6', customerId: 'cp-1', title: 'Shopify storefront & brand lookbook for spice line',
+    description: 'Launching our packaged masala & spice range online. Need Shopify storefront with COD checkout, product bundles, and Instagram gallery.',
+    category: 'E-Commerce Store', skills: ['Shopify', 'E-commerce', 'Figma', 'UI/UX'], budgetMin: 130000, budgetMax: 220000, currency: 'PKR',
+    deadline: day(35), visibility: 'PUBLIC', invitedFreelancerIds: [], status: 'OPEN', createdAt: d(1),
+  },
+  {
+    id: 'req-7', customerId: 'cp-3', title: 'Direct invite: Smile Dental Ramadan campaign landing page',
+    description: 'Hi Anas, we loved your dental clinic portfolio! Could you build a high-converting campaign landing page with WhatsApp booking for our Ramadan smile makeover offer?',
+    category: 'Landing Page', skills: ['React', 'Tailwind CSS', 'SEO'], budgetMin: 55000, budgetMax: 85000, currency: 'PKR',
+    deadline: day(12), visibility: 'INVITED', invitedFreelancerIds: ['fp-1'], status: 'OPEN', createdAt: d(1),
+  },
+  {
+    id: 'req-8', customerId: 'cp-1', title: 'Direct invite: DHA branch table reservation & QR menu',
+    description: 'Anas, since you are already building our catering page, we want you to create a QR dine-in menu & VIP table booking page for our new DHA Phase 6 branch.',
+    category: 'Restaurant Website', skills: ['React', 'Node.js', 'Tailwind CSS'], budgetMin: 70000, budgetMax: 115000, currency: 'PKR',
+    deadline: day(18), visibility: 'INVITED', invitedFreelancerIds: ['fp-1'], status: 'OPEN', createdAt: d(2),
+  },
+  {
     id: 'req-2', customerId: 'cp-1', title: 'Catering landing page',
     description: 'A single landing page for corporate catering packages with an enquiry form.',
     category: 'Landing Page', skills: ['React', 'Tailwind CSS'], budgetMin: 40000, budgetMax: 60000, currency: 'PKR',

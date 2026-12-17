@@ -1,4 +1,4 @@
-import type { OutreachPitch } from '../types/index.ts';
+import type { ChatAttachment, OutreachPitch } from '../types/index.ts';
 import { getDb, updateDb, uid, nowIso } from './mockDb.ts';
 import { withDelay } from './delay.ts';
 
@@ -83,14 +83,21 @@ export const outreachService = {
     }, 300);
   },
 
-  sendReply(businessId: string, text: string) {
+  sendReply(businessId: string, text: string, attachments?: ChatAttachment[]) {
+    if (!text.trim() && (!attachments || attachments.length === 0)) return;
     updateDb((draft) => {
       const b = draft.businesses.find((x) => x.id === businessId);
       if (!b) return;
       b.needsAction = false;
       b.conversations = [
         ...(b.conversations || []),
-        { id: uid('conv'), sender: 'agency', text, timestamp: nowIso() },
+        {
+          id: uid('conv'),
+          sender: 'agency',
+          text: text.trim(),
+          timestamp: nowIso(),
+          attachments: attachments && attachments.length > 0 ? attachments : undefined,
+        },
       ];
       b.updatedAt = nowIso();
     });

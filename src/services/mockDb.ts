@@ -4,6 +4,7 @@ import type {
   LibraryWebsite, ReusableComponent, DesignSystem, KnowledgeItem,
   User, FreelancerProfile, CustomerProfile, Requirement, Proposal, Project, Review,
   Conversation, Message, AppNotification, Demo, Dispute, ScoringWeights, SkillCategory,
+  AiChatThreadState,
 } from '../types/index.ts';
 import { initialBusinesses, initialRuns, initialFollowUps, initialInvoices, initialActivities, initialSettings } from '../data/seedData.ts';
 import { initialLibraryWebsites, initialReusableComponents, initialDesignSystems, initialKnowledgeItems } from '../data/websiteLibrarySeed.ts';
@@ -61,6 +62,7 @@ export interface DbShape {
   reviews: Review[];
   conversations: Conversation[];
   messages: Message[];
+  aiChatStates: Record<string, AiChatThreadState>;
   notifications: AppNotification[];
   disputes: Dispute[];
   // Admin config
@@ -68,7 +70,7 @@ export interface DbShape {
   skillCategories: SkillCategory[];
 }
 
-export const DB_VERSION = 6;
+export const DB_VERSION = 8;
 const DB_KEY = 'gigscout.mockdb.v' + DB_VERSION;
 
 function guessWebsiteStatus(b: Business): WebsiteStatus {
@@ -148,6 +150,7 @@ export function createSeed(): DbShape {
     reviews: clone(seedReviews),
     conversations: clone(seedConversations),
     messages: clone(seedMessages),
+    aiChatStates: {},
     notifications: clone(seedNotifications),
     disputes: clone(seedDisputes),
     scoringWeights: { ...defaultScoringWeights },

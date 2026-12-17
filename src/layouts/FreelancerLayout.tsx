@@ -2,7 +2,7 @@ import React, { useCallback, useState } from 'react';
 import { NavLink, Outlet, useNavigate, useLocation } from 'react-router-dom';
 import {
   LayoutDashboard, Compass, BookmarkCheck, Globe,
-  Inbox, Briefcase, Receipt, User, Sliders, LogOut,
+  MessageSquare, Briefcase, Receipt, User, Sliders, LogOut,
   Menu, X, Bell, ExternalLink,
 } from 'lucide-react';
 import { BrandLogoBadge } from '../components/BrandLogo.tsx';
@@ -38,6 +38,12 @@ export const FreelancerLayout: React.FC = () => {
   const savedLeadsCount = fpId
     ? db.businesses.filter((b) => (db.leadMeta[b.id]?.freelancerId ?? 'fp-1') === fpId && db.leadMeta[b.id]?.saved).length
     : 0;
+  const aiUnreadCount = fpId
+    ? Object.values(db.aiChatStates || {}).reduce(
+        (sum, st) => (st.freelancerId === fpId ? sum + (st.unreadAiUpdates || 0) : sum),
+        0
+      )
+    : 0;
 
   const sections: Array<{
     label: string;
@@ -53,7 +59,7 @@ export const FreelancerLayout: React.FC = () => {
         { to: '/f/discover', label: 'Find Businesses', icon: Compass },
         { to: '/f/leads', label: 'My Leads', icon: BookmarkCheck, badge: savedLeadsCount || undefined },
         { to: '/f/studio', label: 'Studio & Projects', icon: Globe, match: (p: string) => p.startsWith('/f/studio') || p.startsWith('/f/library') || p.startsWith('/f/projects') },
-        { to: '/f/inbox', label: 'Inbox', icon: Inbox },
+        { to: '/f/conversations', label: 'Conversations', icon: MessageSquare, badge: aiUnreadCount || undefined, match: (p: string) => p.startsWith('/f/conversations') || p.startsWith('/f/inbox') },
       ],
     },
     {
@@ -78,7 +84,7 @@ export const FreelancerLayout: React.FC = () => {
     if (p.startsWith('/f/discover')) return 'Business Discovery';
     if (p.startsWith('/f/leads')) return 'My Leads';
     if (p.startsWith('/f/studio') || p.startsWith('/f/library') || p.startsWith('/f/projects')) return 'Studio & Projects';
-    if (p.startsWith('/f/inbox')) return 'Inbox';
+    if (p.startsWith('/f/conversations') || p.startsWith('/f/inbox')) return 'Conversations';
     if (p.startsWith('/f/marketplace')) return 'Customer Requests';
     if (p.startsWith('/f/clients') || p.startsWith('/f/earnings')) return 'Clients, Billing & Earnings';
     if (p.startsWith('/f/profile')) return 'Profile & Portfolio';

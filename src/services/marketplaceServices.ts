@@ -1,8 +1,9 @@
 import type {
-  CustomerProfile, Requirement, Proposal, MilestoneDraft, Project, MilestoneStatus, Review,
+  CustomerProfile, Requirement, Proposal, MilestoneDraft, Project, MilestoneStatus, Review, ChatAttachment,
 } from '../types/index.ts';
 import { getDb, updateDb, uid, nowIso, type DbShape } from './mockDb.ts';
 import { withDelay } from './delay.ts';
+import { aiAssistantService } from './aiAssistantService.ts';
 
 function notify(draft: DbShape, userId: string, text: string, link?: string) {
   draft.notifications.unshift({ id: uid('n'), userId, text, link, read: false, createdAt: nowIso() });
@@ -362,14 +363,35 @@ export const messageService = {
     return conv;
   },
 
-  sendMessage(conversationId: string, senderUserId: string, text: string) {
-    if (!text.trim()) return;
+  sendMessage(conversationId: string, senderUserId: string, text: string, attachments?: ChatAttachment[]) {
+    if (!text.trim() && (!attachments || attachments.length === 0)) return;
+    let isFromCustomer = false;
+    let isFromFreelancer = false;
     updateDb((draft) => {
       const conv = draft.conversations.find((c) => c.id === conversationId);
       if (!conv) return;
-      draft.messages.push({ id: uid('m'), conversationId, senderUserId, text: text.trim(), createdAt: nowIso(), readBy: [senderUserId] });
+      const fp = draft.freelancers.find((f) => f.id === conv.freelancerId);
+      const cust = draft.customers.find((c) => c.id === conv.customerId);
+      isFromFreelancer = Boolean(fp && fp.userId === senderUserId);
+      isFromCustomer = Boolean(cust && cust.userId === senderUserId);
+      draft.messages.push({
+        id: uid('m'),
+        conversationId,
+        senderUserId,
+        text: text.trim(),
+        createdAt: nowIso(),
+        readBy: [senderUserId],
+        attachments: attachments && attachments.length > 0 ? attachments : undefined,
+      });
       conv.updatedAt = nowIso();
     });
+
+    const threadId = `cust:${conversationId}`;
+    if (isFromFreelancer) {
+      aiAssistantService.onHumanFreelancerMessage(threadId);
+    } else if (isFromCustomer) {
+      aiAssistantService.onIncomingClientMessage(threadId);
+    }
   },
 };
 

@@ -11,6 +11,8 @@ import { outreachService } from '../../services/outreachService.ts';
 import { demoService } from '../../services/demoService.ts';
 import { crmService } from '../../services/crmService.ts';
 import { adminService } from '../../services/adminService.ts';
+import { messageService } from '../../services/marketplaceServices.ts';
+import { aiAssistantService } from '../../services/aiAssistantService.ts';
 import { WebsiteLibraryView } from '../../components/WebsiteLibraryView.tsx';
 import { WebsitePreviewWorkspace } from '../../components/WebsitePreviewWorkspace.tsx';
 import { TemplateComparisonModal } from '../../components/TemplateComparisonModal.tsx';
@@ -18,7 +20,7 @@ import { ClientDemoPresentationModal } from '../../components/ClientDemoPresenta
 import { ResponsiveAuditModal } from '../../components/ResponsiveAuditModal.tsx';
 import { ClientsBillingView } from '../../components/ClientsBillingView.tsx';
 import { InvoiceModal } from '../../components/InvoiceModal.tsx';
-import { InboxView } from '../../components/InboxView.tsx';
+import { ConversationsWorkspace, type CustomerChatThread, type ShareableWorkItem } from '../../components/ConversationsWorkspace.tsx';
 import { SettingsView } from '../../components/SettingsView.tsx';
 import type { Invoice, LibraryWebsite, TemplateStatus } from '../../types/index.ts';
 import { Badge, EmptyState, StatCard, formatMoney } from '../../components/ui/index.tsx';
@@ -360,21 +362,98 @@ export const FreelancerInboxPage: React.FC = () => {
   const fpId = session!.freelancerProfile!.id;
   const myBusinesses = leadService.listForFreelancer(fpId).map((l) => l.business);
   const myIds = new Set(myBusinesses.map((b) => b.id));
-  const followUps = db.followUps.filter((f) => myIds.has(f.businessId) || myIds.size === 0 ? myIds.has(f.businessId) : false);
+  const followUps = db.followUps.filter((f) => myIds.has(f.businessId));
+
+  const customerThreads: CustomerChatThread[] = db.conversations
+    .filter((c) => c.freelancerId === fpId)
+    .map((conversation) => {
+      const cust = db.customers.find((x) => x.id === conversation.customerId);
+      const user = cust ? db.users.find((u) => u.id === cust.userId) : undefined;
+      const messages = db.messages.filter((m) => m.conversationId === conversation.id);
+      return {
+        conversation,
+        customerName: user?.name || cust?.companyName || 'Customer',
+        customerEmail: user?.email,
+        avatarColor: user?.avatarColor,
+        messages,
+      };
+    });
+
+  const myFreelancer = db.freelancers.find((f) => f.id === fpId);
+  const shareableWork: ShareableWorkItem[] = [
+    ...(myFreelancer?.portfolio || []).map((p) => ({
+      id: `pf:${p.id}`,
+      title: p.title,
+      subtitle: p.description,
+      url: p.demoSlug ? `/demo/${p.demoSlug}` : p.url || `/dev/${myFreelancer?.username || 'anas-khan'}`,
+      thumbnailUrl: p.imageUrl,
+      source: 'Portfolio' as const,
+    })),
+    ...db.demos
+      .filter((d) => d.freelancerId === fpId && d.status !== 'UNPUBLISHED')
+      .map((d) => {
+        const biz = db.businesses.find((b) => b.id === d.businessId);
+        return {
+          id: `demo:${d.id}`,
+          title: biz?.name || d.slug,
+          subtitle: biz ? `${biz.category} · ${biz.city}` : `/demo/${d.slug}`,
+          url: `/demo/${d.slug}`,
+          source: 'Demo' as const,
+        };
+      }),
+    ...db.libraryWebsites.slice(0, 6).map((w) => ({
+      id: `lib:${w.id}`,
+      title: w.name,
+      subtitle: `${w.industry} template`,
+      url: w.previewUrl?.startsWith('/demo/') ? w.previewUrl : `/demo/${w.id}`,
+      thumbnailUrl: w.thumbnailUrl,
+      source: 'Template' as const,
+    })),
+  ];
 
   return (
-    <InboxView
+    <ConversationsWorkspace
+      currentUserId={session!.user.id}
+      currentUserName={session!.user.name}
+      freelancerId={fpId}
       businesses={myBusinesses}
+      customerThreads={customerThreads}
       followUps={followUps}
-      onSendReply={(bizId, text) => {
-        outreachService.sendReply(bizId, text);
-        toast('Reply logged (mock)', 'success');
+      aiChatStates={db.aiChatStates || {}}
+      shareableWork={shareableWork}
+      onSendLeadReply={(bizId, text, attachments) => {
+        aiAssistantService.onHumanFreelancerMessage(`lead:${bizId}`);
+        outreachService.sendReply(bizId, text, attachments);
+        toast(attachments?.length ? 'Sent with attachment' : 'Message sent', 'success');
+      }}
+      onSendCustomerMessage={(conversationId, text, attachments) => {
+        messageService.sendMessage(conversationId, session!.user.id, text, attachments);
+      }}
+      onToggleAiForThread={(threadId, enable) => {
+        if (enable) {
+          aiAssistantService.enableAiForThread(threadId, fpId);
+          toast('Chat handed over to your AI Assistant (continues running in background if you switch chats)', 'success');
+        } else {
+          aiAssistantService.disableAiForThread(threadId);
+          toast('You took over this chat manually', 'info');
+        }
+      }}
+      onSimulateClientReply={(threadId) => {
+        aiAssistantService.simulateIncomingClientMessage(threadId);
+      }}
+      onVisibleThreadChange={(threadId) => {
+        aiAssistantService.setVisibleThread(threadId);
       }}
       onFollowUpAction={(id, action, body) => {
         outreachService.followUpAction(id, action, body);
         toast(`Follow-up ${action}d`, 'info');
       }}
-      onViewSite={(biz) => navigate(`/f/studio/${biz.id}`)}
+      onViewLeadDemo={(biz) => {
+        const slug = biz.website?.slug || biz.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+        window.open(`${window.location.origin}/demo/${slug}`, '_blank');
+      }}
+      onOpenLeadDetails={(biz) => navigate(`/f/leads/${biz.id}`)}
+      onOpenProfileAiSettings={() => navigate('/f/profile')}
     />
   );
 };

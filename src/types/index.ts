@@ -37,6 +37,35 @@ export interface ExperienceItem {
   description: string;
 }
 
+export interface AiWebsiteBudgets {
+  landingMin: number;
+  landingMax: number;
+  businessMin: number;
+  businessMax: number;
+  ecommerceMin: number;
+  ecommerceMax: number;
+  typicalDelivery: string;
+  customInstructions?: string;
+}
+
+export interface AiChatBrief {
+  projectType?: string;
+  features: string[];
+  budgetMentioned?: string;
+  timeline?: string;
+}
+
+export interface AiChatThreadState {
+  threadId: string; // 'cust:<conversationId>' | 'lead:<businessId>'
+  freelancerId: string;
+  enabled: boolean;
+  introduced: boolean;
+  status: 'IDLE' | 'THINKING' | 'ACTIVE' | 'READY_FOR_CONFIRMATION';
+  unreadAiUpdates: number;
+  collectedBrief: AiChatBrief;
+  lastActivityAt?: string;
+}
+
 export interface FreelancerProfile {
   id: string;
   userId: string;
@@ -53,6 +82,7 @@ export interface FreelancerProfile {
   qualifications: string[];
   experience: ExperienceItem[];
   portfolio: PortfolioItem[];
+  aiBudgets?: AiWebsiteBudgets;
   verified: boolean;
   rankBoost: number; // admin manual adjustment
   completedProjects: number;
@@ -176,6 +206,8 @@ export interface Message {
   text: string;
   createdAt: string;
   readBy: string[];
+  sentByAi?: boolean;
+  attachments?: import('../types.ts').ChatAttachment[];
 }
 
 export interface AppNotification {

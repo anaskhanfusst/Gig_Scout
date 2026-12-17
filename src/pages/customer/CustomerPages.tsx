@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import {
   Search, CheckCircle2, MapPin, Briefcase, Plus, Star, MessageSquare,
-  Scale, ArrowLeft, Handshake, FileText, FolderKanban,
+  Scale, ArrowLeft, Handshake, FileText, FolderKanban, Radio,
 } from 'lucide-react';
 import confetti from 'canvas-confetti';
 import { useAuth } from '../../hooks/useAuth.tsx';
@@ -420,7 +420,9 @@ export const CustomerRequirementsPage: React.FC = () => {
                   <div className="flex items-center gap-2">
                     <h3 className="font-semibold text-sm">{r.title}</h3>
                     <Badge light tone={r.status === 'OPEN' ? 'success' : r.status === 'IN_PROGRESS' ? 'info' : 'neutral'}>{r.status}</Badge>
-                    <Badge light>{r.visibility}</Badge>
+                    <Badge light tone={r.visibility === 'INVITED' ? 'accent' : 'info'}>
+                      {r.visibility === 'INVITED' ? 'SPECIAL INVITE' : 'BROADCASTED'}
+                    </Badge>
                   </div>
                   <span className="text-xs font-semibold text-[#C2593F]">{formatMoney(r.budgetMin, r.currency)} – {formatMoney(r.budgetMax, r.currency)}</span>
                 </div>
@@ -478,7 +480,12 @@ export const CustomerNewRequirementPage: React.FC = () => {
         visibility,
         invitedFreelancerIds: visibility === 'INVITED' ? invited : [],
       });
-      toast('Requirement posted! Matching freelancers have been notified.', 'success');
+      toast(
+        visibility === 'PUBLIC'
+          ? 'Requirement broadcasted to all freelancers!'
+          : 'Special invite sent directly to selected freelancer(s)!',
+        'success'
+      );
       navigate('/c/requirements');
     } catch (err: any) {
       toast(err.message, 'error');
@@ -522,10 +529,40 @@ export const CustomerNewRequirementPage: React.FC = () => {
           <input value={skillsText} onChange={(e) => setSkillsText(e.target.value)} className="w-full px-3 py-2 rounded-lg border border-[#DFD5C7] bg-[#FAF6F0] text-xs" />
         </div>
         <div>
-          <label className="block text-xs font-medium mb-1">Who can see this requirement?</label>
-          <div className="grid grid-cols-2 gap-2">
-            <button type="button" onClick={() => setVisibility('PUBLIC')} className={`py-2 rounded-lg text-xs font-semibold border cursor-pointer ${visibility === 'PUBLIC' ? 'bg-[#E07A5F] text-white border-[#E07A5F]' : 'bg-[#FAF6F0] border-[#DFD5C7]'}`}>All Developers (Public)</button>
-            <button type="button" onClick={() => setVisibility('INVITED')} className={`py-2 rounded-lg text-xs font-semibold border cursor-pointer ${visibility === 'INVITED' ? 'bg-[#E07A5F] text-white border-[#E07A5F]' : 'bg-[#FAF6F0] border-[#DFD5C7]'}`}>Invite Specific Developers</button>
+          <label className="block text-xs font-medium mb-1.5">How would you like to send this requirement?</label>
+          <div className="grid sm:grid-cols-2 gap-2.5">
+            <button
+              type="button"
+              onClick={() => setVisibility('PUBLIC')}
+              className={`p-3 rounded-xl text-left border transition-all cursor-pointer ${
+                visibility === 'PUBLIC'
+                  ? 'bg-[#E07A5F] text-white border-[#E07A5F]'
+                  : 'bg-[#FAF6F0] border-[#DFD5C7] text-[#2B241D]'
+              }`}
+            >
+              <div className="flex items-center gap-1.5 text-xs font-bold">
+                <Radio className="w-3.5 h-3.5" /> Broadcast to All Freelancers
+              </div>
+              <div className={`text-[10px] mt-0.5 ${visibility === 'PUBLIC' ? 'text-white/85' : 'text-[#6E6256]'}`}>
+                Appears in every freelancer's Broadcasted Requests
+              </div>
+            </button>
+            <button
+              type="button"
+              onClick={() => setVisibility('INVITED')}
+              className={`p-3 rounded-xl text-left border transition-all cursor-pointer ${
+                visibility === 'INVITED'
+                  ? 'bg-[#E07A5F] text-white border-[#E07A5F]'
+                  : 'bg-[#FAF6F0] border-[#DFD5C7] text-[#2B241D]'
+              }`}
+            >
+              <div className="flex items-center gap-1.5 text-xs font-bold">
+                <Star className="w-3.5 h-3.5" /> Special Invite (Direct)
+              </div>
+              <div className={`text-[10px] mt-0.5 ${visibility === 'INVITED' ? 'text-white/85' : 'text-[#6E6256]'}`}>
+                Send directly to specific freelancer(s) under Special Invites
+              </div>
+            </button>
           </div>
         </div>
         {visibility === 'INVITED' && (
@@ -543,7 +580,13 @@ export const CustomerNewRequirementPage: React.FC = () => {
           </div>
         )}
         <button disabled={submitting} className="w-full py-2.5 rounded-lg bg-[#E07A5F] text-white text-sm font-bold cursor-pointer disabled:opacity-60">
-          {submitting ? 'Posting...' : 'Post Requirement'}
+          {submitting
+            ? visibility === 'PUBLIC'
+              ? 'Broadcasting...'
+              : 'Sending Invite...'
+            : visibility === 'PUBLIC'
+            ? 'Broadcast Requirement'
+            : 'Send Special Invite'}
         </button>
       </form>
     </div>
@@ -680,7 +723,43 @@ export const CustomerMessagesPage: React.FC = () => {
                 const mine = m.senderUserId === session?.user.id;
                 return (
                   <div key={m.id} className={`flex ${mine ? 'justify-end' : 'justify-start'}`}>
-                    <div className={`max-w-[75%] px-3 py-2 rounded-xl text-xs ${mine ? 'bg-[#E07A5F] text-white' : 'bg-[#F3ECE1] text-[#2B241D]'}`}>{m.text}</div>
+                    <div className={`max-w-[75%] px-3 py-2 rounded-xl text-xs whitespace-pre-line space-y-2 ${mine ? 'bg-[#E07A5F] text-white' : 'bg-[#F3ECE1] text-[#2B241D]'}`}>
+                      {m.sentByAi && !mine && (
+                        <div className="text-[10px] font-mono uppercase tracking-wider text-[#C2593F] font-semibold">
+                          AI Assistant
+                        </div>
+                      )}
+                      {m.attachments && m.attachments.length > 0 && (
+                        <div className="space-y-1.5">
+                          {m.attachments.map((att) =>
+                            att.kind === 'IMAGE' ? (
+                              <a key={att.id} href={att.url} target="_blank" rel="noreferrer" className="block rounded-lg overflow-hidden border border-black/10">
+                                <img src={att.url} alt={att.title} className="w-full max-h-48 object-cover" />
+                              </a>
+                            ) : att.kind === 'VIDEO' ? (
+                              <video key={att.id} src={att.url} controls className="w-full max-h-48 rounded-lg bg-black" />
+                            ) : (
+                              <a
+                                key={att.id}
+                                href={att.url}
+                                target="_blank"
+                                rel="noreferrer"
+                                className="flex items-center gap-2 p-2 rounded-lg bg-white/80 text-[#2B241D] border border-[#E4DACE] hover:border-[#E07A5F]"
+                              >
+                                {att.thumbnailUrl && (
+                                  <img src={att.thumbnailUrl} alt={att.title} className="w-10 h-10 rounded object-cover shrink-0" />
+                                )}
+                                <div className="min-w-0 flex-1">
+                                  <div className="font-semibold text-xs truncate">{att.title}</div>
+                                  {att.subtitle && <div className="text-[10px] text-[#6E6256] truncate">{att.subtitle}</div>}
+                                </div>
+                              </a>
+                            )
+                          )}
+                        </div>
+                      )}
+                      {m.text && <div>{m.text}</div>}
+                    </div>
                   </div>
                 );
               })}

@@ -1,12 +1,16 @@
 import React, { useState } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
-import { Briefcase, Send, MessageSquare, FolderKanban, Plus, Trash2, CheckCircle2, ExternalLink } from 'lucide-react';
+import {
+  Briefcase, Send, MessageSquare, FolderKanban, Plus, Trash2, CheckCircle2, ExternalLink,
+  Bot, ShieldCheck, Radio, Star, Search, Sparkles, X,
+} from 'lucide-react';
 import { useAuth } from '../../hooks/useAuth.tsx';
 import { useToast } from '../../hooks/useToast.tsx';
 import { useDb } from '../../services/mockDb.ts';
 import { requirementService, proposalService, projectService, reviewService, messageService } from '../../services/marketplaceServices.ts';
 import { freelancerService } from '../../services/freelancerService.ts';
 import { crmService } from '../../services/crmService.ts';
+import { DEFAULT_AI_BUDGETS } from '../../services/aiAssistantService.ts';
 import type { MilestoneDraft } from '../../types/index.ts';
 import { Badge, EmptyState, Modal, RatingStars, StatCard, formatMoney } from '../../components/ui/index.tsx';
 import { BuildWorkspaceTabs } from './workspaceTabs.tsx';
@@ -15,8 +19,18 @@ export const FreelancerMarketplacePage: React.FC = () => {
   const { session } = useAuth();
   const db = useDb();
   const { toast } = useToast();
-  const fpId = session!.freelancerProfile!.id;
-  const [tab, setTab] = useState<'requests' | 'proposals' | 'messages'>('requests');
+  const fp = session!.freelancerProfile!;
+  const fpId = fp.id;
+  const mySkills = fp.skills || [];
+  const mySkillsLower = new Set(mySkills.map((s) => s.toLowerCase()));
+
+  const [tab, setTab] = useState<'broadcasted' | 'invited' | 'proposals' | 'messages'>('broadcasted');
+  const [broadcastSearch, setBroadcastSearch] = useState('');
+  const [broadcastSkillFilter, setBroadcastSkillFilter] = useState<string>('ALL');
+  const [matchMySkillsOnly, setMatchMySkillsOnly] = useState(false);
+  const [inviteSearch, setInviteSearch] = useState('');
+  const [inviteStatusFilter, setInviteStatusFilter] = useState<'ALL' | 'OPEN'>('ALL');
+
   const [proposeReqId, setProposeReqId] = useState<string | null>(null);
   const [counterPropId, setCounterPropId] = useState<string | null>(null);
   const [cover, setCover] = useState('');
@@ -28,11 +42,127 @@ export const FreelancerMarketplacePage: React.FC = () => {
   const [activeConvId, setActiveConvId] = useState<string | null>(null);
   const [msgText, setMsgText] = useState('');
 
-  const reqs = requirementService.listForFreelancer(fpId);
+  const allReqs = requirementService.listForFreelancer(fpId);
+  const broadcastedReqs = allReqs.filter((r) => r.visibility === 'PUBLIC');
+  const specialInviteReqs = allReqs.filter((r) => r.visibility === 'INVITED' && r.invitedFreelancerIds.includes(fpId));
+  const openInvitesCount = specialInviteReqs.filter((r) => r.status === 'OPEN').length;
   const myProposals = proposalService.listForFreelancer(fpId);
   const convs = db.conversations.filter((c) => c.freelancerId === fpId);
   const activeConv = convs.find((c) => c.id === activeConvId) || convs[0];
   const convMsgs = activeConv ? db.messages.filter((m) => m.conversationId === activeConv.id) : [];
+
+  const filteredBroadcasted = broadcastedReqs.filter((r) => {
+    if (matchMySkillsOnly && mySkillsLower.size > 0) {
+      const hasOverlap = r.skills.some((s) => mySkillsLower.has(s.toLowerCase()));
+      if (!hasOverlap) return false;
+    }
+    if (broadcastSkillFilter !== 'ALL') {
+      const hasSkill = r.skills.some((s) => s.toLowerCase() === broadcastSkillFilter.toLowerCase());
+      if (!hasSkill) return false;
+    }
+    if (broadcastSearch.trim()) {
+      const q = broadcastSearch.toLowerCase();
+      const cust = db.customers.find((c) => c.id === r.customerId);
+      const cu = cust ? db.users.find((u) => u.id === cust.userId) : undefined;
+      const hay = `${r.title} ${r.description} ${r.category} ${r.skills.join(' ')} ${cust?.companyName || ''} ${cu?.name || ''}`.toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  });
+
+  const filteredInvites = specialInviteReqs.filter((r) => {
+    if (inviteStatusFilter === 'OPEN' && r.status !== 'OPEN') return false;
+    if (inviteSearch.trim()) {
+      const q = inviteSearch.toLowerCase();
+      const cust = db.customers.find((c) => c.id === r.customerId);
+      const cu = cust ? db.users.find((u) => u.id === cust.userId) : undefined;
+      const hay = `${r.title} ${r.description} ${r.category} ${r.skills.join(' ')} ${cust?.companyName || ''} ${cu?.name || ''}`.toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  });
+
+  const renderRequirementCard = (r: (typeof allReqs)[number], isSpecialInvite: boolean) => {
+    const cust = db.customers.find((c) => c.id === r.customerId);
+    const cu = cust ? db.users.find((u) => u.id === cust.userId) : undefined;
+    const already = myProposals.some((p) => p.requirementId === r.id && p.status !== 'WITHDRAWN');
+    const matchedSkills = r.skills.filter((s) => mySkillsLower.has(s.toLowerCase()));
+
+    return (
+      <div
+        key={r.id}
+        className={`rounded-2xl bg-[#181512] border p-5 space-y-3 transition-all ${
+          isSpecialInvite ? 'border-[#E07A5F]/40' : 'border-[#2B241D]'
+        }`}
+      >
+        <div className="flex flex-wrap items-start justify-between gap-2">
+          <div>
+            <div className="flex flex-wrap items-center gap-2">
+              <h3 className="text-sm font-semibold">{r.title}</h3>
+              {isSpecialInvite ? (
+                <Badge tone="accent">
+                  <Star className="w-3 h-3" /> Special Invite
+                </Badge>
+              ) : (
+                <Badge tone="info">
+                  <Radio className="w-3 h-3" /> Broadcasted
+                </Badge>
+              )}
+              <Badge tone={r.status === 'OPEN' ? 'success' : 'neutral'}>{r.status}</Badge>
+              {!isSpecialInvite && matchedSkills.length > 0 && (
+                <Badge tone="success">
+                  <Sparkles className="w-3 h-3" /> {matchedSkills.length} Skill Match
+                </Badge>
+              )}
+            </div>
+            <div className="text-[11px] text-[#8C7F73] mt-1">
+              {cust?.companyName || cu?.name || 'Customer'} · {r.category} · Due {r.deadline}
+            </div>
+          </div>
+          <div className="text-sm font-mono font-bold text-[#E07A5F]">
+            {formatMoney(r.budgetMin, r.currency)} – {formatMoney(r.budgetMax, r.currency)}
+          </div>
+        </div>
+        <p className="text-xs text-[#C4B5A5] leading-relaxed">{r.description}</p>
+        <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[#241E19]">
+          <div className="flex flex-wrap gap-1.5">
+            {r.skills.map((s) => {
+              const isMatch = mySkillsLower.has(s.toLowerCase());
+              return (
+                <Badge key={s} tone={isMatch ? 'accent' : 'neutral'}>
+                  {s}
+                </Badge>
+              );
+            })}
+          </div>
+          <div className="flex gap-2">
+            <button
+              onClick={() => {
+                const conv = messageService.getOrCreateConversation(r.customerId, fpId, r.title, 'REQUIREMENT', r.id);
+                setActiveConvId(conv.id);
+                setTab('messages');
+              }}
+              className="px-3 py-1.5 rounded-lg bg-[#241E19] text-xs cursor-pointer"
+            >
+              Message
+            </button>
+            {r.status === 'OPEN' && !already && (
+              <button
+                onClick={() => {
+                  setProposeReqId(r.id);
+                  setPrice(String(Math.round((r.budgetMin + r.budgetMax) / 2)));
+                }}
+                className="px-3.5 py-1.5 rounded-lg bg-[#E07A5F] text-[#12100E] text-xs font-bold cursor-pointer"
+              >
+                Submit Proposal
+              </button>
+            )}
+            {already && <Badge tone="success">Proposal sent</Badge>}
+          </div>
+        </div>
+      </div>
+    );
+  };
 
   const submitProposal = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -67,75 +197,184 @@ export const FreelancerMarketplacePage: React.FC = () => {
     <div className="p-4 sm:p-6 max-w-6xl mx-auto space-y-5">
       <div className="flex flex-wrap gap-2 border-b border-[#26211C] pb-3">
         {([
-          ['requests', `Customer Requests (${reqs.length})`, Briefcase],
+          ['broadcasted', `Broadcasted Requests (${broadcastedReqs.length})`, Radio],
+          ['invited', `Special Invites (${specialInviteReqs.length})`, Star],
           ['proposals', `My Proposals (${myProposals.length})`, Send],
           ['messages', `Messages (${convs.length})`, MessageSquare],
         ] as const).map(([id, label, Icon]) => (
           <button
             key={id}
             onClick={() => setTab(id)}
-            className={`flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold cursor-pointer ${
+            className={`flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold cursor-pointer transition-colors ${
               tab === id ? 'bg-[#E07A5F] text-[#12100E]' : 'bg-[#181512] text-[#9E9084] border border-[#2B241D]'
             }`}
           >
-            <Icon className="w-3.5 h-3.5" /> {label}
+            <Icon className="w-3.5 h-3.5" />
+            <span>{label}</span>
+            {id === 'invited' && openInvitesCount > 0 && (
+              <span
+                className={`text-[10px] font-mono px-1.5 py-0.5 rounded-full font-bold ${
+                  tab === id ? 'bg-black/20 text-[#12100E]' : 'bg-[#E07A5F] text-white'
+                }`}
+              >
+                {openInvitesCount} new
+              </span>
+            )}
           </button>
         ))}
       </div>
 
-      {tab === 'requests' && (
-        <div className="space-y-3">
-          {reqs.length === 0 ? (
-            <EmptyState icon={<Briefcase className="w-5 h-5" />} title="No customer requests yet" description="Requirements posted in the Customer Portal will appear here." />
+      {/* TAB 1: BROADCASTED REQUESTS (Public customer broadcasts searchable by skills/keywords) */}
+      {tab === 'broadcasted' && (
+        <div className="space-y-4">
+          <div className="rounded-2xl bg-[#181512] border border-[#2B241D] p-4 space-y-3">
+            <div className="flex flex-col sm:flex-row sm:items-center gap-2.5">
+              <div className="relative flex-1">
+                <Search className="w-3.5 h-3.5 text-[#8C7F73] absolute left-3 top-1/2 -translate-y-1/2" />
+                <input
+                  value={broadcastSearch}
+                  onChange={(e) => setBroadcastSearch(e.target.value)}
+                  placeholder="Search broadcasted requests by skill, category, or keyword..."
+                  className="w-full pl-9 pr-8 py-2 rounded-xl bg-[#12100E] border border-[#332A22] text-xs text-[#F4EBD9] placeholder:text-[#8C7F73] focus:outline-none focus:border-[#E07A5F]"
+                />
+                {broadcastSearch && (
+                  <button
+                    type="button"
+                    onClick={() => setBroadcastSearch('')}
+                    className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#8C7F73] hover:text-[#F4EBD9] cursor-pointer"
+                    aria-label="Clear search"
+                  >
+                    <X className="w-3.5 h-3.5" />
+                  </button>
+                )}
+              </div>
+              <button
+                type="button"
+                onClick={() => setMatchMySkillsOnly((v) => !v)}
+                className={`inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold border transition-colors cursor-pointer shrink-0 ${
+                  matchMySkillsOnly
+                    ? 'bg-[#E07A5F] text-[#12100E] border-[#E07A5F]'
+                    : 'bg-[#12100E] text-[#C4B5A5] border-[#332A22] hover:border-[#E07A5F]'
+                }`}
+              >
+                <Sparkles className="w-3.5 h-3.5" />
+                <span>Match My Skills</span>
+              </button>
+            </div>
+
+            {mySkills.length > 0 && (
+              <div className="flex flex-wrap items-center gap-1.5">
+                <span className="text-[10px] font-mono uppercase text-[#8C7F73] mr-1">Filter by skill:</span>
+                <button
+                  type="button"
+                  onClick={() => setBroadcastSkillFilter('ALL')}
+                  className={`px-2.5 py-1 rounded-full text-[11px] font-medium cursor-pointer transition-colors ${
+                    broadcastSkillFilter === 'ALL'
+                      ? 'bg-[#E07A5F] text-[#12100E] font-bold'
+                      : 'bg-[#201B16] text-[#9E9084] hover:text-[#F4EBD9]'
+                  }`}
+                >
+                  All Skills
+                </button>
+                {mySkills.slice(0, 8).map((skill) => (
+                  <button
+                    key={skill}
+                    type="button"
+                    onClick={() => setBroadcastSkillFilter(broadcastSkillFilter === skill ? 'ALL' : skill)}
+                    className={`px-2.5 py-1 rounded-full text-[11px] font-medium cursor-pointer transition-colors ${
+                      broadcastSkillFilter === skill
+                        ? 'bg-[#E07A5F] text-[#12100E] font-bold'
+                        : 'bg-[#201B16] text-[#9E9084] hover:text-[#F4EBD9]'
+                    }`}
+                  >
+                    {skill}
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+
+          {filteredBroadcasted.length === 0 ? (
+            <EmptyState
+              icon={<Radio className="w-5 h-5" />}
+              title={broadcastedReqs.length === 0 ? 'No broadcasted requests yet' : 'No matching broadcasted requests'}
+              description={
+                broadcastedReqs.length === 0
+                  ? 'When customers broadcast a project requirement to all freelancers, it appears here.'
+                  : 'Try clearing your search or skill filter to see all broadcasted customer requests.'
+              }
+            />
           ) : (
-            reqs.map((r) => {
-              const cust = db.customers.find((c) => c.id === r.customerId);
-              const cu = cust ? db.users.find((u) => u.id === cust.userId) : undefined;
-              const already = myProposals.some((p) => p.requirementId === r.id && p.status !== 'WITHDRAWN');
-              return (
-                <div key={r.id} className="rounded-2xl bg-[#181512] border border-[#2B241D] p-5 space-y-3">
-                  <div className="flex flex-wrap items-start justify-between gap-2">
-                    <div>
-                      <div className="flex items-center gap-2">
-                        <h3 className="text-sm font-semibold">{r.title}</h3>
-                        <Badge tone={r.visibility === 'INVITED' ? 'accent' : 'info'}>{r.visibility}</Badge>
-                        <Badge tone={r.status === 'OPEN' ? 'success' : 'neutral'}>{r.status}</Badge>
-                      </div>
-                      <div className="text-[11px] text-[#8C7F73] mt-0.5">{cust?.companyName || cu?.name || 'Customer'} · {r.category} · Due {r.deadline}</div>
-                    </div>
-                    <div className="text-sm font-mono font-bold text-[#E07A5F]">{formatMoney(r.budgetMin, r.currency)} – {formatMoney(r.budgetMax, r.currency)}</div>
-                  </div>
-                  <p className="text-xs text-[#C4B5A5] leading-relaxed">{r.description}</p>
-                  <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[#241E19]">
-                    <div className="flex flex-wrap gap-1.5">{r.skills.map((s) => <Badge key={s}>{s}</Badge>)}</div>
-                    <div className="flex gap-2">
-                      <button
-                        onClick={() => {
-                          const conv = messageService.getOrCreateConversation(r.customerId, fpId, r.title, 'REQUIREMENT', r.id);
-                          setActiveConvId(conv.id);
-                          setTab('messages');
-                        }}
-                        className="px-3 py-1.5 rounded-lg bg-[#241E19] text-xs cursor-pointer"
-                      >
-                        Message
-                      </button>
-                      {r.status === 'OPEN' && !already && (
-                        <button
-                          onClick={() => {
-                            setProposeReqId(r.id);
-                            setPrice(String(Math.round((r.budgetMin + r.budgetMax) / 2)));
-                          }}
-                          className="px-3.5 py-1.5 rounded-lg bg-[#E07A5F] text-[#12100E] text-xs font-bold cursor-pointer"
-                        >
-                          Submit Proposal
-                        </button>
-                      )}
-                      {already && <Badge tone="success">Proposal sent</Badge>}
-                    </div>
-                  </div>
-                </div>
-              );
-            })
+            <div className="space-y-3">
+              {filteredBroadcasted.map((r) => renderRequirementCard(r, false))}
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* TAB 2: SPECIAL INVITES (Direct customer requests addressed specifically to this freelancer) */}
+      {tab === 'invited' && (
+        <div className="space-y-4">
+          <div className="rounded-2xl bg-[#181512] border border-[#2B241D] p-4 flex flex-col sm:flex-row sm:items-center gap-2.5">
+            <div className="relative flex-1">
+              <Search className="w-3.5 h-3.5 text-[#8C7F73] absolute left-3 top-1/2 -translate-y-1/2" />
+              <input
+                value={inviteSearch}
+                onChange={(e) => setInviteSearch(e.target.value)}
+                placeholder="Search your special invites by title, client, or skill..."
+                className="w-full pl-9 pr-8 py-2 rounded-xl bg-[#12100E] border border-[#332A22] text-xs text-[#F4EBD9] placeholder:text-[#8C7F73] focus:outline-none focus:border-[#E07A5F]"
+              />
+              {inviteSearch && (
+                <button
+                  type="button"
+                  onClick={() => setInviteSearch('')}
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#8C7F73] hover:text-[#F4EBD9] cursor-pointer"
+                  aria-label="Clear search"
+                >
+                  <X className="w-3.5 h-3.5" />
+                </button>
+              )}
+            </div>
+            <div className="flex items-center gap-1.5 shrink-0">
+              <button
+                type="button"
+                onClick={() => setInviteStatusFilter('ALL')}
+                className={`px-3 py-2 rounded-xl text-xs font-semibold border cursor-pointer ${
+                  inviteStatusFilter === 'ALL'
+                    ? 'bg-[#E07A5F] text-[#12100E] border-[#E07A5F]'
+                    : 'bg-[#12100E] text-[#9E9084] border-[#332A22]'
+                }`}
+              >
+                All ({specialInviteReqs.length})
+              </button>
+              <button
+                type="button"
+                onClick={() => setInviteStatusFilter('OPEN')}
+                className={`px-3 py-2 rounded-xl text-xs font-semibold border cursor-pointer ${
+                  inviteStatusFilter === 'OPEN'
+                    ? 'bg-[#E07A5F] text-[#12100E] border-[#E07A5F]'
+                    : 'bg-[#12100E] text-[#9E9084] border-[#332A22]'
+                }`}
+              >
+                Open ({openInvitesCount})
+              </button>
+            </div>
+          </div>
+
+          {filteredInvites.length === 0 ? (
+            <EmptyState
+              icon={<Star className="w-5 h-5" />}
+              title={specialInviteReqs.length === 0 ? 'No special invites yet' : 'No matching special invites'}
+              description={
+                specialInviteReqs.length === 0
+                  ? 'Direct project requests sent specifically to you by customers will appear here.'
+                  : 'Try adjusting your search query or status filter.'
+              }
+            />
+          ) : (
+            <div className="space-y-3">
+              {filteredInvites.map((r) => renderRequirementCard(r, true))}
+            </div>
           )}
         </div>
       )}
@@ -143,7 +382,7 @@ export const FreelancerMarketplacePage: React.FC = () => {
       {tab === 'proposals' && (
         <div className="space-y-3">
           {myProposals.length === 0 ? (
-            <EmptyState icon={<Send className="w-5 h-5" />} title="No proposals submitted yet" description="Browse Customer Requests and submit your first proposal." />
+            <EmptyState icon={<Send className="w-5 h-5" />} title="No proposals submitted yet" description="Browse Broadcasted Requests or Special Invites and submit your first proposal." />
           ) : (
             myProposals.map((p) => {
               const req = db.requirements.find((r) => r.id === p.requirementId);
@@ -454,6 +693,17 @@ export const FreelancerProfilePage: React.FC = () => {
   const [pfTitle, setPfTitle] = useState('');
   const [pfDesc, setPfDesc] = useState('');
 
+  // Website budget ranges & AI assistant preferences (used as input when "Chat by AI" is active)
+  const initialBudgets = { ...DEFAULT_AI_BUDGETS, ...(fp.aiBudgets || {}) };
+  const [landingMin, setLandingMin] = useState(String(initialBudgets.landingMin));
+  const [landingMax, setLandingMax] = useState(String(initialBudgets.landingMax));
+  const [businessMin, setBusinessMin] = useState(String(initialBudgets.businessMin));
+  const [businessMax, setBusinessMax] = useState(String(initialBudgets.businessMax));
+  const [ecommerceMin, setEcommerceMin] = useState(String(initialBudgets.ecommerceMin));
+  const [ecommerceMax, setEcommerceMax] = useState(String(initialBudgets.ecommerceMax));
+  const [typicalDelivery, setTypicalDelivery] = useState(initialBudgets.typicalDelivery);
+  const [customInstructions, setCustomInstructions] = useState(initialBudgets.customInstructions || '');
+
   const save = async (e: React.FormEvent) => {
     e.preventDefault();
     await freelancerService.updateProfile(fp.id, {
@@ -463,8 +713,18 @@ export const FreelancerProfilePage: React.FC = () => {
       hourlyRate: Number(rate) || fp.hourlyRate,
       location,
       availability,
+      aiBudgets: {
+        landingMin: Number(landingMin) || DEFAULT_AI_BUDGETS.landingMin,
+        landingMax: Number(landingMax) || DEFAULT_AI_BUDGETS.landingMax,
+        businessMin: Number(businessMin) || DEFAULT_AI_BUDGETS.businessMin,
+        businessMax: Number(businessMax) || DEFAULT_AI_BUDGETS.businessMax,
+        ecommerceMin: Number(ecommerceMin) || DEFAULT_AI_BUDGETS.ecommerceMin,
+        ecommerceMax: Number(ecommerceMax) || DEFAULT_AI_BUDGETS.ecommerceMax,
+        typicalDelivery: typicalDelivery.trim() || DEFAULT_AI_BUDGETS.typicalDelivery,
+        customInstructions: customInstructions.trim(),
+      },
     });
-    toast('Profile updated', 'success');
+    toast('Profile & AI budget settings updated', 'success');
   };
 
   return (
@@ -494,7 +754,82 @@ export const FreelancerProfilePage: React.FC = () => {
         </div>
         <input value={skillsText} onChange={(e) => setSkillsText(e.target.value)} placeholder="Skills (comma separated)" className="w-full px-3 py-2 rounded-lg bg-[#12100E] border border-[#332A22] text-xs" />
         <textarea value={bio} onChange={(e) => setBio(e.target.value)} rows={3} placeholder="Bio..." className="w-full px-3 py-2 rounded-lg bg-[#12100E] border border-[#332A22] text-xs" />
-        <button className="px-4 py-2 rounded-lg bg-[#E07A5F] text-[#12100E] text-xs font-bold cursor-pointer">Save Profile</button>
+
+        {/* Website Budgets & AI Assistant Knowledge Input */}
+        <div className="pt-4 border-t border-[var(--gs-divider)] space-y-3.5">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-2">
+              <Bot className="w-4 h-4 text-[var(--gs-accent)]" />
+              <h4 className="text-sm font-semibold">AI Chat Assistant · Website Budgets & Rules</h4>
+            </div>
+            <span className="text-[10px] font-mono px-2 py-0.5 rounded-full gs-surface-inner text-[var(--gs-accent)] font-semibold">
+              Currency: {fp.currency}
+            </span>
+          </div>
+          <p className="text-xs text-[var(--gs-text-muted)] leading-relaxed flex items-start gap-2 p-3 rounded-xl gs-surface-inner border border-[var(--gs-border)]">
+            <ShieldCheck className="w-4 h-4 text-emerald-500 shrink-0 mt-0.5" />
+            <span>
+              When you enable <strong>Chat by AI</strong> in Conversations, your AI uses your skills, bio, portfolio, and these website budget ranges to answer client questions & gather requirements. It will <strong>never finalize or confirm a deal</strong> without your personal approval.
+            </span>
+          </p>
+
+          <div className="grid sm:grid-cols-3 gap-3 text-xs">
+            <div className="p-3 rounded-xl gs-surface-inner border border-[var(--gs-border)] space-y-2">
+              <div className="font-semibold text-[11px]">Landing / Starter Site ({fp.currency})</div>
+              <div className="grid grid-cols-2 gap-2">
+                <div>
+                  <label className="text-[10px] text-[var(--gs-text-muted)] block mb-0.5">Min</label>
+                  <input type="number" value={landingMin} onChange={(e) => setLandingMin(e.target.value)} className="w-full px-2.5 py-1.5 rounded-lg bg-[#12100E] border border-[#332A22] text-xs font-mono" />
+                </div>
+                <div>
+                  <label className="text-[10px] text-[var(--gs-text-muted)] block mb-0.5">Max</label>
+                  <input type="number" value={landingMax} onChange={(e) => setLandingMax(e.target.value)} className="w-full px-2.5 py-1.5 rounded-lg bg-[#12100E] border border-[#332A22] text-xs font-mono" />
+                </div>
+              </div>
+            </div>
+
+            <div className="p-3 rounded-xl gs-surface-inner border border-[var(--gs-border)] space-y-2">
+              <div className="font-semibold text-[11px]">Business Website ({fp.currency})</div>
+              <div className="grid grid-cols-2 gap-2">
+                <div>
+                  <label className="text-[10px] text-[var(--gs-text-muted)] block mb-0.5">Min</label>
+                  <input type="number" value={businessMin} onChange={(e) => setBusinessMin(e.target.value)} className="w-full px-2.5 py-1.5 rounded-lg bg-[#12100E] border border-[#332A22] text-xs font-mono" />
+                </div>
+                <div>
+                  <label className="text-[10px] text-[var(--gs-text-muted)] block mb-0.5">Max</label>
+                  <input type="number" value={businessMax} onChange={(e) => setBusinessMax(e.target.value)} className="w-full px-2.5 py-1.5 rounded-lg bg-[#12100E] border border-[#332A22] text-xs font-mono" />
+                </div>
+              </div>
+            </div>
+
+            <div className="p-3 rounded-xl gs-surface-inner border border-[var(--gs-border)] space-y-2">
+              <div className="font-semibold text-[11px]">E-Commerce / Custom ({fp.currency})</div>
+              <div className="grid grid-cols-2 gap-2">
+                <div>
+                  <label className="text-[10px] text-[var(--gs-text-muted)] block mb-0.5">Min</label>
+                  <input type="number" value={ecommerceMin} onChange={(e) => setEcommerceMin(e.target.value)} className="w-full px-2.5 py-1.5 rounded-lg bg-[#12100E] border border-[#332A22] text-xs font-mono" />
+                </div>
+                <div>
+                  <label className="text-[10px] text-[var(--gs-text-muted)] block mb-0.5">Max</label>
+                  <input type="number" value={ecommerceMax} onChange={(e) => setEcommerceMax(e.target.value)} className="w-full px-2.5 py-1.5 rounded-lg bg-[#12100E] border border-[#332A22] text-xs font-mono" />
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div className="grid sm:grid-cols-2 gap-3">
+            <div>
+              <label className="text-[11px] text-[var(--gs-text-muted)] block mb-1">Typical Delivery Time</label>
+              <input value={typicalDelivery} onChange={(e) => setTypicalDelivery(e.target.value)} placeholder="e.g. 5–14 days" className="w-full px-3 py-2 rounded-lg bg-[#12100E] border border-[#332A22] text-xs" />
+            </div>
+            <div>
+              <label className="text-[11px] text-[var(--gs-text-muted)] block mb-1">AI Assistant Custom Note (optional)</label>
+              <input value={customInstructions} onChange={(e) => setCustomInstructions(e.target.value)} placeholder="e.g. Mention WhatsApp booking, custom domain, mobile speed..." className="w-full px-3 py-2 rounded-lg bg-[#12100E] border border-[#332A22] text-xs" />
+            </div>
+          </div>
+        </div>
+
+        <button className="px-4 py-2 rounded-lg bg-[#E07A5F] text-[#12100E] text-xs font-bold cursor-pointer">Save Profile & AI Settings</button>
       </form>
 
       <div className="rounded-2xl bg-[#181512] border border-[#2B241D] p-5 space-y-4">

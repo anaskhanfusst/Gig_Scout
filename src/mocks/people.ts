@@ -32,6 +32,16 @@ export const seedFreelancers: FreelancerProfile[] = [
       { id: 'pf-1', title: 'Saffron & Sage Restaurant', description: 'Online menu with WhatsApp ordering.', imageUrl: 'https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=800&q=80', demoSlug: 'saffron-sage', tags: ['Restaurant', 'React'] },
       { id: 'pf-2', title: 'Premier Dental Clinic', description: 'Appointment booking site.', imageUrl: 'https://images.unsplash.com/photo-1629909613654-28e377c37b09?auto=format&fit=crop&w=800&q=80', demoSlug: 'islamabad-smile-suite', tags: ['Clinic', 'Booking'] },
     ],
+    aiBudgets: {
+      landingMin: 40000,
+      landingMax: 75000,
+      businessMin: 80000,
+      businessMax: 160000,
+      ecommerceMin: 160000,
+      ecommerceMax: 350000,
+      typicalDelivery: '5–14 days',
+      customInstructions: 'Highlight mobile-first speed, WhatsApp booking integration, and custom domain setup. Always gather requirements before I personally finalize the quote.',
+    },
     verified: true, rankBoost: 0, completedProjects: 3, joinedAt: d(240),
   },
   {
@@ -43,6 +53,15 @@ export const seedFreelancers: FreelancerProfile[] = [
     portfolio: [
       { id: 'pf-3', title: 'Velour & Oak Living Store', description: 'Modern e-commerce catalog with WhatsApp checkout.', imageUrl: 'https://images.unsplash.com/photo-1586023492125-27b2c045efd7?auto=format&fit=crop&w=800&q=80', demoSlug: 'velour-oak', tags: ['E-commerce', 'Shopify'] },
     ],
+    aiBudgets: {
+      landingMin: 60000,
+      landingMax: 110000,
+      businessMin: 120000,
+      businessMax: 240000,
+      ecommerceMin: 220000,
+      ecommerceMax: 500000,
+      typicalDelivery: '7–21 days',
+    },
     verified: true, rankBoost: 0, completedProjects: 12, joinedAt: d(400),
   },
   {
