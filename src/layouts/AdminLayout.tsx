@@ -1,18 +1,27 @@
 import React, { useCallback, useState } from 'react';
-import { NavLink, Outlet, useNavigate } from 'react-router-dom';
+import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import {
-  LayoutDashboard, Users, Building2, Globe, FolderKanban, Star, Award,
-  Tags, CreditCard, BarChart3, ShieldAlert, Sliders, LogOut, Menu, X,
+  LayoutDashboard, Users, ShieldAlert, Globe, Sliders, LogOut, Menu, X,
 } from 'lucide-react';
 import { useAuth } from '../hooks/useAuth.tsx';
 import { Avatar } from '../components/ui/index.tsx';
 import { BrandLogoBadge } from '../components/BrandLogo.tsx';
-import { ThemeBackgroundSpheres, ThemeSwitcher } from '../components/ThemeShell.tsx';
+import { ThemeSwitcher } from '../components/ThemeShell.tsx';
 import { LayoutSidebarProvider } from '../hooks/useLayoutSidebar.tsx';
+
+const ADMIN_PAGE_META: Record<string, { title: string; subtitle: string }> = {
+  '/admin': { title: 'Overview', subtitle: 'Live counts and a snapshot of marketplace activity.' },
+  '/admin/freelancers': { title: 'Freelancers', subtitle: 'Verification, status, rank, boost, and generated demos.' },
+  '/admin/users-moderation': { title: 'Users & Moderation', subtitle: 'Customers, reviews, and open disputes.' },
+  '/admin/leads': { title: 'External Leads', subtitle: 'Search, filter, and review assigned business leads.' },
+  '/admin/governance': { title: 'Governance', subtitle: 'Scoring weights, mock invoices, and data reset.' },
+};
 
 export function AdminLayout() {
   const { session, logout } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
+  const pageMeta = ADMIN_PAGE_META[location.pathname] ?? ADMIN_PAGE_META['/admin'];
   const [mobileOpen, setMobileOpen] = useState(false);
   const [immersiveCount, setImmersiveCount] = useState(0);
   const isImmersive = immersiveCount > 0;
@@ -24,21 +33,13 @@ export function AdminLayout() {
   const navItems = [
     { to: '/admin', end: true, label: 'Overview', icon: LayoutDashboard },
     { to: '/admin/freelancers', label: 'Freelancers', icon: Users },
-    { to: '/admin/customers', label: 'Customers', icon: Building2 },
-    { to: '/admin/leads', label: 'Leads Monitor', icon: Building2 },
-    { to: '/admin/demos', label: 'Demo Websites', icon: Globe },
-    { to: '/admin/projects', label: 'Projects', icon: FolderKanban },
-    { to: '/admin/reviews', label: 'Reviews', icon: Star },
-    { to: '/admin/rankings', label: 'Rankings', icon: Award },
-    { to: '/admin/categories', label: 'Skills & Categories', icon: Tags },
-    { to: '/admin/payments', label: 'Payments', icon: CreditCard },
-    { to: '/admin/reports', label: 'Reports', icon: BarChart3 },
-    { to: '/admin/disputes', label: 'Disputes', icon: ShieldAlert },
-    { to: '/admin/settings', label: 'Platform Settings', icon: Sliders },
+    { to: '/admin/users-moderation', label: 'Users & Moderation', icon: ShieldAlert },
+    { to: '/admin/leads', label: 'External Leads', icon: Globe },
+    { to: '/admin/governance', label: 'Governance', icon: Sliders },
   ];
 
   const sidebar = (
-    <div className="flex flex-col h-full w-full gs-surface overflow-hidden">
+    <div className="flex flex-col h-full w-full min-w-0 gs-surface overflow-hidden">
       <div className="h-[59px] px-4 shrink-0 flex items-center justify-between border-b border-[var(--gs-divider)]">
         <div className="flex items-center gap-2.5">
           <BrandLogoBadge size="md" />
@@ -51,7 +52,7 @@ export function AdminLayout() {
           <X className="w-5 h-5" />
         </button>
       </div>
-      <nav className="flex-1 overflow-y-auto px-3 py-4 space-y-1.5">
+      <nav className="overflow-y-auto overflow-x-hidden min-h-0 flex-1 px-3 py-4 space-y-1.5">
         <div className="px-2.5 mb-1.5 text-[10px] font-mono font-semibold uppercase tracking-wider gs-section-label">Administration</div>
         {navItems.map((item) => {
           const Icon = item.icon;
@@ -77,7 +78,7 @@ export function AdminLayout() {
           );
         })}
       </nav>
-      <div className="p-3 border-t border-[var(--gs-divider)]">
+      <div className="p-3 border-t border-[var(--gs-divider)] shrink-0">
         {session && (
           <div className="flex items-center gap-2 p-2 rounded-xl gs-surface-inner">
             <Avatar name={session.user.name} color={session.user.avatarColor} size="sm" />
@@ -108,12 +109,11 @@ export function AdminLayout() {
       isImmersive={isImmersive}
       enterImmersive={enterImmersive}
     >
-      <div className="h-screen overflow-hidden gs-shell flex relative">
-        <ThemeBackgroundSpheres />
+      <div className="h-screen w-full max-w-full overflow-x-hidden overflow-y-hidden gs-shell flex relative">
         {!isImmersive && (
-          <aside className="hidden lg:flex w-60 shrink-0 h-screen p-3 pr-0 relative z-10">{sidebar}</aside>
+          <aside className="hidden lg:flex w-60 shrink-0 h-screen p-3 pr-0 relative z-10 overflow-x-hidden">{sidebar}</aside>
         )}
-        <div className="flex-1 flex flex-col min-w-0 h-screen overflow-hidden relative z-20">
+        <div className="flex-1 flex flex-col min-w-0 max-w-full h-screen overflow-x-hidden overflow-y-hidden relative z-20">
           <header className="h-14 lg:h-[72px] shrink-0 px-4 sm:px-6 border-b border-[var(--gs-divider)] bg-[var(--gs-surface-header)] flex items-center justify-between gap-3 z-20">
             <div className="flex items-center gap-3 min-w-0">
               <button onClick={() => setMobileOpen(true)} className={`${isImmersive ? '' : 'lg:hidden'} p-2 rounded-xl gs-surface-inner border border-[var(--gs-border)] cursor-pointer`} aria-label="Open menu">
@@ -123,8 +123,18 @@ export function AdminLayout() {
           </div>
           <ThemeSwitcher />
         </header>
-        <main className="flex-1 p-4 sm:p-6 min-w-0 overflow-y-auto">
-          <Outlet />
+        <main className="flex-1 min-w-0 max-w-full min-h-0 flex flex-col overflow-x-hidden overflow-y-hidden">
+          <div className="sticky top-0 z-10 shrink-0 border-b border-[var(--gs-divider)] bg-[var(--gs-bg)]">
+            <div className="px-6 py-5 max-w-6xl w-full min-w-0">
+              <h2 className="text-lg font-bold text-[var(--gs-text-heading)]">{pageMeta.title}</h2>
+              <p className="text-xs text-[var(--gs-text-muted)] mt-1">{pageMeta.subtitle}</p>
+            </div>
+          </div>
+          <div className="flex-1 min-h-0 min-w-0 overflow-y-auto overflow-x-hidden">
+            <div className="px-6 py-5 max-w-6xl w-full min-w-0">
+              <Outlet />
+            </div>
+          </div>
         </main>
 
         {/* Mobile App Bottom Navigation */}
@@ -134,10 +144,10 @@ export function AdminLayout() {
         >
           {[
             { to: '/admin', end: true, label: 'Overview', icon: LayoutDashboard },
-            { to: '/admin/freelancers', label: 'Devs', icon: Users },
-            { to: '/admin/customers', label: 'Clients', icon: Building2 },
-            { to: '/admin/projects', label: 'Projects', icon: FolderKanban },
-            { to: '/admin/payments', label: 'Payments', icon: CreditCard },
+            { to: '/admin/freelancers', label: 'Freelancers', icon: Users },
+            { to: '/admin/users-moderation', label: 'Users', icon: ShieldAlert },
+            { to: '/admin/leads', label: 'Leads', icon: Globe },
+            { to: '/admin/governance', label: 'Governance', icon: Sliders },
           ].map((item) => {
             const Icon = item.icon;
             return (

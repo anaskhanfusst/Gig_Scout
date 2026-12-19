@@ -39,9 +39,8 @@ import {
 
 // Admin pages
 import {
-  AdminOverviewPage, AdminFreelancersPage, AdminCustomersPage, AdminLeadsPage,
-  AdminDemosPage, AdminProjectsPage, AdminReviewsPage, AdminRankingsPage,
-  AdminCategoriesPage, AdminPaymentsPage, AdminReportsPage, AdminDisputesPage, AdminSettingsPage,
+  AdminOverviewPage, AdminFreelancersPage, AdminUsersModerationPage,
+  AdminLeadsPage, AdminGovernancePage,
 } from './pages/admin/AdminPages.tsx';
 
 export default function App() {
@@ -104,17 +103,20 @@ export default function App() {
             <Route path="/admin" element={<RequireAuth role="ADMIN"><AdminLayout /></RequireAuth>}>
               <Route index element={<AdminOverviewPage />} />
               <Route path="freelancers" element={<AdminFreelancersPage />} />
-              <Route path="customers" element={<AdminCustomersPage />} />
+              <Route path="users-moderation" element={<AdminUsersModerationPage />} />
               <Route path="leads" element={<AdminLeadsPage />} />
-              <Route path="demos" element={<AdminDemosPage />} />
-              <Route path="projects" element={<AdminProjectsPage />} />
-              <Route path="reviews" element={<AdminReviewsPage />} />
-              <Route path="rankings" element={<AdminRankingsPage />} />
-              <Route path="categories" element={<AdminCategoriesPage />} />
-              <Route path="payments" element={<AdminPaymentsPage />} />
-              <Route path="reports" element={<AdminReportsPage />} />
-              <Route path="disputes" element={<AdminDisputesPage />} />
-              <Route path="settings" element={<AdminSettingsPage />} />
+              <Route path="categories" element={<Navigate to="/admin/governance" replace />} />
+              <Route path="governance" element={<AdminGovernancePage />} />
+              <Route path="customers" element={<Navigate to="/admin/users-moderation" replace />} />
+              <Route path="reviews" element={<Navigate to="/admin/users-moderation" replace />} />
+              <Route path="disputes" element={<Navigate to="/admin/users-moderation" replace />} />
+              <Route path="leads-demos" element={<Navigate to="/admin/leads" replace />} />
+              <Route path="demos" element={<Navigate to="/admin/freelancers" replace />} />
+              <Route path="settings" element={<Navigate to="/admin/governance" replace />} />
+              <Route path="payments" element={<Navigate to="/admin/governance" replace />} />
+              <Route path="rankings" element={<Navigate to="/admin/freelancers" replace />} />
+              <Route path="projects" element={<Navigate to="/admin" replace />} />
+              <Route path="reports" element={<Navigate to="/admin" replace />} />
             </Route>
 
             <Route path="/dashboard" element={<Navigate to="/f" replace />} />
