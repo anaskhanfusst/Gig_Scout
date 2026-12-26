@@ -49,11 +49,9 @@ export const WebsitePreviewWorkspace: React.FC<WebsitePreviewWorkspaceProps> = (
   const [showAuditModal, setShowAuditModal] = useState(false);
   const [selectedVersion, setSelectedVersion] = useState<string>(initialWebsite.version || '1.0');
 
-  // Multi-page navigation state
   const pages = website.pages && website.pages.length > 0 ? website.pages : ['Home', 'Offerings', 'About', 'Contact'];
   const [activePage, setActivePage] = useState<string>(pages[0]);
 
-  // Dimension mapping
   const viewportDimensions: Record<DeviceViewport, { width: string; height?: string; label: string; isFrame?: boolean }> = {
     'desktop': { width: 'w-full max-w-6xl', height: 'min-h-[820px]', label: '1440 × 900 · Desktop' },
     'laptop': { width: 'w-full max-w-[1024px]', height: 'min-h-[768px]', label: '1024 × 768 · Laptop' },
@@ -82,10 +80,8 @@ export const WebsitePreviewWorkspace: React.FC<WebsitePreviewWorkspaceProps> = (
     window.open(previewAddress, '_blank');
   };
 
-  // Switch versions without mutating the baseline
   const handleVersionChange = (ver: string) => {
     setSelectedVersion(ver);
-    // Find version record
     const rev = website.revisionHistory?.find(r => r.version === ver);
     if (rev) {
       setWebsite(prev => ({
@@ -98,9 +94,7 @@ export const WebsitePreviewWorkspace: React.FC<WebsitePreviewWorkspaceProps> = (
 
   return (
     <div className="fixed inset-0 z-50 bg-[#0E0C0A] flex flex-col select-none text-[#F4EBD9]">
-      {/* Top Browser Preview Toolbar — Single-line, zero-wrap, balanced */}
       <div className="h-14 shrink-0 px-3 sm:px-5 bg-[#161310] border-b border-[#26211C] flex items-center justify-between gap-2.5 sm:gap-3 text-xs sticky top-0 z-30 shadow-md overflow-hidden">
-        {/* Left: Hamburger, Back & Identity */}
         <div className="flex items-center gap-2 sm:gap-2.5 min-w-0 shrink">
           {!isStandalone && sidebar && (
             <button
@@ -133,7 +127,6 @@ export const WebsitePreviewWorkspace: React.FC<WebsitePreviewWorkspaceProps> = (
               {website.name}
             </span>
 
-            {/* Version Selector Dropdown */}
             <div className="relative shrink-0">
               <select
                 value={selectedVersion}
@@ -153,7 +146,6 @@ export const WebsitePreviewWorkspace: React.FC<WebsitePreviewWorkspaceProps> = (
           </div>
         </div>
 
-        {/* Center: Realistic Browser Address Bar */}
         <div className="hidden lg:flex flex-1 min-w-0 max-w-md items-center gap-2 px-3 py-1.5 rounded-full bg-[#1C1814] border border-[#2B231D] text-xs font-mono justify-between shadow-inner">
           <div className="flex items-center gap-2 min-w-0 truncate text-[#C4B5A5]">
             <Lock className="w-3.5 h-3.5 text-[#68D391] shrink-0" />
@@ -179,9 +171,7 @@ export const WebsitePreviewWorkspace: React.FC<WebsitePreviewWorkspaceProps> = (
           </div>
         </div>
 
-        {/* Right: Viewport Modes & Actions */}
         <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
-          {/* Viewport Toggles */}
           <div className="flex items-center bg-[#1C1814] p-0.5 rounded-lg border border-[#2B231D] shrink-0">
             <button
               onClick={() => setViewport('desktop')}
@@ -230,7 +220,6 @@ export const WebsitePreviewWorkspace: React.FC<WebsitePreviewWorkspaceProps> = (
             </button>
           </div>
 
-          {/* Responsive Quality Audit Trigger */}
           <button
             onClick={() => setShowAuditModal(true)}
             className="hidden xl:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-[#1F1915] border border-[#332A22] text-xs text-[#68D391] hover:border-[#68D391]/40 transition-all font-mono font-semibold whitespace-nowrap shrink-0 cursor-pointer"
@@ -240,7 +229,6 @@ export const WebsitePreviewWorkspace: React.FC<WebsitePreviewWorkspaceProps> = (
             <span>Audit ({website.qualityScore || 98})</span>
           </button>
 
-          {/* Edit in Studio */}
           {onEditInStudio && (
             <button
               onClick={() => onEditInStudio(website)}
@@ -251,7 +239,6 @@ export const WebsitePreviewWorkspace: React.FC<WebsitePreviewWorkspaceProps> = (
             </button>
           )}
 
-          {/* Open in New Tab */}
           <button
             onClick={handleOpenNewTab}
             className="p-1.5 rounded-lg bg-[#1C1814] border border-[#2B231D] text-[#8C7F73] hover:text-[#F4EBD9] transition-colors shrink-0 cursor-pointer"
@@ -260,7 +247,6 @@ export const WebsitePreviewWorkspace: React.FC<WebsitePreviewWorkspaceProps> = (
             <ExternalLink className="w-3.5 h-3.5" />
           </button>
 
-          {/* Fullscreen Toggle */}
           <button
             onClick={() => setIsFullscreen(!isFullscreen)}
             className="p-1.5 rounded-lg bg-[#1C1814] border border-[#2B231D] text-[#8C7F73] hover:text-[#F4EBD9] transition-colors shrink-0 cursor-pointer"
@@ -271,12 +257,10 @@ export const WebsitePreviewWorkspace: React.FC<WebsitePreviewWorkspaceProps> = (
         </div>
       </div>
 
-      {/* Simulated Top Loading Bar */}
       {isRefreshing && (
         <div className="h-0.5 bg-[#E07A5F] w-full animate-pulse transition-all shrink-0" />
       )}
 
-      {/* Viewport Dimension Sub-bar */}
       {!isFullscreen && (
         <div className="shrink-0 bg-[#12100E] border-b border-[#221B16] px-4 sm:px-5 py-1.5 flex items-center justify-between gap-3 text-[11px] font-mono text-[#8C7F73] overflow-hidden">
           <div className="flex items-center gap-2 min-w-0 truncate">
@@ -291,7 +275,6 @@ export const WebsitePreviewWorkspace: React.FC<WebsitePreviewWorkspaceProps> = (
         </div>
       )}
 
-      {/* MAIN PREVIEW CANVAS WITH DEVICE FRAME */}
       <div className={`flex-1 overflow-auto flex items-start justify-center bg-[#0A0908] ${isFullscreen && viewport === 'desktop' ? 'p-0' : 'p-3 sm:p-6'}`}>
         <div
           className={`transition-all duration-300 relative shadow-2xl overflow-hidden flex flex-col ${
@@ -304,14 +287,12 @@ export const WebsitePreviewWorkspace: React.FC<WebsitePreviewWorkspaceProps> = (
             viewportDimensions[viewport].isFrame ? 'max-h-[calc(100vh-140px)]' : viewportDimensions[viewport].height || ''
           }`}
         >
-          {/* Subtle Phone / Tablet Speaker Notch */}
           {viewportDimensions[viewport].isFrame && (
             <div className="w-full shrink-0 bg-[#1A1613] py-2 flex items-center justify-center border-b border-black/30">
               <div className="w-16 h-1.5 rounded-full bg-white/15" />
             </div>
           )}
 
-          {/* ACTUAL LIVE MULTI-PAGE WEBSITE RENDERER */}
           <div className="w-full flex-1 overflow-y-auto overflow-x-hidden">
             <LiveWebsiteRenderer
               website={website}
@@ -323,7 +304,6 @@ export const WebsitePreviewWorkspace: React.FC<WebsitePreviewWorkspaceProps> = (
         </div>
       </div>
 
-      {/* Responsive Quality Audit Modal */}
       {showAuditModal && (
         <ResponsiveAuditModal
           website={website}

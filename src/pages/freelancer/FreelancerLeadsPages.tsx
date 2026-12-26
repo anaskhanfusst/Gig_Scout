@@ -175,7 +175,6 @@ export const DiscoverBusinessesPage: React.FC = () => {
 
   return (
     <div className="p-4 sm:p-6 max-w-7xl mx-auto space-y-5">
-      {/* Discovery Mode Switcher */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div className="inline-flex flex-wrap items-center gap-1.5 p-1 rounded-2xl gs-surface">
           <button
@@ -216,7 +215,6 @@ export const DiscoverBusinessesPage: React.FC = () => {
         </div>
       </div>
 
-      {/* Mode 1: Category + KM Radius Filter Bar */}
       {discoveryMode === 'FILTER' && (
         <form
           onSubmit={handleSearch}
@@ -330,7 +328,6 @@ export const DiscoverBusinessesPage: React.FC = () => {
         </form>
       )}
 
-      {/* Mode 2: Interactive Map Discovery (Radius Circle + 2-Point A->B) */}
       {discoveryMode === 'MAP' && (
         <MapDiscoveryPanel
           categories={categories}
@@ -345,7 +342,6 @@ export const DiscoverBusinessesPage: React.FC = () => {
         />
       )}
 
-      {/* Mode 3: AI Conversational Lead Finder */}
       {discoveryMode === 'AI_CHAT' && (
         <AiLeadChatPanel
           freelancerId={fpId}
@@ -358,7 +354,6 @@ export const DiscoverBusinessesPage: React.FC = () => {
 
       {error && <ErrorState message={error} onRetry={() => handleSearch({ preventDefault() {} } as any)} />}
 
-      {/* Clicked Business Inline Workspace (Details & Notes -> Create Demo -> Demo & Template -> Proceed to Pitch -> Conversation & Pitch) */}
       {activeLead && (
         <div ref={workspaceRef} className="scroll-mt-20">
           <BusinessWorkspacePanel
@@ -372,7 +367,6 @@ export const DiscoverBusinessesPage: React.FC = () => {
         </div>
       )}
 
-      {/* Results Toolbar */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-2.5 text-xs text-[#9E9084]">
           {latestResultIds && (
@@ -425,7 +419,6 @@ export const DiscoverBusinessesPage: React.FC = () => {
         </span>
       </div>
 
-      {/* Discovered Businesses Table (No outer Demo button — click any business row to open full workspace) */}
       {searching ? (
         <LoadingSkeleton rows={4} />
       ) : sorted.length === 0 ? (

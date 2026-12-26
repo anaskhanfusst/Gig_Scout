@@ -2,29 +2,17 @@ import React from 'react';
 import { Sun, Moon } from 'lucide-react';
 import { useTheme } from '../hooks/useTheme.tsx';
 
-/**
- * Reusable three-sphere decorative background matching both Light and Dark
- * reference designs. Pure CSS circles, non-interactive, zero blur glow,
- * always positioned behind portal content.
- */
 export const ThemeBackgroundSpheres: React.FC = () => (
   <div
     aria-hidden="true"
     className="gs-spheres fixed inset-0 pointer-events-none overflow-hidden z-0"
   >
-    {/* Circle 1 — Top Right (large, partially outside viewport) */}
     <div className="gs-sphere gs-sphere-top-right" />
-    {/* Circle 2 — Center (medium, softly behind central cards) */}
     <div className="gs-sphere gs-sphere-center" />
-    {/* Circle 3 — Bottom Left (large, partially outside viewport) */}
     <div className="gs-sphere gs-sphere-bottom-left" />
   </div>
 );
 
-/**
- * Shared Light / Dark theme switcher placed in portal headers and public navs.
- * Immediate switch without page reload, persisted per authenticated user.
- */
 export const ThemeSwitcher: React.FC<{ compact?: boolean }> = ({ compact = false }) => {
   const { theme, setTheme } = useTheme();
 

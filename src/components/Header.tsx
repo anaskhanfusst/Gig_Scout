@@ -25,7 +25,6 @@ export const Header: React.FC<HeaderProps> = ({
 }) => {
   return (
     <header className="h-16 px-4 sm:px-8 border-b border-[#26211C] bg-[#12100E]/95 backdrop-blur-md flex items-center justify-between sticky top-0 z-20">
-      {/* Title, Mobile Menu Trigger & Subtitle */}
       <div className="flex items-center gap-3 min-w-0">
         {onToggleMobileMenu && (
           <button
@@ -43,9 +42,7 @@ export const Header: React.FC<HeaderProps> = ({
         </div>
       </div>
 
-      {/* Action Zone */}
       <div className="flex items-center gap-2 sm:gap-4 shrink-0">
-        {/* Currency Switcher (PKR / USD) */}
         <div className="flex items-center bg-[#1A1612] p-0.5 sm:p-1 rounded-lg border border-[#2B241D]">
           <button
             onClick={() => onUpdateSettings({ defaultCurrency: 'PKR' })}
@@ -71,7 +68,6 @@ export const Header: React.FC<HeaderProps> = ({
           </button>
         </div>
 
-        {/* Global AI Command Center Trigger */}
         <button
           onClick={onOpenCommand}
           className="flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-3 py-1.5 rounded-lg bg-[#1F1915] border border-[#332A22] text-xs text-[#C4B5A5] hover:text-[#F4EBD9] hover:border-[#E07A5F]/50 transition-all shadow-sm"
@@ -83,7 +79,6 @@ export const Header: React.FC<HeaderProps> = ({
           </kbd>
         </button>
 
-        {/* Primary Run Button */}
         <button
           onClick={onStartRun}
           disabled={isRunActive}

@@ -47,7 +47,6 @@ export const PipelineView: React.FC<PipelineViewProps> = ({
 
   return (
     <div className="p-4 sm:p-8 space-y-4 sm:space-y-6 max-w-7xl mx-auto">
-      {/* Title */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h2 className="text-2xl font-bold text-[#F4EBD9] tracking-tight font-serif">Pipeline</h2>
@@ -60,9 +59,7 @@ export const PipelineView: React.FC<PipelineViewProps> = ({
         </div>
       </div>
 
-      {/* Filter Tabs & Search Bar */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pt-2">
-        {/* Segmented Filter Control */}
         <div className="flex flex-wrap items-center gap-1 p-1 bg-[#181512] border border-[#2B241D] rounded-lg">
           {filterTabs.map((tab) => (
             <button
@@ -79,7 +76,6 @@ export const PipelineView: React.FC<PipelineViewProps> = ({
           ))}
         </div>
 
-        {/* Search */}
         <div className="relative min-w-[260px]">
           <Search className="w-3.5 h-3.5 text-[#8C7F73] absolute left-3 top-1/2 -translate-y-1/2" />
           <input
@@ -92,7 +88,6 @@ export const PipelineView: React.FC<PipelineViewProps> = ({
         </div>
       </div>
 
-      {/* Main Table */}
       <div className="bg-[#181512] border border-[#2B241D] rounded-xl overflow-hidden shadow-sm">
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">

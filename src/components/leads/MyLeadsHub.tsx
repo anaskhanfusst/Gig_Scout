@@ -164,7 +164,6 @@ export const MyLeadsHub: React.FC = () => {
 
   return (
     <div className="p-4 sm:p-6 pb-24 max-w-[1500px] mx-auto space-y-4">
-      {/* Top Stage Filter Strip */}
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex flex-wrap items-center gap-1.5">
           {[
@@ -219,7 +218,6 @@ export const MyLeadsHub: React.FC = () => {
         </div>
       )}
 
-      {/* Leads Grid View */}
       {!leadId && (
         filteredList.length === 0 ? (
           <div className="rounded-2xl border border-[#2B241D] bg-[#181512] p-8 text-center text-xs text-[#8C7F73]">
@@ -285,7 +283,6 @@ export const MyLeadsHub: React.FC = () => {
         </div>
       )}
 
-      {/* Selected Lead Detail View — Uses Unified BusinessWorkspacePanel + My Leads Deal Progress */}
       {leadId && activeLead && (
         <div className="space-y-4 min-w-0">
           <button

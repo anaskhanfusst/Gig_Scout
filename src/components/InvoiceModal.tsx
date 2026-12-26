@@ -23,7 +23,6 @@ export const InvoiceModal: React.FC<InvoiceModalProps> = ({
   return (
     <div className="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center p-4">
       <div className="bg-[#181512] border border-[#2B241D] rounded-2xl max-w-2xl w-full overflow-hidden shadow-2xl flex flex-col max-h-[90vh]">
-        {/* Modal Header */}
         <div className="px-6 py-4 bg-[#14110E] border-b border-[#26211C] flex items-center justify-between">
           <div className="flex items-center gap-2">
             <h3 className="text-sm font-semibold text-[#F4EBD9]">Invoice {invoice.invoiceNumber}</h3>
@@ -52,9 +51,7 @@ export const InvoiceModal: React.FC<InvoiceModalProps> = ({
           </div>
         </div>
 
-        {/* Printable Invoice Paper Canvas */}
         <div data-gs-preserve-theme="true" className="p-8 overflow-y-auto space-y-6 text-xs text-[#2B2625] bg-[#FFFDF9]">
-          {/* Header */}
           <div className="flex justify-between items-start border-b border-[#E6E1D6] pb-6">
             <div>
               <div className="flex items-center gap-2">
@@ -72,7 +69,6 @@ export const InvoiceModal: React.FC<InvoiceModalProps> = ({
             </div>
           </div>
 
-          {/* Billed To */}
           <div className="grid grid-cols-2 gap-4">
             <div>
               <span className="font-mono text-[10px] text-[#8C7F73] uppercase tracking-wider block">Billed To:</span>
@@ -88,7 +84,6 @@ export const InvoiceModal: React.FC<InvoiceModalProps> = ({
             </div>
           </div>
 
-          {/* Items Table */}
           <table className="w-full text-left border-collapse">
             <thead>
               <tr className="border-b border-[#D5CFC2] font-mono text-[10px] uppercase text-[#6B5E55]">
@@ -110,7 +105,6 @@ export const InvoiceModal: React.FC<InvoiceModalProps> = ({
             </tbody>
           </table>
 
-          {/* Totals */}
           <div className="flex justify-end pt-4 border-t border-[#D5CFC2]">
             <div className="w-64 space-y-2 text-right">
               <div className="flex justify-between text-[#6B5E55]">
@@ -128,7 +122,6 @@ export const InvoiceModal: React.FC<InvoiceModalProps> = ({
             </div>
           </div>
 
-          {/* Notes */}
           <div className="pt-4 border-t border-[#EAE5D9] text-[11px] text-[#6B5E55]">
             <p className="font-semibold text-[#181512]">Payment Instructions & Banking:</p>
             <p className="mt-0.5">{invoice.notes}</p>
@@ -136,7 +129,6 @@ export const InvoiceModal: React.FC<InvoiceModalProps> = ({
           </div>
         </div>
 
-        {/* Modal Bottom Actions */}
         <div className="p-4 bg-[#14110E] border-t border-[#26211C] flex items-center justify-between">
           <button
             onClick={onClose}

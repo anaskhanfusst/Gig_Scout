@@ -262,7 +262,6 @@ export const FreelancerLayout: React.FC = () => {
           <Outlet />
         </main>
 
-        {/* Mobile App Bottom Navigation */}
         <nav
           aria-label="Freelancer mobile navigation"
           className="md:hidden shrink-0 bg-[var(--gs-surface-solid)] border-t border-[var(--gs-border)] grid grid-cols-5 z-30"

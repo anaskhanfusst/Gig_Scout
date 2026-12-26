@@ -224,7 +224,6 @@ export const FreelancerMarketplacePage: React.FC = () => {
         ))}
       </div>
 
-      {/* TAB 1: BROADCASTED REQUESTS (Public customer broadcasts searchable by skills/keywords) */}
       {tab === 'broadcasted' && (
         <div className="space-y-4">
           <div className="rounded-2xl bg-[#181512] border border-[#2B241D] p-4 space-y-3">
@@ -312,7 +311,6 @@ export const FreelancerMarketplacePage: React.FC = () => {
         </div>
       )}
 
-      {/* TAB 2: SPECIAL INVITES (Direct customer requests addressed specifically to this freelancer) */}
       {tab === 'invited' && (
         <div className="space-y-4">
           <div className="rounded-2xl bg-[#181512] border border-[#2B241D] p-4 flex flex-col sm:flex-row sm:items-center gap-2.5">
@@ -693,7 +691,6 @@ export const FreelancerProfilePage: React.FC = () => {
   const [pfTitle, setPfTitle] = useState('');
   const [pfDesc, setPfDesc] = useState('');
 
-  // Website budget ranges & AI assistant preferences (used as input when "Chat by AI" is active)
   const initialBudgets = { ...DEFAULT_AI_BUDGETS, ...(fp.aiBudgets || {}) };
   const [landingMin, setLandingMin] = useState(String(initialBudgets.landingMin));
   const [landingMax, setLandingMax] = useState(String(initialBudgets.landingMax));
@@ -755,7 +752,6 @@ export const FreelancerProfilePage: React.FC = () => {
         <input value={skillsText} onChange={(e) => setSkillsText(e.target.value)} placeholder="Skills (comma separated)" className="w-full px-3 py-2 rounded-lg bg-[#12100E] border border-[#332A22] text-xs" />
         <textarea value={bio} onChange={(e) => setBio(e.target.value)} rows={3} placeholder="Bio..." className="w-full px-3 py-2 rounded-lg bg-[#12100E] border border-[#332A22] text-xs" />
 
-        {/* Website Budgets & AI Assistant Knowledge Input */}
         <div className="pt-4 border-t border-[var(--gs-divider)] space-y-3.5">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2">

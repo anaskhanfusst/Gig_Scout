@@ -172,7 +172,6 @@ export const LiveWebsiteRenderer: React.FC<LiveWebsiteRendererProps> = ({
   const [currentPage, setCurrentPage] = useState<string>(propActivePage || pages[0]);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
-  // Sync current page when switching to a different demo website
   useEffect(() => {
     setCurrentPage(propActivePage || pages[0]);
     setIsMobileMenuOpen(false);
@@ -190,13 +189,11 @@ export const LiveWebsiteRenderer: React.FC<LiveWebsiteRendererProps> = ({
     setCurrency(detectedCurrency);
   }, [detectedCurrency, website.id]);
 
-  // Extract connected sections
   const heroSection = website.sections?.find((s) => s.type === 'hero');
   const catalogSection = website.sections?.find((s) => s.type === 'menu' || s.type === 'services');
   const aboutSection = website.sections?.find((s) => s.type === 'about');
   const hoursSection = website.sections?.find((s) => s.type === 'hours');
 
-  // Derive cohesive palette (respecting website's own palette while falling back cleanly to industry blueprint)
   const rawPalette = (website as any).designSystem?.colorPalette;
   const palette = {
     primary: rawPalette?.primary || (website as WebsiteData).primaryColor || blueprint.palette.primary,
@@ -211,7 +208,6 @@ export const LiveWebsiteRenderer: React.FC<LiveWebsiteRendererProps> = ({
   const bodyFont =
     (website as any).designSystem?.fontPairing?.body || 'Plus Jakarta Sans';
 
-  // Connected real contact & rating details
   const displayRating = bizCtx?.rating ?? 4.9;
   const displayReviewCount = bizCtx?.reviewCount ?? 120;
   const displayCity = bizCtx?.city || bizCtx?.location || '';
@@ -230,7 +226,6 @@ export const LiveWebsiteRenderer: React.FC<LiveWebsiteRendererProps> = ({
   const cleanPhoneDigits = displayPhone.replace(/[^0-9]/g, '') || '923005551234';
   const whatsAppHref = `https://wa.me/${cleanPhoneDigits}?text=${encodeURIComponent(`Hi ${businessName}, I saw your website preview and would like to inquire!`)}`;
 
-  // Build authentic offerings list from website.sections first, paired with industry-matched photos
   const offerings: RenderOffering[] = useMemo(() => {
     const sectionItems = catalogSection?.items || [];
     if (sectionItems.length > 0) {
@@ -265,7 +260,6 @@ export const LiveWebsiteRenderer: React.FC<LiveWebsiteRendererProps> = ({
     return `PKR ${item.pricePKR.toLocaleString()}`;
   };
 
-  // Hero & Gallery photos (prioritize business's own hero images, then industry blueprint photos — NEVER mismatched!)
   const heroPhoto =
     heroSection?.images?.[0] ||
     ((website as any).thumbnailUrl && !(website as any).thumbnailUrl.includes('photo-1517248135467')
@@ -282,7 +276,6 @@ export const LiveWebsiteRenderer: React.FC<LiveWebsiteRendererProps> = ({
     return merged.slice(0, 6);
   }, [website.sections, blueprint.galleryPhotos]);
 
-  // Reviews (prioritize connected lead's real reviews, filled with industry-authentic reviews)
   const reviews = useMemo(() => {
     if (bizCtx?.topReviews && bizCtx.topReviews.length > 0) {
       const fromBiz = bizCtx.topReviews.map((q, idx) => ({
@@ -301,7 +294,6 @@ export const LiveWebsiteRenderer: React.FC<LiveWebsiteRendererProps> = ({
     return blueprint.defaultReviews;
   }, [bizCtx?.topReviews, blueprint.defaultReviews]);
 
-  // Interactive UI states
   const [cartItems, setCartItems] = useState<Array<{ id: string; name: string; pricePKR: number; priceUSD: number; priceGBP: number; quantity: number }>>([]);
   const [isCartOpen, setIsCartOpen] = useState(false);
   const [cartToast, setCartToast] = useState<string | null>(null);
@@ -388,7 +380,6 @@ export const LiveWebsiteRenderer: React.FC<LiveWebsiteRendererProps> = ({
         fontFamily: `"${bodyFont}", sans-serif`,
       }}
     >
-      {/* Cart Toast */}
       {cartToast && (
         <div className="sticky top-16 float-right mr-4 z-40 px-4 py-2 rounded-xl bg-[#181512] text-white shadow-xl text-xs flex items-center gap-2">
           <Check className="w-3.5 h-3.5 text-[#68D391]" />
@@ -399,7 +390,6 @@ export const LiveWebsiteRenderer: React.FC<LiveWebsiteRendererProps> = ({
         </div>
       )}
 
-      {/* Slide-over Cart / Inquiry Bag Drawer */}
       {isCartOpen && (
         <div className="fixed inset-0 z-50 flex justify-end bg-black/60 backdrop-blur-xs">
           <div className="w-full max-w-md bg-white text-[#171717] h-full flex flex-col justify-between shadow-2xl p-6">
@@ -488,7 +478,6 @@ export const LiveWebsiteRenderer: React.FC<LiveWebsiteRendererProps> = ({
         </div>
       )}
 
-      {/* Lightbox */}
       {lightboxImage && (
         <div onClick={() => setLightboxImage(null)} className="fixed inset-0 z-50 bg-black/85 flex items-center justify-center p-4">
           <div className="max-w-4xl max-h-[90vh] relative">
@@ -500,7 +489,6 @@ export const LiveWebsiteRenderer: React.FC<LiveWebsiteRendererProps> = ({
         </div>
       )}
 
-      {/* TOP ANNOUNCEMENT BAR — Connected to actual business hours, location & local currency */}
       <div
         className={`${isMobile ? 'px-3 py-1.5 text-[10px]' : 'px-4 sm:px-8 py-2 text-[11px]'} flex items-center justify-between gap-2 border-b select-none`}
         style={{ backgroundColor: palette.primary, color: '#FFFFFF', borderColor: 'rgba(255,255,255,0.1)' }}
@@ -548,7 +536,6 @@ export const LiveWebsiteRenderer: React.FC<LiveWebsiteRendererProps> = ({
         </div>
       </div>
 
-      {/* HEADER NAVIGATION BAR — Authentic per-business branding, container-aware mobile/tablet/desktop */}
       <header
         className={`sticky top-0 z-30 ${isMobile ? 'px-3.5 py-3 gap-2' : 'px-4 sm:px-8 py-3.5 gap-4'} backdrop-blur-md border-b flex items-center justify-between`}
         style={{
@@ -582,7 +569,6 @@ export const LiveWebsiteRenderer: React.FC<LiveWebsiteRendererProps> = ({
           </div>
         </div>
 
-        {/* Desktop Nav — hidden in mobile/tablet preview frames */}
         {!isCompact && (
           <nav className="hidden md:flex items-center gap-4 lg:gap-5 text-xs font-medium shrink-0">
             {pages.slice(0, 6).map((p, idx) => {
@@ -609,7 +595,6 @@ export const LiveWebsiteRenderer: React.FC<LiveWebsiteRendererProps> = ({
           </nav>
         )}
 
-        {/* Header CTA — shown on tablet & desktop */}
         {!isMobile && (
           <div className="hidden sm:flex items-center gap-2 shrink-0">
             <button
@@ -625,7 +610,6 @@ export const LiveWebsiteRenderer: React.FC<LiveWebsiteRendererProps> = ({
           </div>
         )}
 
-        {/* Mobile / Tablet Menu Toggle */}
         <button
           onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
           className={`${isCompact ? 'inline-flex' : 'md:hidden'} p-2 rounded-lg hover:bg-black/5 cursor-pointer shrink-0`}
@@ -635,7 +619,6 @@ export const LiveWebsiteRenderer: React.FC<LiveWebsiteRendererProps> = ({
         </button>
       </header>
 
-      {/* MOBILE / TABLET SLIDE-DOWN MENU */}
       {isMobileMenuOpen && (
         <div
           className={`${isCompact ? 'block' : 'md:hidden'} border-b px-4 py-3.5 space-y-1.5 shadow-lg`}
@@ -666,12 +649,8 @@ export const LiveWebsiteRenderer: React.FC<LiveWebsiteRendererProps> = ({
         </div>
       )}
 
-      {/* ============================================================
-          HOME PAGE — 4 VISUALLY DISTINCT INDUSTRY ARCHETYPES
-         ============================================================ */}
       {pageKind === 'home' && (
         <main className={isMobile ? 'space-y-8 pb-10' : 'space-y-12 pb-14'}>
-          {/* ARCHETYPE 1: FULL-BLEED EDITORIAL HERO (Fine Dining, Luxury Aesthetics, Real Estate) */}
           {blueprint.archetype === 'fullbleed-editorial' && (
             <section className={`relative ${isMobile ? 'min-h-[360px]' : 'min-h-[440px]'} flex items-end overflow-hidden`}>
               <img
@@ -721,7 +700,6 @@ export const LiveWebsiteRenderer: React.FC<LiveWebsiteRendererProps> = ({
             </section>
           )}
 
-          {/* ARCHETYPE 2: BOLD DARK TECHNICAL HERO (Electricians/Trades, Auto Detailing, Showrooms, Gyms) */}
           {blueprint.archetype === 'bold-dark-tech' && (
             <section
               className={`${isMobile ? 'px-4 py-7' : 'px-5 sm:px-10 py-10 sm:py-14'} text-white`}
@@ -780,7 +758,6 @@ export const LiveWebsiteRenderer: React.FC<LiveWebsiteRendererProps> = ({
             </section>
           )}
 
-          {/* ARCHETYPE 3: CLINICAL CLEAN SPLIT (Dental Clinics, Medical, Dog Grooming) */}
           {blueprint.archetype === 'clinical-split' && (
             <section className={`${isMobile ? 'px-4 pt-6 pb-3' : 'px-5 sm:px-10 pt-10 pb-6'} max-w-6xl mx-auto`}>
               <div className={`grid ${isCompact ? 'grid-cols-1 gap-6' : 'grid-cols-1 lg:grid-cols-12 gap-8 items-center'}`}>
@@ -851,7 +828,6 @@ export const LiveWebsiteRenderer: React.FC<LiveWebsiteRendererProps> = ({
             </section>
           )}
 
-          {/* ARCHETYPE 4: WARM ARTISAN MOSAIC (Bakeries, Matcha, Chai Houses, E-Commerce) */}
           {blueprint.archetype === 'warm-artisan' && (
             <section className={`${isMobile ? 'px-4 pt-6 pb-2' : 'px-5 sm:px-10 pt-10 pb-4'} max-w-6xl mx-auto`}>
               <div className={`grid ${isCompact ? 'grid-cols-1 gap-6' : 'grid-cols-1 lg:grid-cols-12 gap-8 items-center'}`}>
@@ -910,7 +886,6 @@ export const LiveWebsiteRenderer: React.FC<LiveWebsiteRendererProps> = ({
             </section>
           )}
 
-          {/* INDUSTRY-SPECIFIC VALUE PILLARS STRIP */}
           <section
             className={`${isMobile ? 'py-5 px-4' : 'py-7 px-5 sm:px-10'} border-y`}
             style={{ backgroundColor: `${palette.primary}08`, borderColor: 'rgba(0,0,0,0.06)' }}
@@ -927,7 +902,6 @@ export const LiveWebsiteRenderer: React.FC<LiveWebsiteRendererProps> = ({
             </div>
           </section>
 
-          {/* FEATURED OFFERINGS / MENU / SERVICES — 100% REAL BUSINESS ITEMS + MATCHING INDUSTRY PHOTOS */}
           <section className={`${isMobile ? 'px-4 space-y-4' : 'px-5 sm:px-10 space-y-6'} max-w-6xl mx-auto`}>
             <div className={`flex ${isMobile ? 'flex-col items-start gap-2' : 'flex-col sm:flex-row sm:items-end justify-between gap-3'}`}>
               <div>
@@ -1005,7 +979,6 @@ export const LiveWebsiteRenderer: React.FC<LiveWebsiteRendererProps> = ({
             </div>
           </section>
 
-          {/* VERIFIED GOOGLE CUSTOMER REVIEWS — Matched to this business & industry */}
           <section className={`${isMobile ? 'px-4 space-y-4' : 'px-5 sm:px-10 space-y-6'} max-w-6xl mx-auto`}>
             <div className="text-center space-y-1.5">
               <span className="text-[10px] font-mono uppercase tracking-widest font-bold" style={{ color: palette.accent }}>
@@ -1039,7 +1012,6 @@ export const LiveWebsiteRenderer: React.FC<LiveWebsiteRendererProps> = ({
             </div>
           </section>
 
-          {/* CTA BANNER */}
           <section className={`${isMobile ? 'px-4' : 'px-5 sm:px-10'} max-w-5xl mx-auto`}>
             <div
               className={`${isMobile ? 'p-5 rounded-2xl' : 'p-8 sm:p-10 rounded-3xl'} text-center space-y-3.5 text-white shadow-xl`}
@@ -1074,9 +1046,6 @@ export const LiveWebsiteRenderer: React.FC<LiveWebsiteRendererProps> = ({
         </main>
       )}
 
-      {/* ============================================================
-          CATALOG / MENU / SERVICES / INVENTORY PAGE
-         ============================================================ */}
       {pageKind === 'catalog' && (
         <main className={`${isMobile ? 'px-4 py-7 space-y-6' : 'px-5 sm:px-10 py-10 space-y-8'} max-w-6xl mx-auto`}>
           <div className="text-center max-w-xl mx-auto space-y-2">
@@ -1132,9 +1101,6 @@ export const LiveWebsiteRenderer: React.FC<LiveWebsiteRendererProps> = ({
         </main>
       )}
 
-      {/* ============================================================
-          BOOKING / CONSULTATION / QUOTE / TEST DRIVE PAGE
-         ============================================================ */}
       {pageKind === 'booking' && (
         <main className={`${isMobile ? 'px-4 py-7' : 'px-5 sm:px-10 py-10'} max-w-4xl mx-auto space-y-6`}>
           <div className="text-center max-w-xl mx-auto space-y-2">
@@ -1265,9 +1231,6 @@ export const LiveWebsiteRenderer: React.FC<LiveWebsiteRendererProps> = ({
         </main>
       )}
 
-      {/* ============================================================
-          ABOUT / STORY PAGE — 100% Connected to Business & Industry
-         ============================================================ */}
       {pageKind === 'about' && (
         <main className={`${isMobile ? 'px-4 py-7 space-y-6' : 'px-5 sm:px-10 py-10 space-y-8'} max-w-5xl mx-auto`}>
           <div className="text-center max-w-2xl mx-auto space-y-2">
@@ -1295,9 +1258,6 @@ export const LiveWebsiteRenderer: React.FC<LiveWebsiteRendererProps> = ({
         </main>
       )}
 
-      {/* ============================================================
-          GALLERY PAGE — 100% Industry-Matched Photos
-         ============================================================ */}
       {pageKind === 'gallery' && (
         <main className={`${isMobile ? 'px-4 py-7' : 'px-5 sm:px-10 py-10'} max-w-6xl mx-auto space-y-6`}>
           <div className="text-center max-w-xl mx-auto space-y-1.5">
@@ -1323,9 +1283,6 @@ export const LiveWebsiteRenderer: React.FC<LiveWebsiteRendererProps> = ({
         </main>
       )}
 
-      {/* ============================================================
-          CONTACT & LOCATION PAGE — Real Business Address, Hours & Phone
-         ============================================================ */}
       {pageKind === 'contact' && (
         <main className={`${isMobile ? 'px-4 py-7 space-y-6' : 'px-5 sm:px-10 py-10 space-y-8'} max-w-5xl mx-auto`}>
           <div className="text-center max-w-xl mx-auto space-y-2">
@@ -1401,7 +1358,6 @@ export const LiveWebsiteRenderer: React.FC<LiveWebsiteRendererProps> = ({
         </main>
       )}
 
-      {/* GLOBAL FOOTER — Real Business Details */}
       <footer
         className={`mt-10 border-t ${isMobile ? 'px-4 py-8' : 'px-6 sm:px-10 py-10'} text-xs text-white`}
         style={{ backgroundColor: palette.primary, borderColor: 'rgba(255,255,255,0.1)' }}

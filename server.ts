@@ -27,16 +27,13 @@ dotenv.config();
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-// Data storage directory
 const DATA_DIR = path.resolve(__dirname, 'data');
 const DATA_FILE = path.resolve(DATA_DIR, 'store.json');
 
-// Ensure data dir exists
 if (!fs.existsSync(DATA_DIR)) {
   fs.mkdirSync(DATA_DIR, { recursive: true });
 }
 
-// In-memory state with disk persistence
 interface AppStore {
   businesses: Business[];
   runs: AutomationRun[];
@@ -63,7 +60,6 @@ let store: AppStore = {
   knowledgeItems: initialKnowledgeItems,
 };
 
-// Load saved data if exists
 if (fs.existsSync(DATA_FILE)) {
   try {
     const saved = JSON.parse(fs.readFileSync(DATA_FILE, 'utf-8'));
@@ -92,19 +88,12 @@ function persistStore() {
   }
 }
 
-// Initialize Gemini SDK on the server
 const ai = process.env.GEMINI_API_KEY
   ? new GoogleGenAI({
       apiKey: process.env.GEMINI_API_KEY,
-      httpOptions: {
-        headers: {
-          'User-Agent': 'aistudio-build',
-        },
-      },
     })
   : null;
 
-// Helper to log activities
 function logActivity(type: ActivityEvent['type'], businessName: string, description: string) {
   const event: ActivityEvent = {
     id: 'act-' + Date.now() + '-' + Math.random().toString(36).substr(2, 4),
@@ -134,7 +123,6 @@ async function startServer() {
     res.json({ ok: true });
   });
 
-  // API Routes
   app.get('/api/state', (req, res) => {
     res.json({
       success: true,
@@ -148,7 +136,6 @@ async function startServer() {
     res.json({ success: true, settings: store.settings });
   });
 
-  // Website Library Endpoints
   app.get('/api/library', (req, res) => {
     res.json({
       success: true,
@@ -161,7 +148,6 @@ async function startServer() {
     });
   });
 
-  // Use as Starting Point (Create new independent project from template)
   app.post('/api/library/create-project', (req, res) => {
     const { templateId, projectName, targetIndustry, businessId } = req.body;
     const template = store.libraryWebsites.find((t) => t.id === templateId);
@@ -197,7 +183,6 @@ async function startServer() {
       clientFeedback: []
     };
 
-    // Increment usage on original template
     template.timesUsed = (template.timesUsed || 0) + 1;
 
     store.libraryWebsites.unshift(newWebsite);
@@ -207,7 +192,6 @@ async function startServer() {
     res.json({ success: true, project: newWebsite });
   });
 
-  // Update Template Promotion Status
   app.post('/api/library/update-status', (req, res) => {
     const { websiteId, status } = req.body;
     const website = store.libraryWebsites.find((w) => w.id === websiteId);
@@ -223,7 +207,6 @@ async function startServer() {
     res.json({ success: true, website });
   });
 
-  // Toggle Favorite
   app.post('/api/library/toggle-favorite', (req, res) => {
     const { websiteId } = req.body;
     const website = store.libraryWebsites.find((w) => w.id === websiteId);
@@ -236,7 +219,6 @@ async function startServer() {
     res.json({ success: true, isFavorite: website.isFavorite });
   });
 
-  // Client Feedback & AI Revision Loop
   app.post('/api/library/feedback', async (req, res) => {
     const { websiteId, feedbackText } = req.body;
     const website = store.libraryWebsites.find((w) => w.id === websiteId);
@@ -295,7 +277,6 @@ Return JSON with: { proposedFix: string, heroTitleRevision?: string, colorAdjust
     res.json({ success: true, website, proposedFix, version: nextVersion });
   });
 
-  // Extract Reusable Component from Website
   app.post('/api/library/extract-component', (req, res) => {
     const { name, category, industry, description, previewSnippet } = req.body;
     const newComp: ReusableComponent = {
@@ -316,7 +297,6 @@ Return JSON with: { proposedFix: string, heroTitleRevision?: string, colorAdjust
     res.json({ success: true, component: newComp });
   });
 
-  // Business Discovery endpoint
   app.post('/api/discover', async (req, res) => {
     const { category = 'cafes', location = 'Rawalpindi', stream = 'NO_WEBSITE', count = 4 } = req.body;
 
@@ -402,7 +382,6 @@ Return JSON with: { proposedFix: string, heroTitleRevision?: string, colorAdjust
       }
     ];
 
-    // If Gemini is available, we can also enrich or generate custom real leads
     if (ai) {
       try {
         const prompt = `Generate 2 realistic business leads for category "${category}" in location "${location}".
@@ -458,7 +437,6 @@ Return JSON array with properties: name, category, rating (4.2-5.0), reviewCount
       }
     }
 
-    // Add to store
     sampleDiscovered.forEach((b) => {
       if (!store.businesses.find((existing) => existing.name.toLowerCase() === b.name.toLowerCase())) {
         store.businesses.unshift(b);
@@ -471,7 +449,6 @@ Return JSON array with properties: name, category, rating (4.2-5.0), reviewCount
     res.json({ success: true, count: sampleDiscovered.length, businesses: sampleDiscovered });
   });
 
-  // Website Generation & Editor
   app.post('/api/websites/generate', async (req, res) => {
     const { businessId, customPrompt } = req.body;
     const business = store.businesses.find((b) => b.id === businessId);
@@ -564,7 +541,6 @@ Return JSON with: tagline, heroTitle, heroContent.`;
 
     business.status = 'BUILT';
 
-    // Register in Website Library Archive & Template Evolution Engine
     const libraryEntry: LibraryWebsite = {
       id: 'lib-gen-' + Date.now(),
       name: `${business.name} Bespoke Site`,
@@ -634,7 +610,6 @@ Return JSON with: tagline, heroTitle, heroContent.`;
     res.json({ success: true, website: business.website, libraryEntry });
   });
 
-  // Website Live Editor Update (text, colors, sections, or AI natural language prompts)
   app.post('/api/websites/update', (req, res) => {
     const { businessId, websiteData } = req.body;
     const business = store.businesses.find((b) => b.id === businessId);
@@ -650,7 +625,6 @@ Return JSON with: tagline, heroTitle, heroContent.`;
     res.json({ success: true, website: business.website });
   });
 
-  // Deploy Website to Edge
   app.post('/api/websites/deploy', (req, res) => {
     const { businessId, provider = 'Vercel Edge' } = req.body;
     const business = store.businesses.find((b) => b.id === businessId);
@@ -667,7 +641,6 @@ Return JSON with: tagline, heroTitle, heroContent.`;
     res.json({ success: true, deployedUrl: business.website.deployedUrl });
   });
 
-  // Draft or Send Outreach Pitch
   app.post('/api/outreach/draft', async (req, res) => {
     const { businessId, tone = 'friendly-warm' } = req.body;
     const business = store.businesses.find((b) => b.id === businessId);
@@ -732,7 +705,6 @@ Return JSON with { subject, body }.`;
     res.json({ success: true, business });
   });
 
-  // Follow-up Actions (Skip, Edit, Approve & Send)
   app.post('/api/followups/action', (req, res) => {
     const { followUpId, action, updatedBody } = req.body;
     const item = store.followUps.find((f) => f.id === followUpId);
@@ -754,7 +726,6 @@ Return JSON with { subject, body }.`;
     res.json({ success: true, followUp: item });
   });
 
-  // Convert to Client & Invoicing
   app.post('/api/clients/convert', (req, res) => {
     const { businessId, agreedPrice = 140000, currency = 'PKR', services = ['Bespoke Website', '1 Year Hosting', 'WhatsApp Booking'], domain } = req.body;
     const business = store.businesses.find((b) => b.id === businessId);
@@ -805,7 +776,6 @@ Return JSON with { subject, body }.`;
     res.json({ success: true, business, invoice: newInvoice });
   });
 
-  // Run Engine: Start background automation run
   app.post('/api/runs/start', (req, res) => {
     const { type = 'PIPELINE_X2', location = 'Las Vegas, NV', category = 'cafes' } = req.body;
 
@@ -835,7 +805,6 @@ Return JSON with { subject, body }.`;
     store.runs.unshift(newRun);
     persistStore();
 
-    // Simulate step progression
     let currentStepIdx = 0;
     const interval = setInterval(() => {
       if (currentStepIdx < newRun.steps.length) {
@@ -860,7 +829,6 @@ Return JSON with { subject, body }.`;
     res.json({ success: true, run: newRun });
   });
 
-  // Natural Language AI Command Center (The Brain)
   app.post('/api/ai/command', async (req, res) => {
     const { prompt } = req.body;
     if (!prompt) {
@@ -873,7 +841,6 @@ Return JSON with { subject, body }.`;
 
     const lower = prompt.toLowerCase();
 
-    // Check specific intent patterns
     if (lower.includes('find') && (lower.includes('cafe') || lower.includes('restaurant') || lower.includes('salon') || lower.includes('clinic'))) {
       const location = lower.includes('rawalpindi') ? 'Rawalpindi' : lower.includes('islamabad') ? 'Islamabad' : lower.includes('las vegas') ? 'Las Vegas' : 'Rawalpindi';
       actionTaken = 'DISCOVERED_LEADS';
@@ -919,7 +886,6 @@ Return JSON with { subject, body }.`;
       responseText = `We have ${store.reusableComponents.length} indexed reusable components in the Website Library, including: ${store.reusableComponents.slice(0, 4).map(c => c.name).join(', ')}.`;
       updatedData = store.reusableComponents;
     } else {
-      // Use Gemini to respond intelligently
       if (ai) {
         try {
           const sys = `You are Gig Scout, the operating intelligence of an autonomous digital web agency platform.
@@ -949,7 +915,6 @@ Answer concisely with professional agency authority. If the user asks to execute
     });
   });
 
-  // Freelancer AI Lead Discovery Chat endpoint (uses Gemini if configured, graceful fallback otherwise)
   app.post('/api/ai/discover-leads', async (req, res) => {
     const { prompt, intent, leads } = req.body || {};
     if (!prompt) {
@@ -982,7 +947,6 @@ Reply in the same language style as the user (English or Roman Urdu). Keep it co
     return res.json({ success: true, reply: null, source: 'fallback' });
   });
 
-  // Freelancer Personalized AI Chat Assistant endpoint (profile-grounded, per-thread, safe non-confirmation guardrails)
   app.post('/api/ai/assistant-reply', async (req, res) => {
     const { freelancer, thread, introduced, collectedBrief } = req.body || {};
     if (!freelancer || !thread) {
@@ -1037,7 +1001,6 @@ STRICT IDENTITY & SAFETY RULES:
 
   const httpServer = http.createServer(app);
 
-  // Mount Vite in development
   if (process.env.NODE_ENV !== 'production') {
     const { createServer: createViteServer } = await import('vite');
     const vite = await createViteServer({

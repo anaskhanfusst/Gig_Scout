@@ -1,7 +1,3 @@
-// -------------------------------------------------------------
-// Marketplace, Auth & Demo types (frontend prototype)
-// Existing types in ../types.ts remain unchanged and are re-exported.
-// -------------------------------------------------------------
 export * from '../types.ts';
 
 export type UserRole = 'FREELANCER' | 'CUSTOMER' | 'ADMIN';
@@ -11,7 +7,7 @@ export interface User {
   id: string;
   role: UserRole;
   email: string;
-  password: string; // mock only — never do this with a real backend
+  password: string;
   name: string;
   avatarColor: string;
   status: UserStatus;
@@ -25,7 +21,7 @@ export interface PortfolioItem {
   url?: string;
   imageUrl?: string;
   tags: string[];
-  demoSlug?: string; // link to a published Gig Scout demo
+  demoSlug?: string;
 }
 
 export interface ExperienceItem {
@@ -56,7 +52,7 @@ export interface AiChatBrief {
 }
 
 export interface AiChatThreadState {
-  threadId: string; // 'cust:<conversationId>' | 'lead:<businessId>'
+  threadId: string;
   freelancerId: string;
   enabled: boolean;
   introduced: boolean;
@@ -84,7 +80,7 @@ export interface FreelancerProfile {
   portfolio: PortfolioItem[];
   aiBudgets?: AiWebsiteBudgets;
   verified: boolean;
-  rankBoost: number; // admin manual adjustment
+  rankBoost: number;
   completedProjects: number;
   joinedAt: string;
 }
@@ -103,7 +99,7 @@ export type RequirementStatus = 'OPEN' | 'IN_PROGRESS' | 'CLOSED';
 
 export interface Requirement {
   id: string;
-  customerId: string; // CustomerProfile.id
+  customerId: string;
   title: string;
   description: string;
   category: string;
@@ -138,7 +134,7 @@ export interface NegotiationEntry {
 export interface Proposal {
   id: string;
   requirementId: string;
-  freelancerId: string; // FreelancerProfile.id
+  freelancerId: string;
   coverLetter: string;
   price: number;
   timelineDays: number;

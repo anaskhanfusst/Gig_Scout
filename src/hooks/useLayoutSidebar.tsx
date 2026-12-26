@@ -40,11 +40,6 @@ export function useLayoutSidebar(): LayoutSidebarContextValue | null {
   return useContext(LayoutSidebarContext);
 }
 
-/**
- * Registers a fullscreen preview / overlay so the host portal hides its docked
- * desktop sidebar (preventing any overlap) and exposes a hamburger menu trigger
- * to access the sidebar as a clean slide-over drawer.
- */
 export function useImmersiveOverlay(active = true) {
   const ctx = useLayoutSidebar();
   const enter = ctx?.enterImmersive;

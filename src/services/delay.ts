@@ -1,7 +1,3 @@
-/**
- * Optional mock latency and error injection for testing loading & error states.
- * Toggled from the dev role switcher or Admin Settings.
- */
 const ERROR_KEY = 'gigscout.mock.forceError';
 
 export function isForceErrorEnabled(): boolean {
@@ -16,7 +12,6 @@ export function setForceErrorEnabled(enabled: boolean) {
   try {
     localStorage.setItem(ERROR_KEY, enabled ? '1' : '0');
   } catch {
-    /* ignore */
   }
 }
 

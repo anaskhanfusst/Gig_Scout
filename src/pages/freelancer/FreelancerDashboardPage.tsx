@@ -45,7 +45,6 @@ export const FreelancerDashboardPage: React.FC = () => {
         </div>
       </div>
 
-      {/* Type A — External Business Leads CRM */}
       <section className="space-y-3">
         <div className="flex items-center justify-between">
           <h3 className="text-xs font-mono font-semibold uppercase tracking-wider gs-section-label">Type A · External Business Leads</h3>
@@ -61,7 +60,6 @@ export const FreelancerDashboardPage: React.FC = () => {
         </div>
       </section>
 
-      {/* Type B — Marketplace & Earnings */}
       <section className="space-y-3">
         <div className="flex items-center justify-between">
           <h3 className="text-xs font-mono font-semibold uppercase tracking-wider gs-section-label">Type B · Platform Customers & Business</h3>
@@ -76,7 +74,6 @@ export const FreelancerDashboardPage: React.FC = () => {
       </section>
 
       <div className="grid lg:grid-cols-2 gap-5">
-        {/* Recent saved leads */}
         <div className="rounded-2xl bg-[#181512] border border-[#2B241D] p-5 space-y-3">
           <div className="flex items-center justify-between">
             <h3 className="text-sm font-semibold">Recent Saved Leads</h3>
@@ -121,7 +118,6 @@ export const FreelancerDashboardPage: React.FC = () => {
           )}
         </div>
 
-        {/* Open marketplace requests */}
         <div className="rounded-2xl bg-[#181512] border border-[#2B241D] p-5 space-y-3">
           <div className="flex items-center justify-between">
             <h3 className="text-sm font-semibold">Latest Customer Requests</h3>

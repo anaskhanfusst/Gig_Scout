@@ -45,7 +45,6 @@ export const WebsiteStudioView: React.FC<WebsiteStudioViewProps> = ({
   const [aiPrompt, setAiPrompt] = useState('');
   const [isAiWorking, setIsAiWorking] = useState(false);
 
-  // Fallback website data
   const website = selectedBusiness.website || {
     id: 'web-default',
     title: `${selectedBusiness.name}`,
@@ -83,9 +82,7 @@ export const WebsiteStudioView: React.FC<WebsiteStudioViewProps> = ({
 
   return (
     <div className="min-h-screen bg-[#0E0C0A] flex flex-col text-[#12100E]">
-      {/* Studio Top Navigation Bar */}
       <div className="h-14 px-6 bg-[#161310] border-b border-[#26211C] flex items-center justify-between text-xs sticky top-0 z-30 select-none">
-        {/* Left: Back & Site Switcher */}
         <div className="flex items-center gap-4">
           <button
             onClick={onBackToApp}
@@ -97,7 +94,6 @@ export const WebsiteStudioView: React.FC<WebsiteStudioViewProps> = ({
 
           <span className="text-[#3D3328]">|</span>
 
-          {/* Business Switcher */}
           <select
             value={selectedBusiness.id}
             onChange={(e) => {
@@ -114,16 +110,13 @@ export const WebsiteStudioView: React.FC<WebsiteStudioViewProps> = ({
           </select>
         </div>
 
-        {/* Center: URL Badge */}
         <div className="hidden md:flex items-center gap-2 px-3 py-1 rounded-full bg-[#1F1A15] border border-[#2E251E] text-xs font-mono text-[#8C7F73]">
           <span className="w-2 h-2 rounded-full bg-[#68D391]" />
           <span className="text-[#C4B5A5]">{website.deployedUrl || `/demo/${website.slug}`}</span>
           <span className="text-[10px] text-[#8C7F73]">· live edge preview</span>
         </div>
 
-        {/* Right: Viewport Switcher & Actions */}
         <div className="flex items-center gap-3">
-          {/* Viewport Toggles */}
           <div className="flex items-center bg-[#1A1612] p-0.5 rounded-lg border border-[#2B241D]">
             <button
               onClick={() => setViewport('desktop')}
@@ -154,7 +147,6 @@ export const WebsiteStudioView: React.FC<WebsiteStudioViewProps> = ({
             </button>
           </div>
 
-          {/* AI / Visual Editor Toggle */}
           <button
             onClick={() => setIsEditorOpen(!isEditorOpen)}
             className={`px-3 py-1.5 rounded-lg text-xs font-medium flex items-center gap-1.5 transition-all border ${
@@ -167,7 +159,6 @@ export const WebsiteStudioView: React.FC<WebsiteStudioViewProps> = ({
             <span>AI Editor</span>
           </button>
 
-          {/* Deploy Button */}
           <button
             onClick={() => onDeploy(selectedBusiness.id)}
             className="px-3.5 py-1.5 rounded-lg bg-[#E07A5F] hover:bg-[#D46B50] text-[#12100E] font-semibold text-xs transition-all shadow-sm flex items-center gap-1.5 cursor-pointer"
@@ -178,7 +169,6 @@ export const WebsiteStudioView: React.FC<WebsiteStudioViewProps> = ({
         </div>
       </div>
 
-      {/* Main Preview Container with Viewport Framing */}
       <div className="flex-1 overflow-auto p-4 md:p-8 flex items-start justify-center relative bg-[#0C0A08]">
         <div
           className={`bg-[#F9F7F2] text-[#222] rounded-2xl shadow-2xl transition-all duration-300 overflow-hidden border border-[#2B231D] ${
@@ -189,14 +179,12 @@ export const WebsiteStudioView: React.FC<WebsiteStudioViewProps> = ({
               : 'w-[375px] min-h-[700px]'
           }`}
         >
-          {/* Subtle Speaker Notch on Mobile/Tablet */}
           {(viewport === 'mobile' || viewport === 'tablet') && (
             <div className="w-full bg-[#1A1613] py-1.5 flex items-center justify-center border-b border-black/20">
               <div className="w-16 h-1.5 rounded-full bg-black/40" />
             </div>
           )}
 
-          {/* REAL MULTI-PAGE LIVE WEBSITE RENDERER */}
           <LiveWebsiteRenderer
             website={{
               ...website,
@@ -210,7 +198,6 @@ export const WebsiteStudioView: React.FC<WebsiteStudioViewProps> = ({
           />
         </div>
 
-        {/* AI & Visual Prompt Editor Drawer */}
         {isEditorOpen && (
           <div className="absolute top-8 right-8 w-80 bg-[#161310] border border-[#2B241D] rounded-xl shadow-2xl p-5 text-[#F4EBD9] space-y-4 z-40">
             <div className="flex items-center justify-between pb-3 border-b border-[#26211C]">

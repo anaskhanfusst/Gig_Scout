@@ -167,7 +167,6 @@ export const FreelancerOutreachPage: React.FC = () => {
         </div>
       </div>
 
-      {/* Conversation history */}
       <div className="rounded-2xl bg-[#181512] border border-[#2B241D] p-5 space-y-3">
         <h3 className="text-sm font-semibold">Conversation History</h3>
         {(active.business.conversations || []).length === 0 ? (
@@ -186,8 +185,6 @@ export const FreelancerOutreachPage: React.FC = () => {
     </div>
   );
 };
-
-/* ----- Wrappers preserving existing Freelancer components via services ----- */
 
 export const FreelancerLibraryPage: React.FC = () => {
   const db = useDb();

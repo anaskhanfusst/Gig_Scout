@@ -115,7 +115,6 @@ export const ClientsBillingView: React.FC<ClientsBillingViewProps> = ({
                 </span>
               </div>
 
-              {/* Service tags */}
               <div className="space-y-1.5">
                 <span className="text-[10px] font-mono text-[#8C7F73] uppercase">Retainer Services:</span>
                 <div className="flex flex-wrap gap-1.5">
@@ -127,7 +126,6 @@ export const ClientsBillingView: React.FC<ClientsBillingViewProps> = ({
                 </div>
               </div>
 
-              {/* Bottom links */}
               <div className="pt-3 border-t border-[#26211C] flex items-center justify-between text-xs">
                 <div className="font-mono text-[#68D391] font-semibold">
                   {client.clientProfile?.currency} {client.clientProfile?.agreedPrice.toLocaleString()}

@@ -23,9 +23,8 @@ function readStoredTheme(userId?: string): ThemeMode {
     const lastVal = localStorage.getItem(LAST_KEY);
     if (lastVal === 'light' || lastVal === 'dark') return lastVal;
   } catch {
-    // ignore storage errors
   }
-  return 'light'; // Default theme is Light Mode
+  return 'light';
 }
 
 function applyThemeToDocument(mode: ThemeMode) {
@@ -42,13 +41,11 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
 
   const [theme, setThemeState] = useState<ThemeMode>(() => readStoredTheme(userId));
 
-  // Load independent user preference when active user changes
   useEffect(() => {
     const next = readStoredTheme(userId);
     setThemeState(next);
   }, [userId]);
 
-  // Keep DOM synchronized before paint (no render-phase side effects)
   useIsoLayoutEffect(() => {
     applyThemeToDocument(theme);
   }, [theme]);
@@ -61,7 +58,6 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         localStorage.setItem(keyForUser(userId), mode);
         localStorage.setItem(LAST_KEY, mode);
       } catch {
-        // ignore storage errors
       }
     },
     [userId]

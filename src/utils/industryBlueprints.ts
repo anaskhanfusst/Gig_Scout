@@ -927,76 +927,56 @@ export const INDUSTRY_BLUEPRINTS: Record<IndustryKey, IndustryBlueprint> = {
   },
 };
 
-/**
- * Deterministically resolve the exact IndustryBlueprint for any business or library template.
- * Order matters: specific niches (matcha, bakery, teahouse, dental, aesthetics, petcare, detailing)
- * are checked BEFORE broader categories (restaurant, showroom, ecommerce) so a Pakistani Bakery
- * never gets Japanese Matcha styling and a Detailing shop never gets Exotic Supercar inventory!
- */
 export function resolveIndustryBlueprint(name = '', industry = ''): IndustryBlueprint {
   const text = `${name} ${industry}`.toLowerCase();
 
-  // 1. Specific food/drink niches first
   if (/matcha/.test(text)) return INDUSTRY_BLUEPRINTS.matcha;
   if (/(bakery|bakeries|patisserie|cake|pastry|pastries|sourdough|crumb|bake)/.test(text)) return INDUSTRY_BLUEPRINTS.bakery;
   if (/(chai|tea\s*house|tea\s*lounge|doodh\s*patti)/.test(text)) return INDUSTRY_BLUEPRINTS.teahouse;
 
-  // 2. Medical / Dental clinics (matches dentist, dental, orthodontics, smile, clinic, medical, doctor)
   if (/(dent|orthodont|smile|clinic|medical|doctor|health)/.test(text)) return INDUSTRY_BLUEPRINTS.dental;
 
-  // 3. Pet care (use leading \b so "velvet" never matches "vet" and "carpet" never matches "pet"!)
   if (/(\bdogs?\b|\bpets?\b|\bcanine|\bpupp(y|ies)|\bvet\b|\bveterinar)/.test(text)) return INDUSTRY_BLUEPRINTS.petcare;
 
-  // 4. Aesthetics, Salons, Spas, Beauty, Barbershops (handles plurals like "aesthetics", "salons")
   if (/(\baesthetic|\bsalon|\bspas?\b|\bbeauty|\bskin|\bhair|\bbarber|\bbridal|\bblade|\bfacial|luxe\s*&\s*bloom)/.test(text)) {
     return INDUSTRY_BLUEPRINTS.aesthetics;
   }
 
-  // 5. Law Firms & Legal Counsel
   if (/(\blaw\b|\blaws\b|\blegal|\battorney|\bchambers|\badvocate|\blitigation|tax\s*associates)/.test(text)) {
     return INDUSTRY_BLUEPRINTS.law;
   }
 
-  // 6. Trades, Electricians, Plumbers, Window Cleaning, Home Engineering
   if (/(electric|plumb|boiler|heating|window\s*clean|hvac|solar|ev\s*charger|handyman|trades|contractor)/.test(text)) {
     return INDUSTRY_BLUEPRINTS.trades;
   }
 
-  // 7. Auto Detailing & Auto Repair Workshops (checked BEFORE exotic car showrooms!)
   if (/(detailing|ceramic|auto\s*repair|mechanic|workshop|garage|paint\s*correction|turbofix|car\s*care)/.test(text)) {
     return INDUSTRY_BLUEPRINTS.auto_detailing;
   }
 
-  // 8. Exotic & Luxury Car Showrooms
   if (/(showroom|supercar|exotic|dealership|car\s*sales|apex\s*velocity)/.test(text)) {
     return INDUSTRY_BLUEPRINTS.car_showroom;
   }
 
-  // 9. Gyms, Fitness, Pilates, Athletics
   if (/(gym|fitness|athletic|pilates|crossfit|workout|training|ironforge|ironcore|performance\s*arena)/.test(text)) {
     return INDUSTRY_BLUEPRINTS.gym;
   }
 
-  // 10. Real Estate & Property Advisory
   if (/(real\s*estate|estate|propert|realty|villa|penthouse|development|skyline)/.test(text)) {
     return INDUSTRY_BLUEPRINTS.realestate;
   }
 
-  // 11. Specialty Cafes & Coffee Bars
   if (/(cafe|coffee|espresso|roast|kettle|brew\s*&)/.test(text)) {
     return INDUSTRY_BLUEPRINTS.cafe;
   }
 
-  // 12. Restaurants, Fine Dining, BBQ, Karahi, Bistros
   if (/(restaurant|dining|karahi|bbq|grill|steak|bistro|eatery|food|kitchen|zaiqa|saffron|spice)/.test(text)) {
     return INDUSTRY_BLUEPRINTS.restaurant;
   }
 
-  // 13. Fashion & Clothing Boutiques
   if (/(boutique|thread|pret|clothing|fashion|apparel|tailor|wear)/.test(text)) {
     return INDUSTRY_BLUEPRINTS.fashion;
   }
 
-  // 14. Furniture, Home Decor & General E-Commerce
   return INDUSTRY_BLUEPRINTS.ecommerce;
 }

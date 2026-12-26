@@ -159,7 +159,6 @@ export const AiLeadChatPanel: React.FC<AiLeadChatPanelProps> = ({
 
   return (
     <div className="rounded-2xl bg-[#181512] border border-[#2B241D] overflow-hidden flex flex-col">
-      {/* Header */}
       <div className="px-4 py-3 border-b border-[#26211C] bg-[#15120F] flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2.5">
           <BrandLogoBadge size="md" />
@@ -200,7 +199,6 @@ export const AiLeadChatPanel: React.FC<AiLeadChatPanelProps> = ({
         </div>
       </div>
 
-      {/* Messages Area */}
       <div ref={scrollRef} className="p-4 space-y-4 h-[440px] overflow-y-auto bg-[#12100E]/60">
         {messages.map((msg) => (
           <div
@@ -224,7 +222,6 @@ export const AiLeadChatPanel: React.FC<AiLeadChatPanelProps> = ({
                 {renderFormattedText(msg.text)}
               </div>
 
-              {/* Ranked Business Cards inside AI Reply */}
               {msg.leads && msg.leads.length > 0 && (
                 <div className="space-y-2.5">
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
@@ -299,7 +296,6 @@ export const AiLeadChatPanel: React.FC<AiLeadChatPanelProps> = ({
                 </div>
               )}
 
-              {/* Quick Follow-up / Starter Suggestion Chips */}
               {msg.followUps && msg.followUps.length > 0 && (
                 <div className="flex flex-wrap gap-1.5 pt-0.5">
                   {msg.followUps.map((chip) => (
@@ -341,7 +337,6 @@ export const AiLeadChatPanel: React.FC<AiLeadChatPanelProps> = ({
         )}
       </div>
 
-      {/* Chat Input Form */}
       <form
         onSubmit={(e) => {
           e.preventDefault();

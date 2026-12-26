@@ -68,7 +68,6 @@ export const ResponsiveAuditModal: React.FC<ResponsiveAuditModalProps> = ({
   return (
     <div className="fixed inset-0 bg-black/85 backdrop-blur-md z-50 flex items-center justify-center p-3 sm:p-6 select-none">
       <div className="bg-[#181512] border border-[#2B241D] rounded-2xl max-w-4xl w-full max-h-[92vh] flex flex-col overflow-hidden shadow-2xl">
-        {/* Header */}
         <div className="px-6 py-4 bg-[#14110E] border-b border-[#26211C] flex items-center justify-between text-xs">
           <div className="flex items-center gap-2.5">
             {sidebar && (
@@ -105,9 +104,7 @@ export const ResponsiveAuditModal: React.FC<ResponsiveAuditModalProps> = ({
           </div>
         </div>
 
-        {/* Modal Body */}
         <div className="flex-1 overflow-y-auto p-6 space-y-6 text-xs text-[#C4B5A5]">
-          {/* Executive Audit Metric Strip */}
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
             <div className="p-4 rounded-xl bg-[#14110E] border border-[#26211C] space-y-1">
               <span className="text-[10px] font-mono text-[#8C7F73] uppercase">Horizontal Overflow</span>
@@ -142,7 +139,6 @@ export const ResponsiveAuditModal: React.FC<ResponsiveAuditModalProps> = ({
             </div>
           </div>
 
-          {/* Viewport Test Results Table */}
           <div className="space-y-3">
             <div className="flex items-center justify-between">
               <h4 className="font-semibold text-xs text-[#F4EBD9]">Representative Viewport Inspection</h4>
@@ -186,7 +182,6 @@ export const ResponsiveAuditModal: React.FC<ResponsiveAuditModalProps> = ({
             </div>
           </div>
 
-          {/* Passed Quality Rules */}
           <div className="space-y-3">
             <h4 className="font-semibold text-xs text-[#F4EBD9]">Heuristic Standards Checked</h4>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
@@ -210,7 +205,6 @@ export const ResponsiveAuditModal: React.FC<ResponsiveAuditModalProps> = ({
           </div>
         </div>
 
-        {/* Modal Footer Actions */}
         <div className="px-6 py-4 bg-[#14110E] border-t border-[#26211C] flex items-center justify-between text-xs">
           <div className="flex items-center gap-2">
             <button

@@ -5,18 +5,15 @@ import { ThemeProvider } from './hooks/useTheme.tsx';
 import { ToastProvider } from './hooks/useToast.tsx';
 import { RequireAuth, RedirectIfAuthed } from './routes/guards.tsx';
 
-// Layouts
 import { FreelancerLayout } from './layouts/FreelancerLayout.tsx';
 import { CustomerLayout } from './layouts/CustomerLayout.tsx';
 import { AdminLayout } from './layouts/AdminLayout.tsx';
 
-// Public pages
 import {
   LandingPage, LoginPage, RegisterPage, AccessDeniedPage, NotFoundPage,
   DemoPublicPage, DevProfilePublicPage,
 } from './pages/public/PublicPages.tsx';
 
-// Freelancer pages
 import { FreelancerDashboardPage } from './pages/freelancer/FreelancerDashboardPage.tsx';
 import { DiscoverBusinessesPage, MyLeadsPage, PipelinePage } from './pages/freelancer/FreelancerLeadsPages.tsx';
 import { FreelancerStudioPage } from './pages/freelancer/FreelancerStudioPage.tsx';
@@ -29,7 +26,6 @@ import {
   FreelancerProfilePage,
 } from './pages/freelancer/FreelancerMarketplacePages.tsx';
 
-// Customer pages
 import {
   CustomerDashboardPage, CustomerFindDevelopersPage, CustomerDeveloperDetailPage,
   CustomerComparePage, CustomerRequirementsPage, CustomerNewRequirementPage,
@@ -37,7 +33,6 @@ import {
   CustomerProjectsPage, CustomerProjectDetailPage, CustomerReviewsPage, CustomerSettingsPage,
 } from './pages/customer/CustomerPages.tsx';
 
-// Admin pages
 import {
   AdminOverviewPage, AdminFreelancersPage, AdminUsersModerationPage,
   AdminLeadsPage, AdminGovernancePage,
@@ -51,7 +46,6 @@ export default function App() {
           <ThemeProvider>
             <div data-gs-app="true" className="min-h-screen gs-shell">
               <Routes>
-            {/* Public */}
             <Route path="/" element={<LandingPage />} />
             <Route path="/login" element={<RedirectIfAuthed><LoginPage /></RedirectIfAuthed>} />
             <Route path="/register" element={<RedirectIfAuthed><RegisterPage /></RedirectIfAuthed>} />
@@ -59,7 +53,6 @@ export default function App() {
             <Route path="/demo/:slug" element={<DemoPublicPage />} />
             <Route path="/dev/:username" element={<DevProfilePublicPage />} />
 
-            {/* Freelancer Portal (Type A external leads + Type B marketplace inbox) */}
             <Route path="/f" element={<RequireAuth role="FREELANCER"><FreelancerLayout /></RequireAuth>}>
               <Route index element={<FreelancerDashboardPage />} />
               <Route path="discover" element={<DiscoverBusinessesPage />} />
@@ -82,7 +75,6 @@ export default function App() {
               <Route path="settings" element={<FreelancerSettingsPage />} />
             </Route>
 
-            {/* Customer Portal (Type B registered customers — light warm theme) */}
             <Route path="/c" element={<RequireAuth role="CUSTOMER"><CustomerLayout /></RequireAuth>}>
               <Route index element={<CustomerDashboardPage />} />
               <Route path="developers" element={<CustomerFindDevelopersPage />} />
@@ -99,7 +91,6 @@ export default function App() {
               <Route path="settings" element={<CustomerSettingsPage />} />
             </Route>
 
-            {/* Admin Portal */}
             <Route path="/admin" element={<RequireAuth role="ADMIN"><AdminLayout /></RequireAuth>}>
               <Route index element={<AdminOverviewPage />} />
               <Route path="freelancers" element={<AdminFreelancersPage />} />

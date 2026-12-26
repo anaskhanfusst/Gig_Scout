@@ -250,10 +250,6 @@ export interface AgentChatMessage {
   }>;
 }
 
-// -------------------------------------------------------------
-// AI Website Knowledge Library & Template Ecosystem Types
-// -------------------------------------------------------------
-
 export type TemplateStatus = 
   | 'DRAFT'
   | 'GENERATED'

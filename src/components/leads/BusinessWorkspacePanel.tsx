@@ -186,14 +186,12 @@ export const BusinessWorkspacePanel: React.FC<BusinessWorkspacePanelProps> = ({
   const [activeTab, setActiveTab] = useState<WorkspaceTab>(initialTab);
   const [lightboxUrl, setLightboxUrl] = useState<{ url: string; caption: string } | null>(null);
 
-  // Demo generation progress states
   const [buildingDemo, setBuildingDemo] = useState(false);
   const [buildProgress, setBuildProgress] = useState(0);
   const [buildStepLabel, setBuildStepLabel] = useState('');
   const [previewDevice, setPreviewDevice] = useState<'desktop' | 'mobile'>('desktop');
   const [aiDemoPrompt, setAiDemoPrompt] = useState('');
 
-  // Conversation & Pitch states
   const [chatMode, setChatMode] = useState<'AI' | 'HUMAN'>('AI');
   const [channel, setChannel] = useState<'WHATSAPP' | 'EMAIL'>('WHATSAPP');
   const [subject, setSubject] = useState('');
@@ -205,7 +203,6 @@ export const BusinessWorkspacePanel: React.FC<BusinessWorkspacePanelProps> = ({
   const [clientReplyText, setClientReplyText] = useState('');
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
 
-  // Notes state
   const [notesDraft, setNotesDraft] = useState(lead.business.notes || '');
   const chatScrollRef = useRef<HTMLDivElement | null>(null);
 
@@ -253,7 +250,6 @@ export const BusinessWorkspacePanel: React.FC<BusinessWorkspacePanelProps> = ({
     return `${greeting} ${b.name} team!\n\nI found ${b.name} on Google Maps (${b.rating.toFixed(1)}★ from ${b.reviewCount} reviews) and noticed you don't have a dedicated website yet. I'd love to build a modern mobile-friendly website with direct WhatsApp enquiries for you.\n\nWould you like me to share a quick demo preview?\n\nBest regards,\n${sender}`;
   };
 
-  // Reset per-business state when switching selected business
   useEffect(() => {
     setActiveTab(defaultTab || 'details');
     setNotesDraft(lead.business.notes || '');
@@ -265,14 +261,12 @@ export const BusinessWorkspacePanel: React.FC<BusinessWorkspacePanelProps> = ({
     setChatMode('AI');
   }, [lead.business.id]);
 
-  // Keep pitch draft updated once a liveDemoUrl becomes available and pitch hasn't been sent
   useEffect(() => {
     if (liveDemoUrl && !hasSentAnyPitch && !message.includes(liveDemoUrl)) {
       setMessage(buildDefaultPitch(liveDemoUrl));
     }
   }, [liveDemoUrl]);
 
-  // Auto-scroll chat canvas when messages update
   useEffect(() => {
     if (activeTab === 'conversation' && chatScrollRef.current) {
       chatScrollRef.current.scrollTop = chatScrollRef.current.scrollHeight;
@@ -475,7 +469,6 @@ export const BusinessWorkspacePanel: React.FC<BusinessWorkspacePanelProps> = ({
 
   return (
     <div className="space-y-4">
-      {/* Top Business Header Card */}
       <div className="rounded-2xl bg-[#181512] border border-[#2B241D] p-5 space-y-4">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="min-w-0 space-y-1.5">
@@ -525,7 +518,6 @@ export const BusinessWorkspacePanel: React.FC<BusinessWorkspacePanelProps> = ({
             </div>
           </div>
 
-          {/* Right-side Header Actions */}
           <div className="flex flex-wrap items-center gap-2 shrink-0">
             {mode === 'discovery' && lead.meta.saved && onOpenInMyLeads && (
               <button
@@ -540,11 +532,9 @@ export const BusinessWorkspacePanel: React.FC<BusinessWorkspacePanelProps> = ({
           </div>
         </div>
 
-        {/* Optional Deal Progress Stepper — ONLY shown in My Leads mode, NOT in Find Businesses */}
         {headerExtra}
       </div>
 
-      {/* Main 3-Tab Workspace Card: Details & Notes | Demo & Template | Conversation & Pitch */}
       <div className="rounded-2xl bg-[#181512] border border-[#2B241D] overflow-hidden">
         <div className="px-4 pt-3 pb-2 border-b border-[#26211C] bg-[#15120F] flex flex-wrap items-center gap-2">
           <button
@@ -597,12 +587,8 @@ export const BusinessWorkspacePanel: React.FC<BusinessWorkspacePanelProps> = ({
           </button>
         </div>
 
-        {/* ============================================================
-            TAB 1: DETAILS & NOTES (GOOGLE BUSINESS PROFILE + PHOTOS + CREATE DEMO)
-           ============================================================ */}
         {activeTab === 'details' && (
           <div className="p-4 sm:p-5 space-y-5">
-            {/* Google Business Uploaded Photos Gallery */}
             <div className="rounded-xl bg-[#14110E] border border-[#26211C] p-4 space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex items-center gap-2">
@@ -646,9 +632,7 @@ export const BusinessWorkspacePanel: React.FC<BusinessWorkspacePanelProps> = ({
               </div>
             </div>
 
-            {/* Google Business Profile Info + Reviews */}
             <div className="grid lg:grid-cols-2 gap-4">
-              {/* Left: Google Overview, Services, Hours, Contact */}
               <div className="space-y-4">
                 <div className="rounded-xl bg-[#14110E] border border-[#26211C] p-4 space-y-3 text-xs">
                   <div className="flex items-center justify-between gap-2">
@@ -700,7 +684,6 @@ export const BusinessWorkspacePanel: React.FC<BusinessWorkspacePanelProps> = ({
                   </div>
                 </div>
 
-                {/* Contact Information */}
                 <div className="rounded-xl bg-[#14110E] border border-[#26211C] p-4 space-y-2.5 text-xs">
                   <h4 className="font-bold text-[#F4EBD9]">Contact Information</h4>
                   <div className="flex items-center justify-between gap-2 text-[#C4B5A5]">
@@ -740,9 +723,7 @@ export const BusinessWorkspacePanel: React.FC<BusinessWorkspacePanelProps> = ({
                 </div>
               </div>
 
-              {/* Right: Google Reviews, Opportunity Score Breakdown, Notes */}
               <div className="space-y-4">
-                {/* Google Customer Reviews */}
                 <div className="rounded-xl bg-[#14110E] border border-[#26211C] p-4 space-y-2.5">
                   <div className="flex items-center justify-between">
                     <h4 className="text-xs font-bold text-[#F4EBD9]">
@@ -773,7 +754,6 @@ export const BusinessWorkspacePanel: React.FC<BusinessWorkspacePanelProps> = ({
                   </div>
                 </div>
 
-                {/* Opportunity Score Breakdown */}
                 <div className="rounded-xl bg-[#14110E] border border-[#26211C] p-4 space-y-3">
                   <div className="flex items-center justify-between">
                     <div>
@@ -808,7 +788,6 @@ export const BusinessWorkspacePanel: React.FC<BusinessWorkspacePanelProps> = ({
                   </div>
                 </div>
 
-                {/* Freelancer Notes */}
                 <div className="rounded-xl bg-[#14110E] border border-[#26211C] p-4 space-y-2">
                   <div className="flex items-center justify-between">
                     <h4 className="text-xs font-bold text-[#F4EBD9]">My Notes</h4>
@@ -832,7 +811,6 @@ export const BusinessWorkspacePanel: React.FC<BusinessWorkspacePanelProps> = ({
               </div>
             </div>
 
-            {/* Bottom CTA: Create Demo (with live progress bar) */}
             <div className="rounded-xl bg-[#14110E] border border-[#2B241D] p-4">
               {buildingDemo ? (
                 <div className="space-y-2.5">
@@ -898,9 +876,6 @@ export const BusinessWorkspacePanel: React.FC<BusinessWorkspacePanelProps> = ({
           </div>
         )}
 
-        {/* ============================================================
-            TAB 2: DEMO & TEMPLATE (PREVIEW, AI REFINEMENT, DEMO LINK, PROCEED TO PITCH)
-           ============================================================ */}
         {activeTab === 'demo' && (
           <div className="p-4 sm:p-5 space-y-4">
             {buildingDemo && (
@@ -923,7 +898,6 @@ export const BusinessWorkspacePanel: React.FC<BusinessWorkspacePanelProps> = ({
 
             {previewWebsite ? (
               <>
-                {/* Live Demo Link & Viewport Toolbar */}
                 <div className="flex flex-wrap items-center justify-between gap-2.5 p-3 rounded-xl bg-[#14110E] border border-[#26211C]">
                   <div className="flex items-center gap-2 min-w-0">
                     <div className="flex items-center gap-1 p-1 rounded-lg bg-[#12100E] border border-[#2B241D]">
@@ -996,7 +970,6 @@ export const BusinessWorkspacePanel: React.FC<BusinessWorkspacePanelProps> = ({
                   </div>
                 </div>
 
-                {/* AI Demo Builder / Template Switcher Bar */}
                 <div className="rounded-xl bg-[#14110E] border border-[#26211C] p-3.5 space-y-3">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <span className="text-[11px] font-semibold text-[#C4B5A5] inline-flex items-center gap-1.5">
@@ -1048,7 +1021,6 @@ export const BusinessWorkspacePanel: React.FC<BusinessWorkspacePanelProps> = ({
                   </form>
                 </div>
 
-                {/* Live Embedded Website Preview */}
                 <div className="rounded-xl bg-[#0D0B09] border border-[#2B241D] p-3 flex justify-center overflow-auto max-h-[540px]">
                   <div
                     data-gs-preserve-theme="true"
@@ -1060,7 +1032,6 @@ export const BusinessWorkspacePanel: React.FC<BusinessWorkspacePanelProps> = ({
                   </div>
                 </div>
 
-                {/* Bottom CTA: Proceed to Pitch */}
                 <div className="rounded-xl bg-[#14110E] border border-[#2B241D] p-4 flex flex-wrap items-center justify-between gap-3">
                   <div>
                     <div className="text-xs font-bold text-[#F4EBD9]">
@@ -1110,12 +1081,8 @@ export const BusinessWorkspacePanel: React.FC<BusinessWorkspacePanelProps> = ({
           </div>
         )}
 
-        {/* ============================================================
-            TAB 3: CONVERSATION & PITCH (WHATSAPP-STYLE TWO-SIDED CHAT + AI AUTO-CHAT / TAKEOVER)
-           ============================================================ */}
         {activeTab === 'conversation' && (
           <div className="p-4 sm:p-5 space-y-4">
-            {/* AI Auto-Chat vs Human Takeover Control Bar */}
             <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#2B241D] bg-[#14110E] px-4 py-3">
               <div className="flex items-center gap-2.5 min-w-0">
                 <div
@@ -1176,9 +1143,7 @@ export const BusinessWorkspacePanel: React.FC<BusinessWorkspacePanelProps> = ({
               </div>
             </div>
 
-            {/* WhatsApp-Style Chat Window */}
             <div className="rounded-2xl border border-[#2B241D] overflow-hidden bg-[#14110E]">
-              {/* Chat Header */}
               <div className="px-4 py-2.5 border-b border-[#26211C] bg-[#181512] flex flex-wrap items-center justify-between gap-2">
                 <div className="flex items-center gap-2.5">
                   <Avatar name={lead.business.name} size="sm" />
@@ -1209,7 +1174,6 @@ export const BusinessWorkspacePanel: React.FC<BusinessWorkspacePanelProps> = ({
                 </div>
               </div>
 
-              {/* Log Client Reply Inline Drawer */}
               {showReplyBox && (
                 <form
                   onSubmit={handleLogClientReply}
@@ -1244,7 +1208,6 @@ export const BusinessWorkspacePanel: React.FC<BusinessWorkspacePanelProps> = ({
                 </form>
               )}
 
-              {/* WhatsApp-Style Conversation Thread */}
               <div
                 ref={chatScrollRef}
                 className="p-4 space-y-3 min-h-[240px] max-h-[360px] overflow-y-auto bg-[#12100E]"
@@ -1345,10 +1308,8 @@ export const BusinessWorkspacePanel: React.FC<BusinessWorkspacePanelProps> = ({
               </div>
             </div>
 
-            {/* Pitch & Message Composer */}
             <div className="rounded-xl bg-[#14110E] border border-[#2B241D] p-3.5 space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                {/* Channel Switcher */}
                 <div className="inline-flex rounded-lg bg-[#100E0C] border border-[#2B241D] p-0.5">
                   <button
                     type="button"
@@ -1374,7 +1335,6 @@ export const BusinessWorkspacePanel: React.FC<BusinessWorkspacePanelProps> = ({
                   </button>
                 </div>
 
-                {/* Quick Templates + AI Write */}
                 <div className="flex flex-wrap items-center gap-1.5">
                   <button
                     type="button"
@@ -1418,7 +1378,6 @@ export const BusinessWorkspacePanel: React.FC<BusinessWorkspacePanelProps> = ({
                 />
               )}
 
-              {/* Show composer whenever human took over OR initial pitch hasn't been sent yet */}
               {chatMode === 'HUMAN' || !hasSentAnyPitch ? (
                 <>
                   <textarea
@@ -1511,7 +1470,6 @@ export const BusinessWorkspacePanel: React.FC<BusinessWorkspacePanelProps> = ({
         )}
       </div>
 
-      {/* Photo Lightbox Modal */}
       {lightboxUrl && (
         <div
           className="fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4"

@@ -41,7 +41,7 @@ export const outreachService = {
         subject,
         body,
         previewUrl: b.pitch?.previewUrl,
-        status: 'DRAFT', // editing always requires re-approval
+        status: 'DRAFT',
       };
     });
   },

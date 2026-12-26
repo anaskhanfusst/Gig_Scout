@@ -272,7 +272,6 @@ export const CustomerLayout: React.FC = () => {
           </div>
         </main>
 
-        {/* Mobile App Bottom Navigation */}
         <nav
           aria-label="Customer mobile navigation"
           className="md:hidden shrink-0 bg-[var(--gs-surface-solid)] border-t border-[var(--gs-border)] grid grid-cols-5 z-30"

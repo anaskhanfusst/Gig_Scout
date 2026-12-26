@@ -32,13 +32,11 @@ export const InboxView: React.FC<InboxViewProps> = ({
 }) => {
   const [activeTab, setActiveTab] = useState<'replies' | 'followups'>('replies');
   
-  // Filter businesses that replied
   const repliedBusinesses = businesses.filter(b => b.status === 'RESPONDED' || (b.conversations && b.conversations.length > 1));
   const [selectedBizId, setSelectedBizId] = useState<string>(repliedBusinesses[0]?.id || '');
   const [replyDraft, setReplyDraft] = useState('');
   const [isDraftingAi, setIsDraftingAi] = useState(false);
 
-  // Follow-ups queue index (e.g. 1 of 4)
   const readyFollowUps = followUps.filter(f => f.status === 'READY');
   const [currentFollowUpIdx, setCurrentFollowUpIdx] = useState(0);
   const [isEditingFollowUp, setIsEditingFollowUp] = useState(false);
@@ -90,7 +88,6 @@ export const InboxView: React.FC<InboxViewProps> = ({
 
   return (
     <div className="p-8 space-y-6 max-w-5xl mx-auto">
-      {/* Title */}
       <div>
         <h2 className="text-2xl font-bold text-[#F4EBD9] tracking-tight font-serif">Inbox</h2>
         <p className="text-xs text-[#9E9084] mt-1">
@@ -98,7 +95,6 @@ export const InboxView: React.FC<InboxViewProps> = ({
         </p>
       </div>
 
-      {/* Tabs */}
       <div className="flex items-center gap-2 border-b border-[#26211C] pb-3">
         <button
           onClick={() => setActiveTab('replies')}
@@ -132,7 +128,6 @@ export const InboxView: React.FC<InboxViewProps> = ({
         </button>
       </div>
 
-      {/* TAB 1: REPLIES */}
       {activeTab === 'replies' && (
         <div className="space-y-4">
           {repliedBusinesses.map((b) => {
@@ -144,7 +139,6 @@ export const InboxView: React.FC<InboxViewProps> = ({
                 key={b.id} 
                 className="bg-[#181512] border border-[#2B241D] rounded-xl p-5 space-y-4 hover:border-[#3D3328] transition-all"
               >
-                {/* Header row */}
                 <div className="flex items-start justify-between gap-3">
                   <div>
                     <div className="flex items-center gap-2">
@@ -177,10 +171,8 @@ export const InboxView: React.FC<InboxViewProps> = ({
                   </div>
                 </div>
 
-                {/* Expanded Conversation Thread */}
                 {isExpanded && (
                   <div className="pt-3 border-t border-[#26211C] space-y-4">
-                    {/* Message bubbles */}
                     <div className="space-y-3 max-h-80 overflow-y-auto pr-2">
                       {b.conversations?.map((msg, i) => (
                         <div
@@ -200,7 +192,6 @@ export const InboxView: React.FC<InboxViewProps> = ({
                       ))}
                     </div>
 
-                    {/* AI Draft & Reply Action */}
                     <div className="pt-2 space-y-3">
                       <div className="flex items-center justify-between">
                         <button
@@ -243,12 +234,10 @@ export const InboxView: React.FC<InboxViewProps> = ({
         </div>
       )}
 
-      {/* TAB 2: FOLLOW-UPS (Mirroring video at 02:09 - 02:18) */}
       {activeTab === 'followups' && (
         <div className="space-y-6">
           {readyFollowUps.length > 0 && currentFollowUp ? (
             <div className="bg-[#181512] border border-[#2B241D] rounded-2xl p-8 max-w-2xl mx-auto space-y-6 text-center">
-              {/* Header queue indicator */}
               <div className="flex items-center justify-between text-xs text-[#8C7F73] font-mono border-b border-[#26211C] pb-4">
                 <span>{currentFollowUpIdx + 1} of {readyFollowUps.length}</span>
                 <button
@@ -262,7 +251,6 @@ export const InboxView: React.FC<InboxViewProps> = ({
                 </button>
               </div>
 
-              {/* Business Badge */}
               <div className="space-y-1">
                 <div className="w-12 h-12 rounded-full bg-[#2A211A] border border-[#3D3025] flex items-center justify-center font-bold font-serif text-[#E07A5F] mx-auto text-lg">
                   {currentFollowUp.businessName.substring(0, 2).toUpperCase()}
@@ -273,7 +261,6 @@ export const InboxView: React.FC<InboxViewProps> = ({
                 </p>
               </div>
 
-              {/* Message Card */}
               <div className="p-6 rounded-xl bg-[#14110E] border border-[#26211C] text-left text-xs space-y-3">
                 <div className="font-mono text-[11px] text-[#8C7F73] pb-2 border-b border-[#1F1915]">
                   Subject: <span className="text-[#C4B5A5]">{currentFollowUp.subject}</span>
@@ -293,7 +280,6 @@ export const InboxView: React.FC<InboxViewProps> = ({
                 )}
               </div>
 
-              {/* Action Buttons */}
               <div className="flex items-center justify-between gap-4 pt-2">
                 <div className="flex items-center gap-2">
                   <button

@@ -2,7 +2,6 @@ import type { User, FreelancerProfile, CustomerProfile, SkillCategory, ScoringWe
 
 const iso = (daysAgo: number) => new Date(Date.now() - daysAgo * 86400000).toISOString();
 
-// Demo credentials (mock only). All seed users share the password "demo123".
 export const seedUsers: User[] = [
   { id: 'u-sam', role: 'FREELANCER', email: 'sam@gigscout.dev', password: 'demo123', name: 'Sam Rehman', avatarColor: '#E07A5F', status: 'ACTIVE', createdAt: iso(320) },
   { id: 'u-ayesha', role: 'FREELANCER', email: 'ayesha@gigscout.dev', password: 'demo123', name: 'Ayesha Khan', avatarColor: '#63B3ED', status: 'ACTIVE', createdAt: iso(210) },

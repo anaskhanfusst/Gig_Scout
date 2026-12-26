@@ -1,16 +1,6 @@
 import type { AiChatBrief, AiChatThreadState, AiWebsiteBudgets, FreelancerProfile } from '../types/index.ts';
 import { getDb, nowIso, uid, updateDb } from './mockDb.ts';
 
-/**
- * Global Multi-Chat Autonomous AI Assistant Engine.
- *
- * Runs completely outside any UI component lifecycle so when a freelancer hands
- * over Chat #1, switches to Chat #2, hands over Chat #2, and opens Chat #3,
- * EVERY AI-enabled thread continues running independently in the background
- * with its own strictly isolated conversation history, requirements brief,
- * and freelancer profile + website budget rules.
- */
-
 export const DEFAULT_AI_BUDGETS: AiWebsiteBudgets = {
   landingMin: 40000,
   landingMax: 75000,
@@ -199,7 +189,6 @@ function buildLocalProfileReply(params: {
   const businessRange = `${formatBudgetAmount(budgets.businessMin, cur)} – ${formatBudgetAmount(budgets.businessMax, cur)}`;
   const ecomRange = `${formatBudgetAmount(budgets.ecommerceMin, cur)} – ${formatBudgetAmount(budgets.ecommerceMax, cur)}`;
 
-  // 1. Client asks to finalize / confirm deal -> STRICT SAFE NON-CONFIRMATION GUARDRAIL
   if (wantsConfirmation) {
     const summaryBits = [
       brief.projectType ? `Type: ${brief.projectType}` : null,
@@ -220,7 +209,6 @@ function buildLocalProfileReply(params: {
     );
   }
 
-  // 2. Client asks about pricing / budget / cost
   if (/(price|cost|budget|charge|fee|how much|quote|rate|kitne|kitna|kharcha|pais|package)/i.test(lower)) {
     if (isRomanUrdu) {
       return (
@@ -242,7 +230,6 @@ function buildLocalProfileReply(params: {
     );
   }
 
-  // 3. Client asks about skills, experience, or tech stack
   if (/(skill|tech|stack|experience|react|wordpress|shopify|who are you|about|qualification|years|background)/i.test(lower)) {
     const skillsStr = fp.skills.slice(0, 6).join(', ') || 'React, Tailwind CSS, Node.js';
     const expLine = `${fp.yearsExperience} years of experience (${fp.completedProjects}+ completed projects, based in ${fp.location})`;
@@ -258,7 +245,6 @@ function buildLocalProfileReply(params: {
     );
   }
 
-  // 4. Client asks for portfolio / past projects / samples / demo
   if (/(portfolio|sample|previous|past work|example|projects|show me|demo|work)/i.test(lower)) {
     const portfolioLines = fp.portfolio
       .slice(0, 2)
@@ -272,7 +258,6 @@ function buildLocalProfileReply(params: {
     );
   }
 
-  // 5. Client shared requirements / features / timeline, or general greeting/handoff
   const hasAnyBrief = Boolean(brief.projectType || brief.features.length > 0 || brief.timeline || brief.budgetMentioned);
   if (hasAnyBrief && lastClientText) {
     const captured: string[] = [];
@@ -293,7 +278,6 @@ function buildLocalProfileReply(params: {
     );
   }
 
-  // Default warm handoff / first-turn welcome
   if (!lastClientText) {
     return (
       `${introPrefix}Feel free to ask me anything about ${freelancerName}'s skills (${fp.skills.slice(0, 4).join(', ')}), past projects, or typical website budget ranges (${landingRange} for landing pages, ${businessRange} for full business sites).\n\n` +
@@ -319,7 +303,7 @@ function appendAiMessageToDb(
 
   updateDb((draft) => {
     const st = ensureThreadState(draft.aiChatStates, threadId, snap.freelancerId);
-    if (!st.enabled) return; // Freelancer took over while AI was thinking — abort cleanly!
+    if (!st.enabled) return;
 
     if (snap.kind === 'CUSTOMER') {
       const conv = draft.conversations.find((c) => c.id === snap.id);
@@ -375,7 +359,6 @@ async function generateAndPostAiReply(threadId: string) {
 
   let replyText: string | null = null;
 
-  // Try real Gemini backend first if running in browser
   if (typeof fetch !== 'undefined') {
     try {
       const res = await fetch('/api/ai/assistant-reply', {
@@ -411,7 +394,6 @@ async function generateAndPostAiReply(threadId: string) {
         if (data?.reply) replyText = String(data.reply).trim();
       }
     } catch {
-      // Offline / fallback seamlessly
     }
   }
 
@@ -472,7 +454,6 @@ function getNextSimulatedClientMessage(threadId: string): string {
 }
 
 export const aiAssistantService = {
-  /** Called by ConversationsWorkspace to tell the engine which chat is currently open on screen. */
   setVisibleThread(threadId: string | null) {
     activeVisibleThreadId = threadId;
     if (!threadId) return;
@@ -490,7 +471,6 @@ export const aiAssistantService = {
     return getDb().aiChatStates[threadId];
   },
 
-  /** Hand over a specific conversation to the AI assistant (independent of other chats). */
   enableAiForThread(threadId: string, freelancerId: string) {
     const snap = getThreadSnapshot(threadId);
     if (!snap) return;
@@ -506,14 +486,10 @@ export const aiAssistantService = {
     const lastWasFromClient = Boolean(lastMsg && !lastMsg.mine);
     const notYetIntroduced = !getDb().aiChatStates[threadId]?.introduced;
 
-    // Immediately respond if client is waiting OR introduce AI handoff cleanly
     if (lastWasFromClient || notYetIntroduced) {
       scheduleAiReply(threadId, 1300);
     }
 
-    // Schedule ONE realistic background client follow-up (~7s later) so if the freelancer
-    // switches to Chat #2 or Chat #3, they immediately see AI autonomously handling Chat #1
-    // in the background with its own context!
     const prevSim = activeSimTimers.get(threadId);
     if (prevSim) clearTimeout(prevSim);
     const simTimer = setTimeout(() => {
@@ -525,7 +501,6 @@ export const aiAssistantService = {
     activeSimTimers.set(threadId, simTimer);
   },
 
-  /** Freelancer takes back manual control of THIS chat only (other AI chats keep running!). */
   disableAiForThread(threadId: string) {
     const rTimer = activeReplyTimers.get(threadId);
     if (rTimer) {
@@ -547,7 +522,6 @@ export const aiAssistantService = {
     });
   },
 
-  /** Auto-takeover whenever the freelancer personally sends a message in a thread. */
   onHumanFreelancerMessage(threadId: string) {
     const st = getDb().aiChatStates[threadId];
     if (st?.enabled) {
@@ -555,18 +529,12 @@ export const aiAssistantService = {
     }
   },
 
-  /**
-   * Called automatically when a real customer sends a message from Customer Portal
-   * OR when a simulated client message arrives. If AI is enabled for this thread,
-   * AI replies autonomously in the background!
-   */
   onIncomingClientMessage(threadId: string) {
     const st = getDb().aiChatStates[threadId];
     if (!st?.enabled) return;
     scheduleAiReply(threadId, 1600);
   },
 
-  /** Injects a realistic client message on a thread (useful to test multi-chat background AI). */
   simulateIncomingClientMessage(threadId: string, customText?: string) {
     const snap = getThreadSnapshot(threadId);
     if (!snap) return;

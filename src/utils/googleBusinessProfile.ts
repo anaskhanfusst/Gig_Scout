@@ -206,7 +206,6 @@ export function getGoogleBusinessProfile(business: Business, _meta?: LeadMeta): 
   const matchText = `${business.category} ${business.name}`;
   const matchedSet = CATEGORY_PHOTO_SETS.find((s) => s.keywords.test(matchText)) || FALLBACK_SET;
 
-  // Merge any bespoke photos already attached to website sections or research
   const existingUrls: GoogleBusinessPhoto[] = [];
   if (business.website?.sections) {
     for (const sec of business.website.sections) {

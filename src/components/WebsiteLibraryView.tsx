@@ -94,9 +94,7 @@ export const WebsiteLibraryView: React.FC<WebsiteLibraryViewProps> = ({
     'Professional Services'
   ];
 
-  // Filtering logic
   const filteredWebsites = websites.filter((w) => {
-    // Sub-tab filter
     if (subTab === 'starter' && w.type !== 'STARTER_TEMPLATE') return false;
     if (subTab === 'clients' && w.type !== 'CLIENT_WEBSITE') return false;
     if (subTab === 'demos' && w.type !== 'DEMO_WEBSITE') return false;
@@ -104,13 +102,10 @@ export const WebsiteLibraryView: React.FC<WebsiteLibraryViewProps> = ({
     if (subTab === 'archived' && w.status !== 'ARCHIVED') return false;
     if (subTab !== 'archived' && w.status === 'ARCHIVED') return false;
 
-    // Category filter
     if (selectedCategory !== 'ALL' && w.industry !== selectedCategory) return false;
 
-    // Status filter
     if (statusFilter !== 'ALL' && w.status !== statusFilter) return false;
 
-    // Search query
     if (searchQuery.trim()) {
       const q = searchQuery.toLowerCase();
       const matchName = w.name.toLowerCase().includes(q);
@@ -147,7 +142,6 @@ export const WebsiteLibraryView: React.FC<WebsiteLibraryViewProps> = ({
 
   return (
     <div className="p-8 space-y-8 max-w-7xl mx-auto">
-      {/* Top Title & Header */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
           <div className="flex items-center gap-2">
@@ -163,7 +157,6 @@ export const WebsiteLibraryView: React.FC<WebsiteLibraryViewProps> = ({
           </p>
         </div>
 
-        {/* Global Stats Counter */}
         <div className="flex items-center gap-4 text-xs font-mono text-[#8C7F73]">
           <div>
             <span className="text-[#F4EBD9] font-bold text-sm">{websites.length}</span> Websites
@@ -179,7 +172,6 @@ export const WebsiteLibraryView: React.FC<WebsiteLibraryViewProps> = ({
         </div>
       </div>
 
-      {/* Sub-Navigation Tabs */}
       <div className="flex flex-wrap items-center gap-1.5 p-1 bg-[#181512] border border-[#2B241D] rounded-xl overflow-x-auto">
         {[
           { id: 'all' as LibrarySubTab, label: 'All Websites', count: websites.length },
@@ -210,12 +202,9 @@ export const WebsiteLibraryView: React.FC<WebsiteLibraryViewProps> = ({
         ))}
       </div>
 
-      {/* VIEW: WEBSITES (ALL / STARTER / CLIENTS / FAVORITES / ARCHIVED) */}
       {(subTab === 'all' || subTab === 'starter' || subTab === 'clients' || subTab === 'favorites' || subTab === 'archived') && (
         <div className="space-y-6">
-          {/* Filter Bar & Controls */}
           <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-            {/* Industry Category Filter */}
             <div className="flex flex-wrap items-center gap-1.5 overflow-x-auto pb-1 text-xs">
               {categories.map((cat) => (
                 <button
@@ -232,7 +221,6 @@ export const WebsiteLibraryView: React.FC<WebsiteLibraryViewProps> = ({
               ))}
             </div>
 
-            {/* Search & Layout View Switcher */}
             <div className="flex items-center gap-3 shrink-0">
               <div className="relative min-w-[220px]">
                 <Search className="w-3.5 h-3.5 text-[#8C7F73] absolute left-3 top-1/2 -translate-y-1/2" />
@@ -245,7 +233,6 @@ export const WebsiteLibraryView: React.FC<WebsiteLibraryViewProps> = ({
                 />
               </div>
 
-              {/* View Toggle */}
               <div className="flex items-center bg-[#181512] p-1 rounded-lg border border-[#2B241D]">
                 <button
                   onClick={() => setViewMode('grid')}
@@ -265,7 +252,6 @@ export const WebsiteLibraryView: React.FC<WebsiteLibraryViewProps> = ({
             </div>
           </div>
 
-          {/* Floating Comparison Action Bar */}
           {compareIds.size > 0 && (
             <div className="p-3.5 rounded-xl bg-[#211A14] border border-[#E07A5F]/40 flex items-center justify-between text-xs animate-in fade-in">
               <div className="flex items-center gap-2 text-[#F4EBD9]">
@@ -292,7 +278,6 @@ export const WebsiteLibraryView: React.FC<WebsiteLibraryViewProps> = ({
             </div>
           )}
 
-          {/* Cards Grid Mode */}
           {viewMode === 'grid' && (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
               {filteredWebsites.map((tpl) => {
@@ -303,7 +288,6 @@ export const WebsiteLibraryView: React.FC<WebsiteLibraryViewProps> = ({
                     className="bg-[#181512] border border-[#2B241D] hover:border-[#3D3328] rounded-xl overflow-hidden transition-all flex flex-col justify-between group shadow-md"
                   >
                     <div>
-                      {/* Thumbnail Header */}
                       <div className="h-44 relative overflow-hidden bg-[#241F1A]">
                         <img
                           src={tpl.thumbnailUrl}
@@ -313,7 +297,6 @@ export const WebsiteLibraryView: React.FC<WebsiteLibraryViewProps> = ({
                         />
                         <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/25 to-transparent" />
 
-                        {/* Top Badges */}
                         <div className="absolute top-3 left-3 right-3 flex items-center justify-between">
                           <span className={`text-[10px] font-mono px-2 py-0.5 rounded font-bold uppercase ${
                             tpl.status === 'RECOMMENDED'
@@ -349,7 +332,6 @@ export const WebsiteLibraryView: React.FC<WebsiteLibraryViewProps> = ({
                           </div>
                         </div>
 
-                        {/* Bottom Thumbnail Overlay */}
                         <div className="absolute bottom-3 left-3 right-3 flex items-center justify-between text-xs">
                           <span className="text-[11px] font-mono text-[#D4A373]">
                             v{tpl.version} · {tpl.designSystem.name}
@@ -360,7 +342,6 @@ export const WebsiteLibraryView: React.FC<WebsiteLibraryViewProps> = ({
                         </div>
                       </div>
 
-                      {/* Card Body */}
                       <div className="p-5 space-y-3 text-xs">
                         <div>
                           <h4 className="font-serif font-bold text-base text-[#F4EBD9] group-hover:text-[#E07A5F] transition-colors">
@@ -371,7 +352,6 @@ export const WebsiteLibraryView: React.FC<WebsiteLibraryViewProps> = ({
                           </p>
                         </div>
 
-                        {/* Color swatches strip */}
                         <div className="flex items-center gap-1.5 py-1">
                           <div
                             className="w-4 h-4 rounded-full border border-black/30"
@@ -393,7 +373,6 @@ export const WebsiteLibraryView: React.FC<WebsiteLibraryViewProps> = ({
                           </span>
                         </div>
 
-                        {/* Feature Tags */}
                         <div className="flex flex-wrap gap-1 pt-1">
                           {tpl.tags.slice(0, 3).map((tag, idx) => (
                             <span
@@ -407,7 +386,6 @@ export const WebsiteLibraryView: React.FC<WebsiteLibraryViewProps> = ({
                       </div>
                     </div>
 
-                    {/* Bottom Action Grid */}
                     <div className="p-4 bg-[#14110E] border-t border-[#26211C] flex flex-col gap-2">
                       <div className="flex items-center justify-between gap-1.5">
                         <button
@@ -462,7 +440,6 @@ export const WebsiteLibraryView: React.FC<WebsiteLibraryViewProps> = ({
             </div>
           )}
 
-          {/* List View Mode */}
           {viewMode === 'list' && (
             <div className="bg-[#181512] border border-[#2B241D] rounded-xl overflow-hidden shadow-sm">
               <table className="w-full text-left text-xs">
@@ -528,7 +505,6 @@ export const WebsiteLibraryView: React.FC<WebsiteLibraryViewProps> = ({
         </div>
       )}
 
-      {/* VIEW: REUSABLE COMPONENTS */}
       {subTab === 'components' && (
         <div className="space-y-6">
           <div>
@@ -581,7 +557,6 @@ export const WebsiteLibraryView: React.FC<WebsiteLibraryViewProps> = ({
         </div>
       )}
 
-      {/* VIEW: DESIGN SYSTEMS */}
       {subTab === 'design-systems' && (
         <div className="space-y-6">
           <div>
@@ -609,7 +584,6 @@ export const WebsiteLibraryView: React.FC<WebsiteLibraryViewProps> = ({
                   </span>
                 </div>
 
-                {/* Color Palette Display */}
                 <div className="space-y-2">
                   <span className="text-[10px] font-mono text-[#8C7F73] uppercase block">Color System Tokens:</span>
                   <div className="grid grid-cols-5 gap-2">
@@ -631,7 +605,6 @@ export const WebsiteLibraryView: React.FC<WebsiteLibraryViewProps> = ({
                   </div>
                 </div>
 
-                {/* Typography details */}
                 <div className="p-3.5 rounded-xl bg-[#14110E] border border-[#26211C] space-y-1 text-xs">
                   <div className="flex justify-between">
                     <span className="text-[#8C7F73]">Display Headings:</span>
@@ -652,7 +625,6 @@ export const WebsiteLibraryView: React.FC<WebsiteLibraryViewProps> = ({
         </div>
       )}
 
-      {/* VIEW: AI KNOWLEDGE BASE */}
       {subTab === 'knowledge' && (
         <div className="space-y-6">
           <div>

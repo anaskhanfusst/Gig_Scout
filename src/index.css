@@ -18,7 +18,6 @@
   }
 }
 
-/* Custom subtle scrollbar synced with active theme */
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
@@ -34,7 +33,6 @@
   background: var(--gs-accent);
 }
 
-/* Theme-aware Leaflet controls */
 .leaflet-container {
   background: var(--gs-surface-solid);
   font-family: var(--font-sans);

@@ -31,7 +31,6 @@ export const PitchModal: React.FC<PitchModalProps> = ({
   return (
     <div className="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center p-4">
       <div className="bg-[#181512] border border-[#3D3228] rounded-2xl max-w-lg w-full overflow-hidden shadow-2xl space-y-0">
-        {/* Modal Header */}
         <div className="p-6 pb-4 border-b border-[#26211C] flex items-start justify-between">
           <div>
             <div className="flex items-center gap-2">
@@ -52,7 +51,6 @@ export const PitchModal: React.FC<PitchModalProps> = ({
           </button>
         </div>
 
-        {/* Pitch Body & Subject */}
         <div className="p-6 space-y-4 text-xs">
           <div>
             <label className="text-[11px] font-mono text-[#8C7F73] block mb-1">
@@ -83,7 +81,6 @@ export const PitchModal: React.FC<PitchModalProps> = ({
           </p>
         </div>
 
-        {/* Modal Actions */}
         <div className="p-4 bg-[#14110E] border-t border-[#26211C] flex flex-wrap items-center justify-between gap-3">
           <button
             onClick={onClose}

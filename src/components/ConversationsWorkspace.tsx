@@ -161,7 +161,6 @@ export const ConversationsWorkspace: React.FC<ConversationsWorkspaceProps> = ({
   const [draft, setDraft] = useState('');
   const [stagedAttachments, setStagedAttachments] = useState<ChatAttachment[]>([]);
 
-  // "+" Attachment Popover state
   const [attachMenuOpen, setAttachMenuOpen] = useState(false);
   const [attachPanel, setAttachPanel] = useState<'menu' | 'demos' | 'link'>('menu');
   const [demoSearch, setDemoSearch] = useState('');
@@ -177,7 +176,6 @@ export const ConversationsWorkspace: React.FC<ConversationsWorkspaceProps> = ({
   const imageInputRef = useRef<HTMLInputElement | null>(null);
   const mediaFileInputRef = useRef<HTMLInputElement | null>(null);
 
-  // Close attachment popover when clicking outside
   useEffect(() => {
     if (!attachMenuOpen) return;
     const onDocClick = (e: MouseEvent) => {
@@ -396,7 +394,6 @@ export const ConversationsWorkspace: React.FC<ConversationsWorkspaceProps> = ({
       const sizeStr = formatFileSize(file.size);
 
       if (isImage && file.size <= 3 * 1024 * 1024) {
-        // Persist small images as Data URL so they survive tab switch/reload
         const reader = new FileReader();
         reader.onload = () => {
           const dataUrl = typeof reader.result === 'string' ? reader.result : URL.createObjectURL(file);
@@ -458,7 +455,6 @@ export const ConversationsWorkspace: React.FC<ConversationsWorkspaceProps> = ({
 
   return (
     <div className="p-4 sm:p-6 max-w-6xl mx-auto space-y-4">
-      {/* Header Row — Matches Customer Conversations styling + Live AI Background Counter */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <div className="flex flex-wrap items-center gap-2.5">
@@ -532,7 +528,6 @@ export const ConversationsWorkspace: React.FC<ConversationsWorkspaceProps> = ({
         </div>
       </div>
 
-      {/* MAIN SPLIT-PANE CONVERSATIONS LAYOUT */}
       {section === 'chats' && (
         <>
           {threads.length === 0 ? (
@@ -545,13 +540,11 @@ export const ConversationsWorkspace: React.FC<ConversationsWorkspaceProps> = ({
             </div>
           ) : (
             <div className="grid md:grid-cols-[300px_1fr] gs-surface rounded-2xl overflow-hidden h-[calc(100vh-225px)] min-h-[500px] max-h-[780px]">
-              {/* LEFT SIDEBAR: CONTACT / THREAD LIST */}
               <div
                 className={`${
                   mobileShowChat ? 'hidden md:flex' : 'flex'
                 } flex-col border-r border-[var(--gs-divider)] min-h-0`}
               >
-                {/* Search + Filter Pills */}
                 <div className="p-3 border-b border-[var(--gs-divider)] space-y-2 shrink-0">
                   <div className="relative">
                     <Search className="w-3.5 h-3.5 text-[var(--gs-text-muted)] absolute left-3 top-1/2 -translate-y-1/2" />
@@ -585,7 +578,6 @@ export const ConversationsWorkspace: React.FC<ConversationsWorkspaceProps> = ({
                   </div>
                 </div>
 
-                {/* Scrollable Names List */}
                 <div className="flex-1 overflow-y-auto p-2 space-y-1">
                   {filteredThreads.length === 0 ? (
                     <div className="py-10 px-4 text-center text-xs text-[var(--gs-text-muted)]">
@@ -680,11 +672,9 @@ export const ConversationsWorkspace: React.FC<ConversationsWorkspaceProps> = ({
                 </div>
               </div>
 
-              {/* RIGHT PANE: ACTIVE CONVERSATION HISTORY + CHAT BY AI CONTROL + "+" COMPOSER */}
               <div className={`${mobileShowChat ? 'flex' : 'hidden md:flex'} flex-col min-h-0 min-w-0`}>
                 {activeThread ? (
                   <>
-                    {/* Active Chat Header with Prominent "Chat by AI" Toggle */}
                     <div className="px-4 py-3 border-b border-[var(--gs-divider)] flex flex-wrap items-center justify-between gap-2.5 shrink-0">
                       <div className="flex items-center gap-2.5 min-w-0">
                         <button
@@ -716,7 +706,6 @@ export const ConversationsWorkspace: React.FC<ConversationsWorkspaceProps> = ({
                         </div>
                       </div>
 
-                      {/* Right Controls: Chat by AI / Take Over + Quick Links */}
                       <div className="flex items-center gap-2 shrink-0">
                         <button
                           type="button"
@@ -767,7 +756,6 @@ export const ConversationsWorkspace: React.FC<ConversationsWorkspaceProps> = ({
                       </div>
                     </div>
 
-                    {/* Active AI Assistant Status & Safety Guardrail Bar */}
                     {isAiEnabled && (
                       <div className="px-4 py-2 border-b border-[var(--gs-divider)] bg-emerald-500/10 flex flex-wrap items-center justify-between gap-2 text-[11px] shrink-0">
                         <div className="flex items-center gap-2 text-emerald-800 dark:text-emerald-200 min-w-0">
@@ -789,7 +777,6 @@ export const ConversationsWorkspace: React.FC<ConversationsWorkspaceProps> = ({
                       </div>
                     )}
 
-                    {/* Collected Requirements Brief Strip (extracted by AI for Freelancer Review) */}
                     {hasCollectedBrief && collectedBrief && (
                       <div className="px-4 py-2 border-b border-[var(--gs-divider)] gs-surface-inner flex flex-wrap items-center justify-between gap-2 text-[11px] shrink-0">
                         <div className="flex flex-wrap items-center gap-1.5">
@@ -828,7 +815,6 @@ export const ConversationsWorkspace: React.FC<ConversationsWorkspaceProps> = ({
                       </div>
                     )}
 
-                    {/* Message History Stream */}
                     <div className="flex-1 overflow-y-auto p-4 sm:p-5 space-y-3">
                       {activeMessages.length === 0 ? (
                         <div className="h-full flex items-center justify-center text-xs text-[var(--gs-text-muted)]">
@@ -856,7 +842,6 @@ export const ConversationsWorkspace: React.FC<ConversationsWorkspaceProps> = ({
                                 <span>{formatShortTime(m.timestamp)}</span>
                               </div>
 
-                              {/* Rich Attachments inside Bubble */}
                               {m.attachments.length > 0 && (
                                 <div className="space-y-2">
                                   {m.attachments.map((att) => {
@@ -984,7 +969,6 @@ export const ConversationsWorkspace: React.FC<ConversationsWorkspaceProps> = ({
                       <div ref={endOfMessagesRef} />
                     </div>
 
-                    {/* Staged Attachments Preview Strip (before sending) */}
                     {stagedAttachments.length > 0 && (
                       <div className="px-3 pt-2.5 pb-1 border-t border-[var(--gs-divider)] flex flex-wrap gap-2 shrink-0">
                         {stagedAttachments.map((att) => (
@@ -1017,12 +1001,10 @@ export const ConversationsWorkspace: React.FC<ConversationsWorkspaceProps> = ({
                       </div>
                     )}
 
-                    {/* Message Composer with "+" Share Menu (Demos, Links, Photos, Videos, Files) */}
                     <form
                       onSubmit={handleSend}
                       className="p-3 border-t border-[var(--gs-divider)] flex items-center gap-2 shrink-0 relative"
                     >
-                      {/* Hidden Native File Inputs */}
                       <input
                         ref={imageInputRef}
                         type="file"
@@ -1046,7 +1028,6 @@ export const ConversationsWorkspace: React.FC<ConversationsWorkspaceProps> = ({
                         }}
                       />
 
-                      {/* "+" Share Button & Floating Picker Popover */}
                       <div ref={attachContainerRef} className="relative shrink-0">
                         <button
                           type="button"
@@ -1251,7 +1232,6 @@ export const ConversationsWorkspace: React.FC<ConversationsWorkspaceProps> = ({
         </>
       )}
 
-      {/* SECONDARY TAB: SCHEDULED FOLLOW-UPS QUEUE */}
       {section === 'followups' && (
         <div className="space-y-3">
           {readyFollowUps.length === 0 ? (
@@ -1330,7 +1310,6 @@ export const ConversationsWorkspace: React.FC<ConversationsWorkspaceProps> = ({
         </div>
       )}
 
-      {/* Fullscreen Lightbox for Shared Images */}
       {lightboxImg && (
         <div
           onClick={() => setLightboxImg(null)}

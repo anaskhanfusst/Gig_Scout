@@ -1,14 +1,8 @@
-/* ============================================================================
-   GIGSCOUT — CENTRALIZED VISUAL THEME DESIGN TOKENS (LIGHT & DARK)
-   Shared consistently across Freelancer, Customer, Admin & Public portals.
-   ============================================================================ */
 
 :root,
 [data-theme="light"] {
-  /* Core Canvas */
   --gs-bg: #D6D1CB;
 
-  /* Decorative Background Spheres (exact reference tones, no blur/glow) */
   --gs-sphere-1: #E9E8E4;
   --gs-sphere-1-opacity: 0.88;
   --gs-sphere-2: #E8E1DB;
@@ -16,7 +10,6 @@
   --gs-sphere-3: #E3E2DD;
   --gs-sphere-3-opacity: 0.88;
 
-  /* Surfaces & Cards */
   --gs-surface: rgba(231, 230, 226, 0.88);
   --gs-surface-solid: #E7E6E2;
   --gs-surface-inner: #F3F2F0;
@@ -24,32 +17,27 @@
   --gs-surface-input: #F3F2F0;
   --gs-surface-header: rgba(214, 209, 203, 0.86);
 
-  /* Contrast / Highlighted Cards (Dark cards within Light Mode) */
   --gs-surface-contrast: #1D1D1B;
   --gs-surface-contrast-border: #1D1D1B;
   --gs-surface-contrast-text: #FFFFFF;
   --gs-surface-contrast-muted: #C8C4BE;
 
-  /* Borders */
   --gs-border: #FFFFFF;
   --gs-border-subtle: rgba(255, 255, 255, 0.78);
   --gs-border-input: #CFCAC3;
   --gs-divider: rgba(23, 23, 23, 0.08);
 
-  /* Selected & Non-Selected Nav / Control States */
   --gs-selected-bg: #080808;
   --gs-selected-text: #FFFFFF;
   --gs-nav-bg: #F3F2F0;
   --gs-nav-text: #171717;
   --gs-nav-hover: #E6E4E0;
 
-  /* Typography */
   --gs-text-heading: #111110;
   --gs-text-primary: #171717;
   --gs-text-secondary: #534F4B;
   --gs-text-muted: #6F6A65;
 
-  /* Accent (Burnt Orange) */
   --gs-accent: #B24115;
   --gs-accent-secondary: #C34A16;
   --gs-accent-hover: #993711;
@@ -58,7 +46,6 @@
   --gs-accent-border: rgba(178, 65, 21, 0.35);
   --gs-section-label: #B24115;
 
-  /* Status Semantics (restrained to stay cohesive with warm palette) */
   --gs-success-bg: rgba(22, 101, 52, 0.12);
   --gs-success-text: #166534;
   --gs-success-border: rgba(22, 101, 52, 0.28);
@@ -72,7 +59,6 @@
   --gs-info-text: #2B2927;
   --gs-info-border: rgba(23, 23, 23, 0.16);
 
-  /* Shared Geometry */
   --gs-radius-card: 18px;
   --gs-radius-inner: 14px;
   --gs-radius-pill: 9999px;
@@ -80,10 +66,8 @@
 }
 
 [data-theme="dark"] {
-  /* Core Canvas — Deep Rich Black */
   --gs-bg: #080808;
 
-  /* Decorative Background Spheres — Dark Burnt Orange / Brown */
   --gs-sphere-1: #773516;
   --gs-sphere-1-opacity: 0.66;
   --gs-sphere-2: #5A2B18;
@@ -91,7 +75,6 @@
   --gs-sphere-3: #6B331B;
   --gs-sphere-3-opacity: 0.64;
 
-  /* Surfaces & Cards */
   --gs-surface: rgba(23, 23, 22, 0.86);
   --gs-surface-solid: #171716;
   --gs-surface-inner: #222222;
@@ -99,32 +82,27 @@
   --gs-surface-input: #1E1E1D;
   --gs-surface-header: rgba(8, 8, 8, 0.84);
 
-  /* Contrast / Highlighted Cards (Dark Burnt Orange within Dark Mode) */
   --gs-surface-contrast: rgba(104, 39, 11, 0.58);
   --gs-surface-contrast-border: #B74717;
   --gs-surface-contrast-text: #F1EFEC;
   --gs-surface-contrast-muted: #D5C4B8;
 
-  /* Borders */
   --gs-border: #55514D;
   --gs-border-subtle: #3A3734;
   --gs-border-input: #484440;
   --gs-divider: rgba(241, 239, 236, 0.08);
 
-  /* Selected & Non-Selected Nav / Control States */
   --gs-selected-bg: #B74717;
   --gs-selected-text: #FFFFFF;
   --gs-nav-bg: #222222;
   --gs-nav-text: #D0CBC7;
   --gs-nav-hover: #2E2D2B;
 
-  /* Typography */
   --gs-text-heading: #F1EFEC;
   --gs-text-primary: #E7E3DF;
   --gs-text-secondary: #AAA49F;
   --gs-text-muted: #8E8883;
 
-  /* Accent (Burnt Orange) */
   --gs-accent: #B74717;
   --gs-accent-secondary: #C34A16;
   --gs-accent-hover: #C34A16;
@@ -133,7 +111,6 @@
   --gs-accent-border: rgba(183, 71, 23, 0.5);
   --gs-section-label: #B74717;
 
-  /* Status Semantics */
   --gs-success-bg: rgba(74, 222, 128, 0.14);
   --gs-success-text: #86EFAC;
   --gs-success-border: rgba(74, 222, 128, 0.3);
@@ -147,16 +124,11 @@
   --gs-info-text: #E7E3DF;
   --gs-info-border: rgba(241, 239, 236, 0.2);
 
-  /* Shared Geometry */
   --gs-radius-card: 18px;
   --gs-radius-inner: 14px;
   --gs-radius-pill: 9999px;
   --gs-border-width: 1px;
 }
-
-/* ============================================================================
-   DECORATIVE 3-SPHERE BACKGROUND (EXACT REFERENCE PROPORTIONS)
-   ============================================================================ */
 
 .gs-sphere {
   position: absolute;
@@ -191,10 +163,6 @@
   background-color: var(--gs-sphere-3);
   opacity: var(--gs-sphere-3-opacity);
 }
-
-/* ============================================================================
-   REUSABLE SEMANTIC THEME CLASSES
-   ============================================================================ */
 
 .gs-shell {
   background-color: var(--gs-bg);
@@ -269,19 +237,10 @@
   color: var(--gs-accent-text);
 }
 
-/* ============================================================================
-   UNIFIED PORTAL HARMONIZATION (ALL 3 PORTALS + PUBLIC PAGES)
-   Maps existing hardcoded hex utility classes across all pages to centralized
-   design tokens while preserving bespoke client demo previews
-   ([data-gs-preserve-theme="true"]).
-   ============================================================================ */
-
-/* Outer canvas backgrounds */
 [data-gs-app] :where(.bg-\[\#12100E\], .bg-\[\#FAF6F0\]):not([data-gs-preserve-theme] *):not([data-gs-preserve-theme]) {
   background-color: var(--gs-surface-input);
 }
 
-/* Main card / panel surfaces (soft translucent so spheres show through) */
 [data-gs-app] :where(
   .bg-\[\#181512\],
   .bg-\[\#181512\]\/95,
@@ -296,7 +255,6 @@
   background-color: var(--gs-surface);
 }
 
-/* Inner cards, rows, list items, secondary buttons */
 [data-gs-app] :where(
   .bg-\[\#1A1613\],
   .bg-\[\#1C1814\],
@@ -338,7 +296,6 @@
   background-color: var(--gs-surface-inner);
 }
 
-/* Deep recessed containers (inputs, dark map frames, table headers) */
 [data-gs-app] :where(
   .bg-\[\#0A0908\],
   .bg-\[\#0C0A08\],
@@ -351,7 +308,6 @@
   background-color: var(--gs-surface-inner);
 }
 
-/* Hover states on inner rows & buttons */
 [data-gs-app] :where(
   .hover\:bg-\[\#1E1915\]:hover,
   .hover\:bg-\[\#201B16\]:hover,
@@ -376,7 +332,6 @@
   background-color: var(--gs-surface-hover);
 }
 
-/* Card & container borders — White in Light Mode, Charcoal Grey (#55514D) in Dark Mode */
 [data-gs-app] :where(
   .border-\[\#1F1915\],
   .border-\[\#221B16\],
@@ -411,7 +366,6 @@
   border-color: var(--gs-border);
 }
 
-/* Text inputs, selects, textareas get clear definition (exclude checkboxes, radios, range sliders, color pickers) */
 [data-gs-app] :where(
   input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]),
   select,
@@ -428,7 +382,6 @@
   color: var(--gs-text-muted);
 }
 
-/* Dividers */
 [data-gs-app] :where(
   .divide-\[\#241E19\] > :not(:last-child),
   .divide-\[\#241F1A\] > :not(:last-child),
@@ -439,7 +392,6 @@
   border-color: var(--gs-divider);
 }
 
-/* Primary & Secondary Typography */
 [data-gs-app] :where(
   .text-\[\#F4EBD9\],
   .text-\[\#E5D7C3\],
@@ -479,7 +431,6 @@
   color: var(--gs-text-heading);
 }
 
-/* Burnt Orange Primary Accent (strictly reference #B24115 / #B74717) */
 [data-gs-app] :where(.bg-\[\#E07A5F\], .bg-\[\#D46B50\], .bg-amber-600):not([data-gs-preserve-theme] *):not([data-gs-preserve-theme]) {
   background-color: var(--gs-accent);
   color: var(--gs-accent-text);
@@ -506,7 +457,6 @@
   border-color: var(--gs-accent-border);
 }
 
-/* Semantic Status Pills & Banners (Success / Warning / Danger / Info) — consistent in both Light & Dark */
 [data-gs-app] :where(.bg-\[\#183626\], .bg-\[\#68D391\]\/15, .bg-\[\#17211B\]):not([data-gs-preserve-theme] *):not([data-gs-preserve-theme]) {
   background-color: var(--gs-success-bg);
 }
@@ -523,7 +473,6 @@
   background-color: var(--gs-danger-bg);
 }
 
-/* Subtle warning / info banners in Customer pages on Dark Mode */
 [data-theme="dark"] [data-gs-app] :where(.bg-amber-50):not([data-gs-preserve-theme] *) {
   background-color: var(--gs-surface-contrast);
   border-color: var(--gs-surface-contrast-border);
@@ -547,7 +496,6 @@
   color: var(--gs-danger-text);
 }
 
-/* Light-mode readable green, blue, amber & red buttons/text */
 [data-theme="light"] [data-gs-app] :where(.text-\[\#68D391\]):not([data-gs-preserve-theme] *) {
   color: #166534;
 }
@@ -571,12 +519,10 @@
   border-color: rgba(29, 78, 216, 0.35);
 }
 
-/* Keep icons inside burnt-orange buttons white for crisp contrast */
 [data-gs-app] :where(.bg-\[\#E07A5F\], .gs-btn-primary) img[src="/logo.png"] {
   filter: brightness(0) invert(1);
 }
 
-/* Ensure contrast/highlight stat cards and active nav pills retain explicit high contrast */
 .gs-surface-contrast,
 .gs-surface-contrast * {
   color: var(--gs-surface-contrast-text) !important;

@@ -15,7 +15,7 @@ interface AuthContextValue {
 const AuthContext = createContext<AuthContextValue | null>(null);
 
 export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const db = useDb(); // keep session reactive when profile/status changes
+  const db = useDb();
   const [session, setSession] = useState<SessionInfo | null>(() => authService.getSession());
 
   const refresh = useCallback(() => {

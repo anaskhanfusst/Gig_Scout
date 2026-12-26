@@ -120,7 +120,6 @@ function makeWebsiteFromBusiness(
   };
 }
 
-/** Build a LibraryWebsite view model so LiveWebsiteRenderer works seamlessly for Studio, My Leads, Discovery & /demo/:slug. */
 export function demoToLibraryWebsite(demo: Demo, version?: DemoVersion): LibraryWebsite | null {
   const db = getDb();
   const biz = db.businesses.find((b) => b.id === demo.businessId);
@@ -225,7 +224,6 @@ export const demoService = {
     const cleanSlug = slugify(slug);
     const db = getDb();
 
-    // 1. Match published (or active draft) Demo by slug
     const demo =
       db.demos.find((d) => d.slug === cleanSlug && d.status === 'PUBLISHED') ||
       db.demos.find((d) => d.slug === cleanSlug && d.status !== 'UNPUBLISHED');
@@ -234,7 +232,6 @@ export const demoService = {
       if (website) return { demo, website };
     }
 
-    // 2. Match Website Library starter/client template by previewUrl, liveUrl, or id slug
     const libSite = db.libraryWebsites.find((w) => {
       const previewSlug = (w.previewUrl || '').replace(/^\/demo\//, '');
       const idSlug = w.id.replace(/^lib-(client-)?/, '');
@@ -260,7 +257,6 @@ export const demoService = {
       return { demo: synthDemo, website: libSite };
     }
 
-    // 3. Match any Business in the database by website.slug or slugified name (so no lead link ever 404s)
     const biz = db.businesses.find(
       (b) => (b.website?.slug && slugify(b.website.slug) === cleanSlug) || slugify(b.name) === cleanSlug
     );
@@ -470,7 +466,6 @@ export const demoService = {
     }, 200);
   },
 
-  // Website Library actions (keeps existing WebsiteLibraryView working via service layer)
   async cloneLibraryTemplate(template: LibraryWebsite): Promise<LibraryWebsite> {
     return withDelay(() => {
       const project: LibraryWebsite = {

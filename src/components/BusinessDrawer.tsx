@@ -62,7 +62,6 @@ export const BusinessDrawer: React.FC<BusinessDrawerProps> = ({
   return (
     <div className="fixed inset-y-0 right-0 w-full sm:w-[460px] bg-[#161310] border-l border-[#2B241D] shadow-2xl z-40 flex flex-col justify-between overflow-y-auto">
       <div className="p-6 space-y-6">
-        {/* Top bar */}
         <div className="flex items-start justify-between gap-4 pb-4 border-b border-[#26211C]">
           <div>
             <h3 className="text-lg font-bold text-[#F4EBD9] leading-tight font-serif">{business.name}</h3>
@@ -76,7 +75,6 @@ export const BusinessDrawer: React.FC<BusinessDrawerProps> = ({
           </button>
         </div>
 
-        {/* Status Dropdown */}
         <div>
           <label className="block text-[11px] font-mono text-[#8C7F73] uppercase mb-1.5">
             Status
@@ -94,7 +92,6 @@ export const BusinessDrawer: React.FC<BusinessDrawerProps> = ({
           </select>
         </div>
 
-        {/* Opportunity Score Card */}
         <div className="p-4 rounded-xl bg-[#1A1612] border border-[#2B241D] space-y-2">
           <div className="flex items-center justify-between">
             <span className="text-xs font-semibold text-[#F4EBD9]">Opportunity Score</span>
@@ -115,7 +112,6 @@ export const BusinessDrawer: React.FC<BusinessDrawerProps> = ({
           )}
         </div>
 
-        {/* Site Preview Box */}
         <div className="rounded-xl overflow-hidden border border-[#2B241D] bg-[#12100E] p-4 space-y-3">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
@@ -151,7 +147,6 @@ export const BusinessDrawer: React.FC<BusinessDrawerProps> = ({
           </div>
         </div>
 
-        {/* Notes Section */}
         <div>
           <div className="flex items-center justify-between mb-1.5">
             <label className="text-[11px] font-mono text-[#8C7F73] uppercase">
@@ -189,7 +184,6 @@ export const BusinessDrawer: React.FC<BusinessDrawerProps> = ({
           )}
         </div>
 
-        {/* Contact details */}
         <div className="space-y-2 text-xs text-[#C4B5A5] pt-2 border-t border-[#26211C]">
           <div className="flex items-center gap-2">
             <Star className="w-3.5 h-3.5 text-[#E07A5F] fill-current" />
@@ -211,7 +205,6 @@ export const BusinessDrawer: React.FC<BusinessDrawerProps> = ({
           </div>
         </div>
 
-        {/* AI Action Button */}
         <button
           onClick={() => onAskAI(`What is the best pitch angle for ${business.name} based on its reviews and business model?`)}
           className="w-full py-2.5 rounded-lg bg-[#241E19] hover:bg-[#2F2620] border border-[#3D3228] text-xs text-[#F4EBD9] font-medium flex items-center justify-center gap-2 transition-colors cursor-pointer"
@@ -221,7 +214,6 @@ export const BusinessDrawer: React.FC<BusinessDrawerProps> = ({
         </button>
       </div>
 
-      {/* Bottom Fixed Action Bar */}
       <div className="p-6 border-t border-[#26211C] bg-[#14110E] flex flex-col gap-2">
         {business.status !== 'CONVERTED' ? (
           <>
