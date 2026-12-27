@@ -930,7 +930,7 @@ export const leadService = {
           })),
         }),
       });
-      if (resp.ok) {
+      if (resp.ok && resp.headers.get('content-type')?.includes('application/json')) {
         const data = await resp.json();
         if (data?.success && data?.reply) {
           aiReply = data.reply;

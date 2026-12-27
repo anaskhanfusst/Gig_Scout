@@ -29,22 +29,6 @@
   </head>
   <body style="margin: 0;">
     <div id="root"></div>
-    <script>
-      window.addEventListener('error', function(e) {
-        fetch('/api/client-beacon', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ type: 'error', message: e.message, filename: e.filename, lineno: e.lineno })
-        }).catch(function(){});
-      });
-      window.addEventListener('unhandledrejection', function(e) {
-        fetch('/api/client-beacon', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ type: 'unhandledrejection', reason: String(e.reason) })
-        }).catch(function(){});
-      });
-    </script>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
