@@ -1,9 +1,17 @@
 import React, { useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
-import { ArrowRight, Code2, Search, ShieldAlert, CheckCircle2, MapPin, Briefcase, Globe } from 'lucide-react';
+import { ArrowRight, Code2, Search, ShieldAlert, CheckCircle2, MapPin, Briefcase, Globe, Eye, EyeOff, AlertCircle } from 'lucide-react';
 import { useAuth } from '../../hooks/useAuth.tsx';
 import { useToast } from '../../hooks/useToast.tsx';
-import { authService } from '../../services/authService.ts';
+import {
+  authService,
+  parseSkillsInput,
+  validateCompanyName,
+  validateEmail,
+  validateFullName,
+  validatePassword,
+  validateSkillsInput,
+} from '../../services/authService.ts';
 import { demoService } from '../../services/demoService.ts';
 import { freelancerService } from '../../services/freelancerService.ts';
 import { reviewService } from '../../services/marketplaceServices.ts';
@@ -93,6 +101,7 @@ export const LoginPage: React.FC = () => {
   const [params] = useSearchParams();
   const [email, setEmail] = useState('anas@gigscout.dev');
   const [password, setPassword] = useState('demo123');
+  const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -136,19 +145,31 @@ export const LoginPage: React.FC = () => {
               type="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
+              placeholder="e.g. anas@gigscout.dev"
               className="w-full px-3 py-2.5 rounded-lg bg-[#12100E] border border-[#332A22] text-sm focus:outline-none focus:border-[#E07A5F]"
               required
             />
           </div>
           <div>
             <label className="block text-xs text-[#C4B5A5] mb-1">Password</label>
-            <input
-              type="password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              className="w-full px-3 py-2.5 rounded-lg bg-[#12100E] border border-[#332A22] text-sm focus:outline-none focus:border-[#E07A5F]"
-              required
-            />
+            <div className="relative">
+              <input
+                type={showPassword ? 'text' : 'password'}
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                placeholder="Enter your password"
+                className="w-full px-3 py-2.5 pr-10 rounded-lg bg-[#12100E] border border-[#332A22] text-sm focus:outline-none focus:border-[#E07A5F]"
+                required
+              />
+              <button
+                type="button"
+                onClick={() => setShowPassword((prev) => !prev)}
+                aria-label={showPassword ? 'Hide password' : 'Show password'}
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 rounded text-[#8C7F73] hover:text-[#E07A5F] cursor-pointer"
+              >
+                {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+              </button>
+            </div>
           </div>
           <button
             disabled={loading}
@@ -192,16 +213,63 @@ export const RegisterPage: React.FC = () => {
   const [role, setRole] = useState<'FREELANCER' | 'CUSTOMER'>(params.get('role') === 'CUSTOMER' ? 'CUSTOMER' : 'FREELANCER');
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
+  const [companyName, setCompanyName] = useState('');
+  const [skillsText, setSkillsText] = useState('');
   const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
+  const [touched, setTouched] = useState<Record<string, boolean>>({});
+  const [submitted, setSubmitted] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
+  const parsedSkills = parseSkillsInput(skillsText);
+
+  const fieldErrors = {
+    name: validateFullName(name),
+    email: validateEmail(email),
+    companyName: role === 'CUSTOMER' ? validateCompanyName(companyName) : null,
+    skills: role === 'FREELANCER' ? validateSkillsInput(skillsText) : null,
+    password: validatePassword(password),
+  };
+
+  const showFieldError = (field: keyof typeof fieldErrors) =>
+    (submitted || touched[field]) ? fieldErrors[field] : null;
+
+  const markTouched = (field: keyof typeof fieldErrors) =>
+    setTouched((prev) => ({ ...prev, [field]: true }));
+
+  const handleRoleChange = (nextRole: 'FREELANCER' | 'CUSTOMER') => {
+    setRole(nextRole);
+    setError(null);
+    setTouched((prev) => ({ ...prev, companyName: false, skills: false }));
+  };
+
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setLoading(true);
+    setSubmitted(true);
     setError(null);
+
+    if (
+      fieldErrors.name ||
+      fieldErrors.email ||
+      fieldErrors.companyName ||
+      fieldErrors.skills ||
+      fieldErrors.password
+    ) {
+      setError('Please fix the highlighted fields before creating your account.');
+      return;
+    }
+
+    setLoading(true);
     try {
-      const s = await register({ name, email, password, role });
+      const s = await register({
+        name,
+        email,
+        password,
+        role,
+        companyName: role === 'CUSTOMER' ? companyName : undefined,
+        skills: role === 'FREELANCER' ? parsedSkills : undefined,
+      });
       toast('Account created!', 'success');
       navigate(authService.homePathForRole(s.user.role));
     } catch (err: any) {
@@ -210,6 +278,11 @@ export const RegisterPage: React.FC = () => {
       setLoading(false);
     }
   };
+
+  const inputClass = (hasErr: boolean) =>
+    `w-full px-3 py-2.5 rounded-lg bg-[#12100E] border text-sm focus:outline-none transition-colors ${
+      hasErr ? 'border-red-500 focus:border-red-500' : 'border-[#332A22] focus:border-[#E07A5F]'
+    }`;
 
   return (
     <div className="min-h-screen gs-shell flex items-center justify-center p-4 relative">
@@ -223,14 +296,20 @@ export const RegisterPage: React.FC = () => {
           </Link>
           <h1 className="text-2xl font-serif font-bold">Create your account</h1>
         </div>
-        <form onSubmit={submit} className="p-6 rounded-2xl bg-[#181512] border border-[#2B241D] space-y-4">
-          {error && <div className="p-3 rounded-lg bg-red-500/15 border border-red-500/30 text-xs text-red-200">{error}</div>}
+        <form onSubmit={submit} noValidate className="p-6 rounded-2xl bg-[#181512] border border-[#2B241D] space-y-4">
+          {error && (
+            <div className="p-3 rounded-lg bg-red-500/15 border border-red-500/30 text-xs text-red-200 flex items-start gap-2">
+              <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
+              <span>{error}</span>
+            </div>
+          )}
+
           <div className="grid grid-cols-2 gap-2">
             {(['FREELANCER', 'CUSTOMER'] as const).map((r) => (
               <button
                 key={r}
                 type="button"
-                onClick={() => setRole(r)}
+                onClick={() => handleRoleChange(r)}
                 className={`py-2.5 rounded-lg text-xs font-semibold border cursor-pointer ${
                   role === r ? 'bg-[#E07A5F] text-[#12100E] border-[#E07A5F]' : 'bg-[#12100E] text-[#C4B5A5] border-[#332A22]'
                 }`}
@@ -239,18 +318,129 @@ export const RegisterPage: React.FC = () => {
               </button>
             ))}
           </div>
+
           <div>
             <label className="block text-xs text-[#C4B5A5] mb-1">Full Name</label>
-            <input value={name} onChange={(e) => setName(e.target.value)} className="w-full px-3 py-2.5 rounded-lg bg-[#12100E] border border-[#332A22] text-sm" required />
+            <input
+              type="text"
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              onBlur={() => markTouched('name')}
+              placeholder="e.g. Anas Khan"
+              className={inputClass(Boolean(showFieldError('name')))}
+            />
+            {showFieldError('name') ? (
+              <p className="mt-1 text-[11px] text-red-300 flex items-center gap-1">
+                <AlertCircle className="w-3 h-3 shrink-0" />
+                <span>{showFieldError('name')}</span>
+              </p>
+            ) : (
+              <p className="mt-1 text-[11px] text-[#8C7F73]">Letters only, min 2 characters (no leading spaces or symbols)</p>
+            )}
           </div>
+
           <div>
             <label className="block text-xs text-[#C4B5A5] mb-1">Email</label>
-            <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} className="w-full px-3 py-2.5 rounded-lg bg-[#12100E] border border-[#332A22] text-sm" required />
+            <input
+              type="email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              onBlur={() => markTouched('email')}
+              placeholder="e.g. anas@example.com"
+              className={inputClass(Boolean(showFieldError('email')))}
+            />
+            {showFieldError('email') ? (
+              <p className="mt-1 text-[11px] text-red-300 flex items-center gap-1">
+                <AlertCircle className="w-3 h-3 shrink-0" />
+                <span>{showFieldError('email')}</span>
+              </p>
+            ) : (
+              <p className="mt-1 text-[11px] text-[#8C7F73]">Must start with a letter and include @ with a valid domain</p>
+            )}
           </div>
+
+          {role === 'CUSTOMER' ? (
+            <div>
+              <div className="flex items-center justify-between mb-1">
+                <label className="block text-xs text-[#C4B5A5]">Company Name</label>
+                <span className="text-[11px] text-[#8C7F73]">Optional</span>
+              </div>
+              <input
+                type="text"
+                value={companyName}
+                onChange={(e) => setCompanyName(e.target.value)}
+                onBlur={() => markTouched('companyName')}
+                placeholder="e.g. Lahore Bites Pvt. Ltd."
+                className={inputClass(Boolean(showFieldError('companyName')))}
+              />
+              {showFieldError('companyName') ? (
+                <p className="mt-1 text-[11px] text-red-300 flex items-center gap-1">
+                  <AlertCircle className="w-3 h-3 shrink-0" />
+                  <span>{showFieldError('companyName')}</span>
+                </p>
+              ) : (
+                <p className="mt-1 text-[11px] text-[#8C7F73]">Leave blank if you don't have a company yet</p>
+              )}
+            </div>
+          ) : (
+            <div>
+              <label className="block text-xs text-[#C4B5A5] mb-1">Skills (comma-separated)</label>
+              <input
+                type="text"
+                value={skillsText}
+                onChange={(e) => setSkillsText(e.target.value)}
+                onBlur={() => markTouched('skills')}
+                placeholder="e.g. React, TypeScript, Tailwind CSS, Node.js"
+                className={inputClass(Boolean(showFieldError('skills')))}
+              />
+              {showFieldError('skills') ? (
+                <p className="mt-1 text-[11px] text-red-300 flex items-center gap-1">
+                  <AlertCircle className="w-3 h-3 shrink-0" />
+                  <span>{showFieldError('skills')}</span>
+                </p>
+              ) : (
+                <p className="mt-1 text-[11px] text-[#8C7F73]">Enter multiple skills separated by commas (at least 1 skill)</p>
+              )}
+              {parsedSkills.length > 0 && !fieldErrors.skills && (
+                <div className="mt-2 flex flex-wrap gap-1.5">
+                  {parsedSkills.map((skill) => (
+                    <Badge key={skill} tone="accent">{skill}</Badge>
+                  ))}
+                </div>
+              )}
+            </div>
+          )}
+
           <div>
-            <label className="block text-xs text-[#C4B5A5] mb-1">Password (min 6 chars)</label>
-            <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} className="w-full px-3 py-2.5 rounded-lg bg-[#12100E] border border-[#332A22] text-sm" required minLength={6} />
+            <label className="block text-xs text-[#C4B5A5] mb-1">Password</label>
+            <div className="relative">
+              <input
+                type={showPassword ? 'text' : 'password'}
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                onBlur={() => markTouched('password')}
+                placeholder="e.g. Pass123"
+                className={`${inputClass(Boolean(showFieldError('password')))} pr-10`}
+              />
+              <button
+                type="button"
+                onClick={() => setShowPassword((prev) => !prev)}
+                aria-label={showPassword ? 'Hide password' : 'Show password'}
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 rounded text-[#8C7F73] hover:text-[#E07A5F] cursor-pointer"
+              >
+                {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+              </button>
+            </div>
+            {showFieldError('password') ? (
+              <p className="mt-1 text-[11px] text-red-300 flex items-center gap-1">
+                <AlertCircle className="w-3 h-3 shrink-0" />
+                <span>{showFieldError('password')}</span>
+              </p>
+            ) : (
+              <p className="mt-1 text-[11px] text-[#8C7F73]">Min 6 characters, include at least 1 letter and 1 number, no spaces</p>
+            )}
           </div>
+
           <button disabled={loading} className="w-full py-2.5 rounded-lg bg-[#E07A5F] text-[#12100E] text-sm font-bold cursor-pointer disabled:opacity-60">
             {loading ? 'Creating account...' : 'Create account'}
           </button>

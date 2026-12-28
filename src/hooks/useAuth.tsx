@@ -1,12 +1,11 @@
 import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
-import { authService, type SessionInfo } from '../services/authService.ts';
+import { authService, type RegisterInput, type SessionInfo } from '../services/authService.ts';
 import { useDb } from '../services/mockDb.ts';
-import type { UserRole } from '../types/index.ts';
 
 interface AuthContextValue {
   session: SessionInfo | null;
   login: (email: string, password: string) => Promise<SessionInfo>;
-  register: (input: { name: string; email: string; password: string; role: Exclude<UserRole, 'ADMIN'> }) => Promise<SessionInfo>;
+  register: (input: RegisterInput) => Promise<SessionInfo>;
   logout: () => void;
   switchUser: (userId: string) => SessionInfo | null;
   refresh: () => void;
@@ -33,7 +32,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   }, []);
 
   const register = useCallback(
-    async (input: { name: string; email: string; password: string; role: Exclude<UserRole, 'ADMIN'> }) => {
+    async (input: RegisterInput) => {
       const s = await authService.register(input);
       setSession(s);
       return s;
