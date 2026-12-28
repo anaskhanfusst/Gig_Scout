@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import {
   Search, CheckCircle2, MapPin, Briefcase, Plus, Star, MessageSquare,
-  Scale, ArrowLeft, Handshake, FileText, FolderKanban, Radio,
+  Scale, ArrowLeft, Handshake, FileText, FolderKanban, Radio, X,
 } from 'lucide-react';
 import confetti from 'canvas-confetti';
 import { useAuth } from '../../hooks/useAuth.tsx';
@@ -461,10 +461,66 @@ export const CustomerNewRequirementPage: React.FC = () => {
   const [deadline, setDeadline] = useState(new Date(Date.now() + 21 * 86400000).toISOString().split('T')[0]);
   const [visibility, setVisibility] = useState<'PUBLIC' | 'INVITED'>(inviteParam ? 'INVITED' : 'PUBLIC');
   const [invited, setInvited] = useState<string[]>(inviteParam ? [inviteParam] : []);
+  const [inviteSearch, setInviteSearch] = useState('');
+  const [appliedSearch, setAppliedSearch] = useState('');
   const [submitting, setSubmitting] = useState(false);
+
+  const reqSkillsList = skillsText
+    .split(',')
+    .map((s) => s.trim())
+    .filter(Boolean);
+
+  const activeQuery = (inviteSearch.trim() || appliedSearch.trim()).toLowerCase();
+  const hasActiveInviteSearch = activeQuery.length > 0;
+
+  const matchedDevs = hasActiveInviteSearch
+    ? devs.filter((d) => {
+        const terms = activeQuery
+          .split(',')
+          .map((t) => t.trim())
+          .filter(Boolean);
+        return (
+          d.user.name.toLowerCase().includes(activeQuery) ||
+          d.profile.username.toLowerCase().includes(activeQuery) ||
+          d.profile.headline.toLowerCase().includes(activeQuery) ||
+          d.profile.location.toLowerCase().includes(activeQuery) ||
+          d.profile.country.toLowerCase().includes(activeQuery) ||
+          terms.some((term) => d.profile.skills.some((s) => s.toLowerCase().includes(term)))
+        );
+      })
+    : [];
+
+  const handleRunInviteSearch = () => {
+    const trimmed = inviteSearch.trim();
+    if (trimmed) {
+      setAppliedSearch(trimmed);
+    } else if (reqSkillsList.length > 0) {
+      const fromSkills = reqSkillsList.join(', ');
+      setInviteSearch(fromSkills);
+      setAppliedSearch(fromSkills);
+    }
+  };
+
+  const selectedDevs = devs.filter((d) => invited.includes(d.profile.id));
+
+  const toggleInvite = (id: string) => {
+    setInvited((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]));
+  };
+
+  const selectAllMatched = () => {
+    setInvited((prev) => {
+      const next = new Set(prev);
+      matchedDevs.forEach((d) => next.add(d.profile.id));
+      return Array.from(next);
+    });
+  };
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (visibility === 'INVITED' && invited.length === 0) {
+      toast('Please search and select at least one freelancer to send a special invite.', 'error');
+      return;
+    }
     setSubmitting(true);
     try {
       await requirementService.post({
@@ -472,7 +528,7 @@ export const CustomerNewRequirementPage: React.FC = () => {
         title,
         description,
         category,
-        skills: skillsText.split(',').map((s) => s.trim()).filter(Boolean),
+        skills: reqSkillsList,
         budgetMin: Number(budgetMin),
         budgetMax: Number(budgetMax),
         currency: 'PKR',
@@ -483,7 +539,7 @@ export const CustomerNewRequirementPage: React.FC = () => {
       toast(
         visibility === 'PUBLIC'
           ? 'Requirement broadcasted to all freelancers!'
-          : 'Special invite sent directly to selected freelancer(s)!',
+          : `Special invite sent directly to ${invited.length} selected freelancer${invited.length > 1 ? 's' : ''}!`,
         'success'
       );
       navigate('/c/requirements');
@@ -566,17 +622,166 @@ export const CustomerNewRequirementPage: React.FC = () => {
           </div>
         </div>
         {visibility === 'INVITED' && (
-          <div className="grid sm:grid-cols-2 gap-2">
-            {devs.map((d) => (
-              <label key={d.profile.id} className="flex items-center gap-2 p-2 rounded-lg border border-[#E6DDD0] bg-[#FAF6F0] text-xs cursor-pointer">
+          <div className="rounded-xl border border-[#DFD5C7] bg-[#FAF6F0] p-4 space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="text-xs font-semibold text-[#2B241D]">
+                Find & Select Freelancers to Invite
+              </div>
+              <span className="text-[11px] font-medium text-[#6E6256]">
+                {selectedDevs.length} selected
+              </span>
+            </div>
+
+            {selectedDevs.length > 0 && (
+              <div className="flex flex-wrap items-center gap-1.5 pb-2 border-b border-[#E6DDD0]">
+                {selectedDevs.map((d) => (
+                  <span
+                    key={d.profile.id}
+                    className="inline-flex items-center gap-1.5 pl-2.5 pr-1.5 py-1 rounded-full bg-[#E07A5F] text-white text-[11px] font-semibold"
+                  >
+                    <span>{d.user.name}</span>
+                    <button
+                      type="button"
+                      onClick={() => toggleInvite(d.profile.id)}
+                      aria-label={`Remove ${d.user.name}`}
+                      className="p-0.5 rounded-full hover:bg-black/20 cursor-pointer"
+                    >
+                      <X className="w-3 h-3" />
+                    </button>
+                  </span>
+                ))}
+                <button
+                  type="button"
+                  onClick={() => setInvited([])}
+                  className="text-[11px] text-[#6E6256] hover:text-[#E07A5F] underline ml-1 cursor-pointer"
+                >
+                  Clear all
+                </button>
+              </div>
+            )}
+
+            <div className="flex flex-col sm:flex-row gap-2">
+              <div className="relative flex-1">
+                <Search className="w-3.5 h-3.5 text-[#8C7F73] absolute left-3 top-1/2 -translate-y-1/2" />
                 <input
-                  type="checkbox"
-                  checked={invited.includes(d.profile.id)}
-                  onChange={(e) => setInvited((p) => (e.target.checked ? [...p, d.profile.id] : p.filter((x) => x !== d.profile.id)))}
+                  type="text"
+                  value={inviteSearch}
+                  onChange={(e) => {
+                    setInviteSearch(e.target.value);
+                    if (!e.target.value.trim()) setAppliedSearch('');
+                  }}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter') {
+                      e.preventDefault();
+                      handleRunInviteSearch();
+                    }
+                  }}
+                  placeholder="Search freelancers by skill, name, or location..."
+                  className="w-full pl-9 pr-8 py-2 rounded-lg border border-[#DFD5C7] bg-white text-xs focus:outline-none focus:border-[#E07A5F]"
                 />
-                <span>{d.user.name}</span>
-              </label>
-            ))}
+                {inviteSearch && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setInviteSearch('');
+                      setAppliedSearch('');
+                    }}
+                    aria-label="Clear freelancer search"
+                    className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#8C7F73] hover:text-[#E07A5F] cursor-pointer"
+                  >
+                    <X className="w-3.5 h-3.5" />
+                  </button>
+                )}
+              </div>
+              <button
+                type="button"
+                onClick={handleRunInviteSearch}
+                className="px-4 py-2 rounded-lg text-xs font-semibold bg-[#E07A5F] text-white cursor-pointer shrink-0"
+              >
+                Search
+              </button>
+            </div>
+
+            {hasActiveInviteSearch && matchedDevs.length > 0 && (
+              <div className="flex items-center justify-between text-[11px]">
+                <span className="text-[#6E6256]">
+                  {matchedDevs.length} freelancer{matchedDevs.length > 1 ? 's' : ''} found
+                </span>
+                <button
+                  type="button"
+                  onClick={selectAllMatched}
+                  className="font-semibold text-[#C2593F] hover:underline cursor-pointer"
+                >
+                  Select all ({matchedDevs.length})
+                </button>
+              </div>
+            )}
+
+              {hasActiveInviteSearch && (
+                matchedDevs.length === 0 ? (
+                  <div className="rounded-lg border border-[#E6DDD0] bg-[#FAF6F0] p-3 text-center text-xs text-[#6E6256]">
+                    No freelancers found matching your search. Try another skill, name, or clear filters.
+                  </div>
+                ) : (
+                  <div className="space-y-1.5 max-h-60 overflow-y-auto pr-1">
+                    {matchedDevs.map((d) => {
+                      const isSelected = invited.includes(d.profile.id);
+                      return (
+                        <button
+                          key={d.profile.id}
+                          type="button"
+                          onClick={() => toggleInvite(d.profile.id)}
+                          className={`w-full text-left flex items-center justify-between gap-3 p-2.5 rounded-lg border transition-colors cursor-pointer ${
+                            isSelected
+                              ? 'bg-[#E07A5F]/15 border-[#E07A5F]'
+                              : 'bg-white border-[#E6DDD0] hover:border-[#E07A5F]/60'
+                          }`}
+                        >
+                          <div className="flex items-center gap-2.5 min-w-0">
+                            <Avatar name={d.user.name} color={d.user.avatarColor} size="sm" />
+                            <div className="min-w-0">
+                              <div className="flex items-center gap-1.5">
+                                <span className="text-xs font-semibold truncate">{d.user.name}</span>
+                                {d.profile.verified && <CheckCircle2 className="w-3 h-3 text-emerald-500 shrink-0" />}
+                                {d.avgRating > 0 && (
+                                  <span className="text-[10px] text-[#8C7F73] shrink-0">★ {d.avgRating.toFixed(1)}</span>
+                                )}
+                              </div>
+                              <div className="text-[10px] text-[#6E6256] truncate">
+                                {d.profile.headline || 'Web Developer'} · {d.profile.location}
+                              </div>
+                              {d.profile.skills.length > 0 && (
+                                <div className="flex flex-wrap gap-1 mt-1">
+                                  {d.profile.skills.slice(0, 4).map((s) => (
+                                    <span
+                                      key={s}
+                                      className="px-1.5 py-0.5 rounded bg-[#FAF6F0] border border-[#E6DDD0] text-[10px] text-[#6E6256]"
+                                    >
+                                      {s}
+                                    </span>
+                                  ))}
+                                  {d.profile.skills.length > 4 && (
+                                    <span className="text-[10px] text-[#8C7F73]">+{d.profile.skills.length - 4}</span>
+                                  )}
+                                </div>
+                              )}
+                            </div>
+                          </div>
+                          <span
+                            className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold shrink-0 ${
+                              isSelected
+                                ? 'bg-[#E07A5F] text-white'
+                                : 'bg-[#FAF6F0] border border-[#DFD5C7] text-[#2B241D]'
+                            }`}
+                          >
+                            {isSelected ? 'Selected ✓' : 'Select'}
+                          </span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                )
+              )}
           </div>
         )}
         <button disabled={submitting} className="w-full py-2.5 rounded-lg bg-[#E07A5F] text-white text-sm font-bold cursor-pointer disabled:opacity-60">

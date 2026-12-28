@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { useParams, useNavigate, Link } from 'react-router-dom';
+import React, { useState, useEffect } from 'react';
+import { useParams, useNavigate, useSearchParams, Link } from 'react-router-dom';
 import {
   Briefcase, Send, MessageSquare, FolderKanban, Plus, Trash2, CheckCircle2, ExternalLink,
   Bot, ShieldCheck, Radio, Star, Search, Sparkles, X,
@@ -19,17 +19,75 @@ export const FreelancerMarketplacePage: React.FC = () => {
   const { session } = useAuth();
   const db = useDb();
   const { toast } = useToast();
+  const [searchParams, setSearchParams] = useSearchParams();
   const fp = session!.freelancerProfile!;
   const fpId = fp.id;
   const mySkills = fp.skills || [];
   const mySkillsLower = new Set(mySkills.map((s) => s.toLowerCase()));
 
-  const [tab, setTab] = useState<'broadcasted' | 'invited' | 'proposals' | 'messages'>('broadcasted');
+  const resolveInitialTab = (): 'broadcasted' | 'invited' | 'proposals' | 'messages' => {
+    const paramTab = searchParams.get('tab');
+    if (paramTab === 'broadcasted' || paramTab === 'invited' || paramTab === 'proposals' || paramTab === 'messages') {
+      return paramTab;
+    }
+    const reqId = searchParams.get('requestId');
+    if (reqId) {
+      const found = db.requirements.find((r) => r.id === reqId);
+      if (found?.visibility === 'INVITED') return 'invited';
+    }
+    return 'broadcasted';
+  };
+
+  const [tab, setTab] = useState<'broadcasted' | 'invited' | 'proposals' | 'messages'>(resolveInitialTab);
+  const [highlightedReqId, setHighlightedReqId] = useState<string | null>(() => searchParams.get('requestId'));
   const [broadcastSearch, setBroadcastSearch] = useState('');
   const [broadcastSkillFilter, setBroadcastSkillFilter] = useState<string>('ALL');
   const [matchMySkillsOnly, setMatchMySkillsOnly] = useState(false);
   const [inviteSearch, setInviteSearch] = useState('');
   const [inviteStatusFilter, setInviteStatusFilter] = useState<'ALL' | 'OPEN'>('ALL');
+
+  const paramTab = searchParams.get('tab');
+  const paramReqId = searchParams.get('requestId');
+
+  useEffect(() => {
+    if (paramTab === 'broadcasted' || paramTab === 'invited' || paramTab === 'proposals' || paramTab === 'messages') {
+      setTab(paramTab);
+    } else if (paramReqId) {
+      const found = db.requirements.find((r) => r.id === paramReqId);
+      if (found) setTab(found.visibility === 'INVITED' ? 'invited' : 'broadcasted');
+    }
+    if (paramReqId) {
+      setHighlightedReqId(paramReqId);
+      setBroadcastSearch('');
+      setBroadcastSkillFilter('ALL');
+      setMatchMySkillsOnly(false);
+      setInviteSearch('');
+      setInviteStatusFilter('ALL');
+    }
+  }, [paramTab, paramReqId, db.requirements]);
+
+  useEffect(() => {
+    if (!highlightedReqId) return;
+    const scrollTimer = window.setTimeout(() => {
+      const el = document.getElementById(`req-card-${highlightedReqId}`);
+      if (el) {
+        el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+    }, 80);
+    const clearTimer = window.setTimeout(() => {
+      setHighlightedReqId((curr) => (curr === highlightedReqId ? null : curr));
+    }, 4500);
+    return () => {
+      window.clearTimeout(scrollTimer);
+      window.clearTimeout(clearTimer);
+    };
+  }, [highlightedReqId, tab]);
+
+  const handleSelectTab = (nextTab: 'broadcasted' | 'invited' | 'proposals' | 'messages') => {
+    setTab(nextTab);
+    setHighlightedReqId(null);
+    setSearchParams({ tab: nextTab }, { replace: true });
+  };
 
   const [proposeReqId, setProposeReqId] = useState<string | null>(null);
   const [counterPropId, setCounterPropId] = useState<string | null>(null);
@@ -88,11 +146,18 @@ export const FreelancerMarketplacePage: React.FC = () => {
     const already = myProposals.some((p) => p.requirementId === r.id && p.status !== 'WITHDRAWN');
     const matchedSkills = r.skills.filter((s) => mySkillsLower.has(s.toLowerCase()));
 
+    const isHighlighted = highlightedReqId === r.id;
+
     return (
       <div
         key={r.id}
+        id={`req-card-${r.id}`}
         className={`rounded-2xl bg-[#181512] border p-5 space-y-3 transition-all ${
-          isSpecialInvite ? 'border-[#E07A5F]/40' : 'border-[#2B241D]'
+          isHighlighted
+            ? 'border-[#E07A5F] ring-2 ring-[#E07A5F]/60 shadow-lg'
+            : isSpecialInvite
+            ? 'border-[#E07A5F]/40'
+            : 'border-[#2B241D]'
         }`}
       >
         <div className="flex flex-wrap items-start justify-between gap-2">
@@ -204,7 +269,7 @@ export const FreelancerMarketplacePage: React.FC = () => {
         ] as const).map(([id, label, Icon]) => (
           <button
             key={id}
-            onClick={() => setTab(id)}
+            onClick={() => handleSelectTab(id)}
             className={`flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold cursor-pointer transition-colors ${
               tab === id ? 'bg-[#E07A5F] text-[#12100E]' : 'bg-[#181512] text-[#9E9084] border border-[#2B241D]'
             }`}

@@ -129,21 +129,24 @@ export const FreelancerDashboardPage: React.FC = () => {
             <EmptyState icon={<Briefcase className="w-5 h-5" />} title="No open requests" description="New customer requirements will appear here automatically." />
           ) : (
             <div className="space-y-2">
-              {openReqs.slice(0, 4).map((r) => (
-                <button
-                  key={r.id}
-                  onClick={() => navigate('/f/marketplace')}
-                  className="w-full text-left p-3 rounded-xl bg-[#201B16] hover:bg-[#26201A] border border-[#2B241D] cursor-pointer"
-                >
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="text-xs font-semibold truncate">{r.title}</span>
-                    <Badge tone="accent">{r.visibility}</Badge>
-                  </div>
-                  <div className="text-[11px] text-[#8C7F73] mt-1">
-                    {formatMoney(r.budgetMin, r.currency)} – {formatMoney(r.budgetMax, r.currency)} · Due {r.deadline}
-                  </div>
-                </button>
-              ))}
+              {openReqs.slice(0, 4).map((r) => {
+                const targetTab = r.visibility === 'INVITED' ? 'invited' : 'broadcasted';
+                return (
+                  <button
+                    key={r.id}
+                    onClick={() => navigate(`/f/marketplace?tab=${targetTab}&requestId=${encodeURIComponent(r.id)}`)}
+                    className="w-full text-left p-3 rounded-xl bg-[#201B16] hover:bg-[#26201A] border border-[#2B241D] cursor-pointer"
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-xs font-semibold truncate">{r.title}</span>
+                      <Badge tone="accent">{r.visibility}</Badge>
+                    </div>
+                    <div className="text-[11px] text-[#8C7F73] mt-1">
+                      {formatMoney(r.budgetMin, r.currency)} – {formatMoney(r.budgetMax, r.currency)} · Due {r.deadline}
+                    </div>
+                  </button>
+                );
+              })}
             </div>
           )}
         </div>
