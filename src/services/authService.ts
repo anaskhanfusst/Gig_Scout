@@ -35,7 +35,6 @@ function setCurrentUserId(id: string | null) {
     if (id) localStorage.setItem(SESSION_KEY, id);
     else localStorage.removeItem(SESSION_KEY);
   } catch {
-    /* ignore */
   }
 }
 
@@ -131,7 +130,6 @@ export const authService = {
     setCurrentUserId(null);
   },
 
-  /** Dev-only quick login to any seed user. */
   switchUser(userId: string): SessionInfo | null {
     setCurrentUserId(userId);
     return resolveSession(userId);

@@ -33,7 +33,6 @@ export const CustomerLayout: React.FC = () => {
 
   return (
     <div className="min-h-screen bg-[#FAF6F0] text-[#2B241D] flex flex-col">
-      {/* Top Navbar (lighter warm brand variant for Customers) */}
       <header className="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-[#E6DDD0]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
           <button onClick={() => navigate('/c')} className="flex items-center gap-2.5 cursor-pointer shrink-0">
@@ -124,7 +123,6 @@ export const CustomerLayout: React.FC = () => {
           </div>
         </div>
 
-        {/* Tablet/medium secondary scrollable nav */}
         <div className="hidden md:flex xl:hidden max-w-7xl mx-auto px-4 gap-1 pb-2 overflow-x-auto">
           {navItems.map((item) => (
             <NavLink
@@ -147,7 +145,6 @@ export const CustomerLayout: React.FC = () => {
         <Outlet />
       </main>
 
-      {/* Mobile Bottom Nav */}
       <nav className="md:hidden fixed bottom-0 inset-x-0 bg-white border-t border-[#E6DDD0] grid grid-cols-5 z-30">
         {[navItems[0], navItems[1], navItems[2], navItems[3], navItems[6]].map((item) => {
           const Icon = item.icon;

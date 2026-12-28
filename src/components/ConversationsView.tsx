@@ -107,7 +107,6 @@ export const ConversationsView: React.FC<ConversationsViewProps> = ({
 
   return (
     <div className="p-8 space-y-8 max-w-4xl mx-auto">
-      {/* Title */}
       <div>
         <h2 className="text-2xl font-bold text-[#F4EBD9] tracking-tight font-serif">Conversations</h2>
         <p className="text-xs text-[#9E9084] mt-1 max-w-2xl leading-relaxed">
@@ -115,7 +114,6 @@ export const ConversationsView: React.FC<ConversationsViewProps> = ({
         </p>
       </div>
 
-      {/* Main Command Input Box (Mirroring video at 02:53) */}
       <form onSubmit={(e) => handleSubmit(e)} className="bg-[#181512] border border-[#2B241D] rounded-2xl p-5 shadow-xl space-y-4">
         <div className="relative">
           <textarea
@@ -127,7 +125,6 @@ export const ConversationsView: React.FC<ConversationsViewProps> = ({
           />
         </div>
 
-        {/* Controls row */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-3 border-t border-[#26211C]">
           <div className="flex items-center gap-2 text-xs font-mono text-[#8C7F73]">
             <span className="px-2 py-0.5 rounded bg-[#1F1915] border border-[#2B241D] text-[#E07A5F]">
@@ -153,7 +150,6 @@ export const ConversationsView: React.FC<ConversationsViewProps> = ({
         </div>
       </form>
 
-      {/* Suggested Quick Commands */}
       <div className="space-y-2">
         <span className="text-[11px] font-mono text-[#8C7F73] uppercase tracking-wider">Suggested Actions:</span>
         <div className="flex flex-wrap gap-2">
@@ -171,7 +167,6 @@ export const ConversationsView: React.FC<ConversationsViewProps> = ({
         </div>
       </div>
 
-      {/* Active Conversation Messages */}
       {messages.length > 1 && (
         <div className="bg-[#14110E] border border-[#26211C] rounded-xl p-5 space-y-4">
           <div className="flex items-center gap-2 text-xs font-semibold text-[#F4EBD9] pb-2 border-b border-[#241F1A]">
@@ -199,7 +194,6 @@ export const ConversationsView: React.FC<ConversationsViewProps> = ({
         </div>
       )}
 
-      {/* All Past Conversations / Runs (Mirroring video at 02:53) */}
       <div className="space-y-3 pt-2">
         <h3 className="text-sm font-semibold text-[#F4EBD9]">All conversations & runs</h3>
         <div className="space-y-2">

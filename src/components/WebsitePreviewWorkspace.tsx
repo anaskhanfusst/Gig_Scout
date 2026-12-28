@@ -46,11 +46,9 @@ export const WebsitePreviewWorkspace: React.FC<WebsitePreviewWorkspaceProps> = (
   const [showAuditModal, setShowAuditModal] = useState(false);
   const [selectedVersion, setSelectedVersion] = useState<string>(initialWebsite.version || '1.0');
 
-  // Multi-page navigation state
   const pages = website.pages && website.pages.length > 0 ? website.pages : ['Home', 'Offerings', 'About', 'Contact'];
   const [activePage, setActivePage] = useState<string>(pages[0]);
 
-  // Dimension mapping
   const viewportDimensions: Record<DeviceViewport, { width: string; height?: string; label: string }> = {
     'desktop': { width: 'w-full max-w-6xl', height: 'min-h-[860px]', label: '1440 × 900 · Desktop' },
     'laptop': { width: 'w-[1024px]', height: 'min-h-[768px]', label: '1024 × 768 · Laptop' },
@@ -77,10 +75,8 @@ export const WebsitePreviewWorkspace: React.FC<WebsitePreviewWorkspaceProps> = (
     window.open(url, '_blank');
   };
 
-  // Switch versions without mutating the baseline
   const handleVersionChange = (ver: string) => {
     setSelectedVersion(ver);
-    // Find version record
     const rev = website.revisionHistory?.find(r => r.version === ver);
     if (rev) {
       setWebsite(prev => ({
@@ -93,9 +89,7 @@ export const WebsitePreviewWorkspace: React.FC<WebsitePreviewWorkspaceProps> = (
 
   return (
     <div className={`fixed inset-0 z-50 bg-[#0E0C0A] flex flex-col select-none text-[#F4EBD9] ${isFullscreen ? 'p-0' : 'p-2 sm:p-4'}`}>
-      {/* Top Browser Preview Toolbar */}
       <div className="h-14 px-4 sm:px-6 bg-[#161310] border-b border-[#26211C] flex items-center justify-between text-xs sticky top-0 z-30 shadow-md">
-        {/* Left: Back & Identity */}
         <div className="flex items-center gap-3">
           {!isStandalone && (
             <button
@@ -115,7 +109,6 @@ export const WebsitePreviewWorkspace: React.FC<WebsitePreviewWorkspaceProps> = (
               {website.name}
             </span>
 
-            {/* Version Selector Dropdown */}
             <div className="relative group">
               <select
                 value={selectedVersion}
@@ -135,7 +128,6 @@ export const WebsitePreviewWorkspace: React.FC<WebsitePreviewWorkspaceProps> = (
           </div>
         </div>
 
-        {/* Center: Realistic Browser Address Bar */}
         <div className="hidden md:flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#1C1814] border border-[#2B231D] text-xs font-mono max-w-md w-full justify-between shadow-inner">
           <div className="flex items-center gap-2 truncate text-[#C4B5A5]">
             <Lock className="w-3.5 h-3.5 text-[#68D391]" />
@@ -161,9 +153,7 @@ export const WebsitePreviewWorkspace: React.FC<WebsitePreviewWorkspaceProps> = (
           </div>
         </div>
 
-        {/* Right: Viewport Modes & Actions */}
         <div className="flex items-center gap-2 sm:gap-3">
-          {/* Viewport Toggles */}
           <div className="flex items-center bg-[#1C1814] p-0.5 rounded-lg border border-[#2B231D]">
             <button
               onClick={() => setViewport('desktop')}
@@ -212,7 +202,6 @@ export const WebsitePreviewWorkspace: React.FC<WebsitePreviewWorkspaceProps> = (
             </button>
           </div>
 
-          {/* Responsive Quality Audit Trigger */}
           <button
             onClick={() => setShowAuditModal(true)}
             className="hidden lg:flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#1F1915] border border-[#332A22] text-xs text-[#68D391] hover:border-[#68D391]/40 transition-all font-mono font-semibold"
@@ -222,7 +211,6 @@ export const WebsitePreviewWorkspace: React.FC<WebsitePreviewWorkspaceProps> = (
             <span>Audit ({website.qualityScore || 98})</span>
           </button>
 
-          {/* Edit in Studio */}
           {onEditInStudio && (
             <button
               onClick={() => onEditInStudio(website)}
@@ -233,7 +221,6 @@ export const WebsitePreviewWorkspace: React.FC<WebsitePreviewWorkspaceProps> = (
             </button>
           )}
 
-          {/* Open in New Tab */}
           <button
             onClick={handleOpenNewTab}
             className="p-1.5 rounded-lg bg-[#1C1814] border border-[#2B231D] text-[#8C7F73] hover:text-[#F4EBD9] transition-colors"
@@ -242,7 +229,6 @@ export const WebsitePreviewWorkspace: React.FC<WebsitePreviewWorkspaceProps> = (
             <ExternalLink className="w-3.5 h-3.5" />
           </button>
 
-          {/* Fullscreen Toggle */}
           <button
             onClick={() => setIsFullscreen(!isFullscreen)}
             className="p-1.5 rounded-lg bg-[#1C1814] border border-[#2B231D] text-[#8C7F73] hover:text-[#F4EBD9] transition-colors"
@@ -253,12 +239,10 @@ export const WebsitePreviewWorkspace: React.FC<WebsitePreviewWorkspaceProps> = (
         </div>
       </div>
 
-      {/* Simulated Top Loading Bar */}
       {isRefreshing && (
         <div className="h-0.5 bg-[#E07A5F] w-full animate-pulse transition-all" />
       )}
 
-      {/* Viewport Dimension Sub-bar */}
       <div className="bg-[#12100E] border-b border-[#221B16] px-6 py-1.5 flex items-center justify-between text-[11px] font-mono text-[#8C7F73]">
         <div className="flex items-center gap-2">
           <span>Viewport:</span>
@@ -271,21 +255,18 @@ export const WebsitePreviewWorkspace: React.FC<WebsitePreviewWorkspaceProps> = (
         </div>
       </div>
 
-      {/* MAIN PREVIEW CANVAS WITH DEVICE FRAME */}
       <div className="flex-1 overflow-auto p-2 sm:p-6 flex items-start justify-center bg-[#0A0908]">
         <div 
           className={`transition-all duration-300 relative shadow-2xl rounded-2xl overflow-hidden border border-[#26201A] ${
             viewportDimensions[viewport].width
           } ${viewportDimensions[viewport].height || ''}`}
         >
-          {/* Subtle Phone / Tablet Speaker Notch */}
           {(viewport === 'mobile' || viewport === 'small-mobile' || viewport === 'tablet') && (
             <div className="w-full bg-[#1A1613] py-1.5 flex items-center justify-center border-b border-black/20">
               <div className="w-16 h-1.5 rounded-full bg-black/40" />
             </div>
           )}
 
-          {/* ACTUAL LIVE MULTI-PAGE WEBSITE RENDERER */}
           <div className="w-full h-full overflow-y-auto">
             <LiveWebsiteRenderer
               website={website}
@@ -297,7 +278,6 @@ export const WebsitePreviewWorkspace: React.FC<WebsitePreviewWorkspaceProps> = (
         </div>
       </div>
 
-      {/* Responsive Quality Audit Modal */}
       {showAuditModal && (
         <ResponsiveAuditModal
           website={website}

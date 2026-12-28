@@ -2,7 +2,6 @@ import React from 'react';
 
 export interface BrandLogoProps {
   className?: string;
-  /** 'brand' shows original orange logo; 'dark' renders dark monochrome (for orange/accent buttons); 'light' renders white monochrome */
   tone?: 'brand' | 'dark' | 'light';
   alt?: string;
 }

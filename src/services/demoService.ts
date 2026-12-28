@@ -66,7 +66,6 @@ function makeWebsiteFromBusiness(businessId: string, customPrompt?: string): Web
   };
 }
 
-/** Build a LibraryWebsite view model so LiveWebsiteRenderer works unchanged for /demo/:slug. */
 export function demoToLibraryWebsite(demo: Demo, version?: DemoVersion): LibraryWebsite | null {
   const db = getDb();
   const biz = db.businesses.find((b) => b.id === demo.businessId);
@@ -318,7 +317,6 @@ export const demoService = {
     }, 200);
   },
 
-  // Website Library actions (keeps existing WebsiteLibraryView working via service layer)
   async cloneLibraryTemplate(template: LibraryWebsite): Promise<LibraryWebsite> {
     return withDelay(() => {
       const project: LibraryWebsite = {

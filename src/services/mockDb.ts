@@ -14,12 +14,6 @@ import {
   seedCategories, defaultScoringWeights,
 } from '../mocks/marketplace.ts';
 
-/**
- * Single in-memory mock database for the frontend prototype.
- * Mirrored to localStorage so data survives refresh and role switching.
- * Only src/services/* should import mutation helpers from this file.
- */
-
 export type WebsiteStatus = 'NONE' | 'WORKING' | 'BROKEN' | 'OUTDATED' | 'UNDER_CONSTRUCTION';
 
 export interface LeadMeta {
@@ -41,7 +35,6 @@ export interface DbShape {
   users: User[];
   freelancers: FreelancerProfile[];
   customers: CustomerProfile[];
-  // Type A — freelancer external leads (existing model kept as-is)
   businesses: Business[];
   leadMeta: Record<string, LeadMeta>;
   runs: AutomationRun[];
@@ -54,7 +47,6 @@ export interface DbShape {
   designSystems: DesignSystem[];
   knowledgeItems: KnowledgeItem[];
   demos: Demo[];
-  // Type B — platform marketplace
   requirements: Requirement[];
   proposals: Proposal[];
   projects: Project[];
@@ -63,7 +55,6 @@ export interface DbShape {
   messages: Message[];
   notifications: AppNotification[];
   disputes: Dispute[];
-  // Admin config
   scoringWeights: ScoringWeights;
   skillCategories: SkillCategory[];
 }
@@ -177,7 +168,6 @@ function emit() {
   listeners.forEach((l) => l());
 }
 
-// Keep tabs in sync (e.g. customer in one tab, freelancer in another)
 if (typeof window !== 'undefined') {
   window.addEventListener('storage', (e) => {
     if (e.key === DB_KEY && e.newValue) {
@@ -185,7 +175,6 @@ if (typeof window !== 'undefined') {
         db = JSON.parse(e.newValue);
         emit();
       } catch {
-        /* ignore */
       }
     }
   });
@@ -195,7 +184,6 @@ export function getDb(): DbShape {
   return db;
 }
 
-/** Apply a mutation on a deep copy, then persist and notify subscribers. */
 export function updateDb(mutator: (draft: DbShape) => void): DbShape {
   const draft: DbShape = structuredClone(db);
   mutator(draft);
@@ -216,7 +204,6 @@ export function subscribe(listener: () => void) {
   return () => listeners.delete(listener);
 }
 
-/** React hook: returns the current immutable DB snapshot. */
 export function useDb(): DbShape {
   return useSyncExternalStore(subscribe, getDb, getDb);
 }

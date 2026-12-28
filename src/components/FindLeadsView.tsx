@@ -68,7 +68,6 @@ export const FindLeadsView: React.FC<FindLeadsViewProps> = ({
 
   return (
     <div className="p-8 space-y-8 max-w-6xl mx-auto">
-      {/* Hero Search Box */}
       <div className="text-center py-6 max-w-2xl mx-auto space-y-4">
         <h2 className="text-3xl font-bold text-[#F4EBD9] tracking-tight font-serif">
           Where should Gig Scout look?
@@ -77,7 +76,6 @@ export const FindLeadsView: React.FC<FindLeadsViewProps> = ({
           Gig Scout reads a town's economy and finds the businesses with no website. Pick a place, or let Gig Scout choose the next town worth working.
         </p>
 
-        {/* Input Fields */}
         <form onSubmit={handleSearch} className="pt-2 space-y-3">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div className="relative">
@@ -120,7 +118,6 @@ export const FindLeadsView: React.FC<FindLeadsViewProps> = ({
           </div>
         </form>
 
-        {/* Territory shortcuts */}
         <div className="flex flex-wrap items-center justify-center gap-2 pt-2 text-xs text-[#8C7F73]">
           <span className="font-mono text-[10px] uppercase">Popular:</span>
           {['Rawalpindi, PK', 'Islamabad, PK', 'Las Vegas, NV', 'Harrogate, UK', 'Lahore, PK'].map((loc) => (
@@ -138,13 +135,11 @@ export const FindLeadsView: React.FC<FindLeadsViewProps> = ({
           ))}
         </div>
 
-        {/* Filter criteria line */}
         <p className="text-[11px] font-mono text-[#8C7F73] pt-1">
           Only showing businesses rated 4+ with 10+ reviews · <span className="text-[#C4B5A5] underline cursor-pointer">change</span>
         </p>
       </div>
 
-      {/* Discovered Results Header */}
       {discoveredList.length > 0 && (
         <div className="space-y-4">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-2 border-b border-[#26211C]">
@@ -175,7 +170,6 @@ export const FindLeadsView: React.FC<FindLeadsViewProps> = ({
             </div>
           </div>
 
-          {/* Cards Grid */}
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
             {discoveredList.map((b) => {
               const isSelected = selectedIds.has(b.id);
@@ -190,7 +184,6 @@ export const FindLeadsView: React.FC<FindLeadsViewProps> = ({
                   }`}
                 >
                   <div>
-                    {/* Top row: Name & NO WEBSITE tag */}
                     <div className="flex items-start justify-between gap-2">
                       <h4 className="font-semibold text-sm text-[#F4EBD9] leading-snug">
                         {b.name}
@@ -200,11 +193,9 @@ export const FindLeadsView: React.FC<FindLeadsViewProps> = ({
                       </span>
                     </div>
 
-                    {/* Address & category */}
                     <p className="text-xs text-[#8C7F73] mt-1 line-clamp-1">{b.address}</p>
                     <p className="text-xs text-[#C4B5A5] mt-0.5">{b.category}</p>
 
-                    {/* Rating & Phone */}
                     <div className="flex items-center gap-4 mt-4 text-xs font-mono">
                       <div className="flex items-center gap-1 text-[#E07A5F]">
                         <Star className="w-3.5 h-3.5 fill-current" />
@@ -217,14 +208,12 @@ export const FindLeadsView: React.FC<FindLeadsViewProps> = ({
                       </div>
                     </div>
 
-                    {/* Opportunity Score breakdown */}
                     <div className="mt-3 p-2.5 rounded bg-[#14110E] border border-[#26201B] text-[11px] text-[#C4B5A5] leading-relaxed">
                       <span className="font-mono text-[#E07A5F] font-bold mr-1">{b.opportunityScore}/100</span>
                       {b.scoreBreakdown.rationale}
                     </div>
                   </div>
 
-                  {/* Bottom Action */}
                   <div className="mt-5 pt-3 border-t border-[#26211C] flex items-center justify-between">
                     <div className="flex items-center gap-2 text-xs text-[#8C7F73]">
                       <div className={`w-4 h-4 rounded border flex items-center justify-center transition-colors ${

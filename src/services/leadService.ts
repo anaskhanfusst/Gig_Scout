@@ -110,7 +110,6 @@ export function haversineKm(a: LatLng, b: LatLng): number {
 }
 
 export function distanceToSegmentKm(p: LatLng, a: LatLng, b: LatLng): number {
-  // Equirectangular projection around midpoint (accurate for city-scale corridors)
   const midLatRad = (((a.lat + b.lat) / 2) * Math.PI) / 180;
   const cosLat = Math.cos(midLatRad);
   const kx = 111.32 * cosLat;
@@ -138,7 +137,6 @@ export function resolveGeoCenter(country: string, city: string, area?: string): 
   const cLower = (city || '').trim().toLowerCase();
   const aLower = (area || '').trim().toLowerCase();
 
-  // Exact city + area match
   const exact = GEO_PRESETS.find(
     (p) =>
       p.city.toLowerCase() === cLower &&
@@ -147,11 +145,9 @@ export function resolveGeoCenter(country: string, city: string, area?: string): 
   );
   if (exact) return exact;
 
-  // City match
   const byCity = GEO_PRESETS.find((p) => p.city.toLowerCase() === cLower);
   if (byCity) {
     if (!aLower) return byCity;
-    // Slight deterministic offset for custom neighborhood within the same city
     const hash = Array.from(aLower).reduce((acc, ch) => acc + ch.charCodeAt(0), 0);
     const latOffset = (((hash % 21) - 10) / 10) * 0.025;
     const lngOffset = ((((hash * 7) % 21) - 10) / 10) * 0.025;
@@ -165,7 +161,6 @@ export function resolveGeoCenter(country: string, city: string, area?: string): 
     };
   }
 
-  // Country fallback
   const byCountry = GEO_PRESETS.find((p) => p.country.toLowerCase() === (country || '').toLowerCase());
   const fallback = byCountry || GEO_PRESETS[0];
   return {
@@ -247,60 +242,48 @@ interface DiscoveryTemplate {
   social: boolean;
   photos: boolean;
   phoneSuffix: string;
-  /** Default radial distance in KM from area center (0.4 km to 22 km) */
   baseDistKm: number;
-  /** Bearing angle in degrees (0-360) */
   bearingDeg: number;
   vibe: string;
   services: string[];
 }
 
 const DISCOVERY_POOL: DiscoveryTemplate[] = [
-  // Restaurants
   { suffix: 'Royal Karahi & Grill', cat: 'Restaurants', rating: 4.8, reviews: 248, ws: 'NONE', social: true, photos: true, phoneSuffix: '4129801', baseDistKm: 0.7, bearingDeg: 28, vibe: 'Family dining & smoky charcoal BBQ', services: ['Dine-in', 'Takeaway', 'Catering', 'WhatsApp Table Booking'] },
   { suffix: 'Saffron Courtyard Kitchen', cat: 'Restaurants', rating: 4.9, reviews: 342, ws: 'OUTDATED', social: true, photos: true, phoneSuffix: '4182290', baseDistKm: 1.9, bearingDeg: 112, vibe: 'Upscale contemporary fusion dining', services: ['Fine Dining', 'Private Events', 'Chef Tasting Menu', 'Online Reservations'] },
   { suffix: 'Spice Route Bistro', cat: 'Restaurants', rating: 4.6, reviews: 129, ws: 'NONE', social: false, photos: true, phoneSuffix: '4198702', baseDistKm: 3.6, bearingDeg: 215, vibe: 'Busy neighborhood dinner spot', services: ['Desi Cuisine', 'Family Platters', 'Home Delivery', 'Event Catering'] },
   { suffix: 'Ember & Flame Steakhouse', cat: 'Restaurants', rating: 4.7, reviews: 196, ws: 'BROKEN', social: true, photos: true, phoneSuffix: '4223104', baseDistKm: 6.4, bearingDeg: 305, vibe: 'Wood-fired steaks and gourmet burgers', services: ['Steakhouse Menu', 'VIP Booths', 'Weekend Brunch', 'Direct Orders'] },
   { suffix: 'Zaiqa Heritage Dining', cat: 'Restaurants', rating: 4.5, reviews: 95, ws: 'NONE', social: true, photos: false, phoneSuffix: '4287712', baseDistKm: 11.2, bearingDeg: 68, vibe: 'Traditional slow-cooked specialties', services: ['Traditional Menu', 'Group Bookings', 'Takeaway', 'WhatsApp Menu'] },
 
-  // Cafes
   { suffix: 'Artisan Roast House', cat: 'Cafes', rating: 4.8, reviews: 184, ws: 'NONE', social: true, photos: true, phoneSuffix: '9045123', baseDistKm: 0.9, bearingDeg: 145, vibe: 'Specialty pour-over & coworking cafe', services: ['Specialty Coffee', 'Fresh Pastries', 'All-Day Breakfast', 'Loyalty Club'] },
   { suffix: 'Velvet Bean Espresso Bar', cat: 'Cafes', rating: 4.9, reviews: 267, ws: 'UNDER_CONSTRUCTION', social: true, photos: true, phoneSuffix: '9088432', baseDistKm: 2.5, bearingDeg: 260, vibe: 'Minimalist espresso bar & matcha lounge', services: ['Artisan Espresso', 'Matcha & Cold Brew', 'Dessert Bar', 'Pre-Order Pickup'] },
   { suffix: 'Copper Kettle Coffee Co.', cat: 'Cafes', rating: 4.5, reviews: 76, ws: 'NONE', social: false, photos: true, phoneSuffix: '9112054', baseDistKm: 5.2, bearingDeg: 35, vibe: 'Cozy neighborhood coffee & sandwiches', services: ['Fresh Brews', 'Artisan Sandwiches', 'Outdoor Patio', 'Event Coffee Cart'] },
   { suffix: 'Brew & Bloom Terrace', cat: 'Cafes', rating: 4.7, reviews: 145, ws: 'OUTDATED', social: true, photos: true, phoneSuffix: '9156601', baseDistKm: 9.4, bearingDeg: 192, vibe: 'Garden rooftop cafe popular with students', services: ['Rooftop Seating', 'Signature Shakes', 'Desserts', 'Table Reservations'] },
 
-  // Dental Clinic
   { suffix: 'Apex Dental Studio', cat: 'Dental Clinic', rating: 4.9, reviews: 142, ws: 'NONE', social: false, photos: true, phoneSuffix: '7710293', baseDistKm: 1.1, bearingDeg: 75, vibe: 'Modern cosmetic & implant dentistry', services: ['Teeth Whitening', 'Dental Implants', 'Invisalign Aligners', 'Emergency Care'] },
   { suffix: 'Pearl Smile Orthodontics', cat: 'Dental Clinic', rating: 4.8, reviews: 118, ws: 'BROKEN', social: true, photos: true, phoneSuffix: '7745902', baseDistKm: 3.1, bearingDeg: 170, vibe: 'Family-friendly dental & braces clinic', services: ['Braces & Orthodontics', 'Root Canal', 'Pediatric Dental', 'Online Appointment'] },
   { suffix: 'Lumina Care Dental', cat: 'Dental Clinic', rating: 4.7, reviews: 88, ws: 'OUTDATED', social: false, photos: false, phoneSuffix: '7791120', baseDistKm: 7.5, bearingDeg: 290, vibe: 'High-trust specialist dental practice', services: ['Scaling & Polishing', 'Smile Makeover', 'Crowns & Veneers', 'Consultation'] },
 
-  // Salon & Spa
   { suffix: 'Glow Aesthetics & Spa', cat: 'Salon & Spa', rating: 4.8, reviews: 215, ws: 'NONE', social: true, photos: true, phoneSuffix: '6123980', baseDistKm: 1.3, bearingDeg: 330, vibe: 'Luxury bridal studio & hydra-facial lounge', services: ['Bridal Packages', 'HydraFacial', 'Hair Styling', 'WhatsApp Slot Booking'] },
   { suffix: 'Velour Skin & Beauty Lounge', cat: 'Salon & Spa', rating: 4.9, reviews: 174, ws: 'BROKEN', social: true, photos: true, phoneSuffix: '6167241', baseDistKm: 2.8, bearingDeg: 52, vibe: 'Aesthetic dermatology & organic spa', services: ['Laser Skincare', 'Keratin Treatments', 'Aromatherapy Spa', 'Membership Plans'] },
   { suffix: 'Crown & Blade Grooming', cat: 'Salon & Spa', rating: 4.6, reviews: 98, ws: 'NONE', social: false, photos: true, phoneSuffix: '6199403', baseDistKm: 5.9, bearingDeg: 242, vibe: 'Executive men’s grooming & barbershop', services: ['Executive Haircut', 'Beard Styling', 'Facial Care', 'Online Booking'] },
 
-  // Gym & Fitness
   { suffix: 'IronCore Fitness Club', cat: 'Gym & Fitness', rating: 4.7, reviews: 164, ws: 'UNDER_CONSTRUCTION', social: true, photos: true, phoneSuffix: '8894321', baseDistKm: 1.5, bearingDeg: 198, vibe: 'Strength training & personal coaching hub', services: ['Strength & Conditioning', 'Personal Training', 'Nutrition Plans', 'Free Trial Pass'] },
   { suffix: 'Pulse Athletic & Pilates', cat: 'Gym & Fitness', rating: 4.9, reviews: 132, ws: 'NONE', social: true, photos: true, phoneSuffix: '8823019', baseDistKm: 4.2, bearingDeg: 14, vibe: 'Boutique HIIT, Pilates & recovery studio', services: ['Reformer Pilates', 'HIIT Classes', 'Ladies-Only Hours', 'Class Schedule'] },
   { suffix: 'Titan Performance Arena', cat: 'Gym & Fitness', rating: 4.5, reviews: 79, ws: 'OUTDATED', social: false, photos: false, phoneSuffix: '8851290', baseDistKm: 8.6, bearingDeg: 128, vibe: '24/7 commercial gym & CrossFit zone', services: ['24/7 Gym Access', 'CrossFit Turf', 'Body Composition Scan', 'Monthly Packages'] },
 
-  // Bakery
   { suffix: 'Cornerstone Artisan Bakery', cat: 'Bakery', rating: 4.9, reviews: 318, ws: 'NONE', social: true, photos: true, phoneSuffix: '5521094', baseDistKm: 0.6, bearingDeg: 280, vibe: 'Sourdough loaves, croissants & custom cakes', services: ['Custom Celebration Cakes', 'Sourdough Breads', 'Gift Hampers', 'Same-Day Delivery'] },
   { suffix: 'Golden Crumb Patisserie', cat: 'Bakery', rating: 4.7, reviews: 152, ws: 'OUTDATED', social: true, photos: true, phoneSuffix: '5568910', baseDistKm: 3.4, bearingDeg: 95, vibe: 'French pastries & wedding dessert tables', services: ['French Pastries', 'Wedding Cakes', 'Corporate Boxes', 'WhatsApp Pre-Order'] },
 
-  // Real Estate
   { suffix: 'Summit Horizon Realty', cat: 'Real Estate', rating: 4.7, reviews: 112, ws: 'OUTDATED', social: true, photos: true, phoneSuffix: '3349012', baseDistKm: 2.1, bearingDeg: 162, vibe: 'Residential plots & luxury home advisory', services: ['Buy & Sell Homes', 'Commercial Plots', 'Rental Management', 'Site Visit Booking'] },
   { suffix: 'Prime Estate Consultants', cat: 'Real Estate', rating: 4.8, reviews: 84, ws: 'NONE', social: false, photos: true, phoneSuffix: '3391287', baseDistKm: 6.9, bearingDeg: 348, vibe: 'Verified society files & investment guidance', services: ['Property Valuation', 'Investment Advisory', 'DHA & Bahria Specialists', 'WhatsApp Listings'] },
 
-  // Auto Repair
   { suffix: 'Precision Auto Detailing & Care', cat: 'Auto Repair', rating: 4.8, reviews: 168, ws: 'NONE', social: true, photos: true, phoneSuffix: '2219044', baseDistKm: 2.4, bearingDeg: 225, vibe: 'Ceramic coating, PPF & hybrid diagnostics', services: ['Ceramic Coating', 'PPF Installation', 'Computer Diagnostics', 'Periodic Service'] },
   { suffix: 'TurboFix Motors Workshop', cat: 'Auto Repair', rating: 4.6, reviews: 109, ws: 'BROKEN', social: false, photos: false, phoneSuffix: '2267183', baseDistKm: 7.8, bearingDeg: 42, vibe: 'Japanese & German car maintenance center', services: ['Engine Tuning', 'Brake & Suspension', 'AC Service', 'Pickup & Drop'] },
 
-  // Retail Store
   { suffix: 'Noir & Thread Boutique', cat: 'Retail Store', rating: 4.8, reviews: 141, ws: 'NONE', social: true, photos: true, phoneSuffix: '1189023', baseDistKm: 1.7, bearingDeg: 312, vibe: 'Contemporary pret wear & seasonal collections', services: ['Ready-to-Wear', 'Custom Tailoring', 'Nationwide COD', 'WhatsApp Catalog'] },
   { suffix: 'Hearth & Home Living Store', cat: 'Retail Store', rating: 4.6, reviews: 92, ws: 'OUTDATED', social: true, photos: true, phoneSuffix: '1145670', baseDistKm: 4.9, bearingDeg: 138, vibe: 'Modern decor, lighting & minimalist furniture', services: ['Home Decor', 'Accent Furniture', 'Interior Styling', 'Online Catalog'] },
 
-  // Law Firm
   { suffix: 'Aegis Legal & Tax Associates', cat: 'Law Firm', rating: 4.9, reviews: 74, ws: 'NONE', social: false, photos: true, phoneSuffix: '9912340', baseDistKm: 2.9, bearingDeg: 82, vibe: 'Corporate registration, IP & property law', services: ['Company Registration', 'Tax Filing', 'Property Documentation', 'Case Consultation'] },
   { suffix: 'Meridian Chambers Law', cat: 'Law Firm', rating: 4.7, reviews: 61, ws: 'OUTDATED', social: false, photos: false, phoneSuffix: '9956712', baseDistKm: 13.5, bearingDeg: 265, vibe: 'Civil litigation & commercial contracts', services: ['Commercial Contracts', 'Family & Civil Law', 'Legal Advisory', 'Book Consultation'] },
 ];
@@ -448,7 +431,6 @@ function upsertAndEnrich(
         (db.leadMeta[b.id]?.freelancerId ?? 'fp-1') === freelancerId
     );
     if (existing) {
-      // Update distance/coordinates/discovery info on existing match so map/radius stays accurate
       updateDb((draft) => {
         if (draft.leadMeta[existing.id]) {
           draft.leadMeta[existing.id] = {
@@ -486,7 +468,6 @@ export function parseAiLeadPrompt(prompt: string, prev?: AiParsedIntent): AiPars
   const isUrduStyle = /\b(karo|dikhao|dhondo|mujhe|bina|sirf|chahiye|mein|wale|wali|k|sy|ka|ki|hai|hain|best|top)\b/i.test(lower) &&
     /\b(karo|dikhao|dhondo|mujhe|bina|sirf|chahiye|mein|wale|wali|sy)\b/i.test(lower);
 
-  // Detect city/area
   let country = prev?.country || 'Pakistan';
   let city = prev?.city || 'Lahore';
   let area = prev?.area || 'DHA';
@@ -526,7 +507,6 @@ export function parseAiLeadPrompt(prompt: string, prev?: AiParsedIntent): AiPars
     }
   }
 
-  // Detect category
   let category = prev?.category || 'All';
   const catChecks: Array<{ regex: RegExp; cat: string }> = [
     { regex: /\brestaurant|food|karahi|bbq|steak|dining|eatery|hotel/, cat: 'Restaurants' },
@@ -548,21 +528,18 @@ export function parseAiLeadPrompt(prompt: string, prev?: AiParsedIntent): AiPars
     }
   }
 
-  // Detect radius in KM
   let radiusKm = prev?.radiusKm ?? 10;
   const kmMatch = lower.match(/(\d+(?:\.\d+)?)\s*(?:km|kilometer|kilometre)/);
   if (kmMatch) {
     radiusKm = Math.max(0.5, Math.min(50, parseFloat(kmMatch[1])));
   }
 
-  // Detect Top N
   let topN = prev?.topN ?? 5;
   const topMatch = lower.match(/\b(?:top|best|first|sirf|only|show)\s*(\d{1,2})\b/);
   if (topMatch) {
     topN = Math.max(1, Math.min(12, parseInt(topMatch[1], 10)));
   }
 
-  // Detect website status filter
   let websiteFilter: AiParsedIntent['websiteFilter'] = prev?.websiteFilter ?? 'ANY';
   if (/\bno\s*website|without\s*(?:a\s*)?website|missing\s*website|bina\s*website|baghair\s*website|website\s*nahi/.test(lower)) {
     websiteFilter = 'NO_WEBSITE';
@@ -574,7 +551,6 @@ export function parseAiLeadPrompt(prompt: string, prev?: AiParsedIntent): AiPars
     websiteFilter = 'ANY';
   }
 
-  // Detect min rating / min reviews
   let minRating = prev?.minRating;
   const ratingMatch = lower.match(/(\d(?:\.\d)?)\s*\+?\s*(?:star|★|rating)/);
   if (ratingMatch) minRating = parseFloat(ratingMatch[1]);
@@ -583,7 +559,6 @@ export function parseAiLeadPrompt(prompt: string, prev?: AiParsedIntent): AiPars
   const revMatch = lower.match(/(\d{2,4})\s*\+?\s*review/);
   if (revMatch) minReviews = parseInt(revMatch[1], 10);
 
-  // Detect sort preference
   let sortBy: AiParsedIntent['sortBy'] = prev?.sortBy ?? 'score';
   if (/\bhighest\s*rated|top\s*rated|best\s*rating/.test(lower)) sortBy = 'rating';
   else if (/\bmost\s*review|popular|busy/.test(lower)) sortBy = 'reviews';
@@ -644,7 +619,6 @@ export const leadService = {
     return { business: b, meta, computedScore: computeOpportunityScore(b, meta, db.scoringWeights).total };
   },
 
-  /** Filter + KM Radius Search */
   async searchBusinesses(
     freelancerId: string,
     filters: DiscoveryFilters
@@ -658,14 +632,11 @@ export const leadService = {
       const countryCode = /pak/i.test(filters.country) ? 'PK' : filters.country === 'United Kingdom' ? 'UK' : 'US';
 
       const pool = selectTemplatesForCategory(filters.category);
-      // Scale/select items that genuinely fall inside the chosen KM range
       const candidates: Array<{ business: Business; meta: LeadMeta }> = [];
 
       pool.forEach((tpl, i) => {
-        // Use natural distance; if radius is tight, ensure close businesses exist while strictly respecting <= radiusKm
         let distKm = tpl.baseDistKm;
         if (distKm > radiusKm) {
-          // Only include a deterministic subset if the category has very few naturally close items
           if (i < 2 && radiusKm >= 0.5) {
             distKm = Number((radiusKm * (0.35 + i * 0.35)).toFixed(2));
           } else {
@@ -700,7 +671,6 @@ export const leadService = {
     }, 380);
   },
 
-  /** Interactive Map — Radius Circle Search */
   async searchByMapRadius(
     freelancerId: string,
     filters: MapRadiusFilters
@@ -717,7 +687,6 @@ export const leadService = {
       const candidates: Array<{ business: Business; meta: LeadMeta }> = [];
 
       pool.forEach((tpl, i) => {
-        // Place businesses naturally within the radius circle, filtering out those beyond radiusKm
         let distKm = tpl.baseDistKm;
         if (distKm > filters.radiusKm) {
           if (i < 3) {
@@ -752,7 +721,6 @@ export const leadService = {
     }, 400);
   },
 
-  /** Interactive Map — 2-Point Corridor / Area Box Search (Point A -> Point B) */
   async searchByMapTwoPoints(
     freelancerId: string,
     filters: MapTwoPointFilters
@@ -788,26 +756,22 @@ export const leadService = {
       pool.slice(0, maxResults).forEach((tpl, i) => {
         let coords: LatLng;
         if (mode === 'BOX' && Math.abs(maxLat - minLat) > 0.0005 && Math.abs(maxLng - minLng) > 0.0005) {
-          // Deterministic scatter inside the A-B bounding box
-          const u = ((i * 37 + 17) % 80 + 10) / 100; // 0.10..0.90
+          const u = ((i * 37 + 17) % 80 + 10) / 100;
           const v = ((i * 53 + 29) % 80 + 10) / 100;
           coords = {
             lat: Number((minLat + u * (maxLat - minLat)).toFixed(6)),
             lng: Number((minLng + v * (maxLng - minLng)).toFixed(6)),
           };
         } else {
-          // Deterministic placement along the corridor between Point A and Point B
           const t = (i + 0.5) / maxResults;
           const baseLat = pointA.lat + t * (pointB.lat - pointA.lat);
           const baseLng = pointA.lng + t * (pointB.lng - pointA.lng);
           const side = i % 2 === 0 ? 1 : -1;
           const lateralKm = Math.min(corridorKm * 0.72, 0.2 + ((i * 0.31) % Math.max(0.4, corridorKm * 0.65)));
-          // Perpendicular bearing
           const segAngle = (Math.atan2(pointB.lng - pointA.lng, pointB.lat - pointA.lat) * 180) / Math.PI;
           coords = offsetLatLng({ lat: baseLat, lng: baseLng }, lateralKm, segAngle + side * 90);
         }
 
-        // Verify point is genuinely in region
         const distFromA = haversineKm(pointA, coords);
         const distFromLine = distanceToSegmentKm(coords, pointA, pointB);
         if (mode === 'CORRIDOR' && distFromLine > corridorKm + 0.15) return;
@@ -838,7 +802,6 @@ export const leadService = {
     }, 420);
   },
 
-  /** Conversational AI Lead Finder */
   async aiDiscoverBusinesses(
     freelancerId: string,
     prompt: string,
@@ -847,7 +810,6 @@ export const leadService = {
   ): Promise<AiDiscoveryResult> {
     const parsed = parseAiLeadPrompt(prompt, prevIntent);
 
-    // Handle quick "save all" command in chat
     if (parsed.saveAll && lastLeadIds && lastLeadIds.length > 0) {
       await this.saveSelectedLeads(lastLeadIds);
       const savedLeads = lastLeadIds
@@ -876,7 +838,6 @@ export const leadService = {
 
     let pool = selectTemplatesForCategory(parsed.category);
 
-    // Apply website filter
     if (parsed.websiteFilter === 'NO_WEBSITE') {
       const filtered = pool.filter((t) => t.ws === 'NONE');
       if (filtered.length > 0) pool = filtered;
@@ -941,7 +902,6 @@ export const leadService = {
 
     let enriched = upsertAndEnrich(freelancerId, candidates);
 
-    // Sort according to user request
     enriched = [...enriched].sort((a, b) => {
       if (parsed.sortBy === 'rating') return b.business.rating - a.business.rating || b.business.reviewCount - a.business.reviewCount;
       if (parsed.sortBy === 'reviews') return b.business.reviewCount - a.business.reviewCount;
@@ -951,7 +911,6 @@ export const leadService = {
 
     const topLeads = enriched.slice(0, parsed.topN);
 
-    // Try backend AI summarizer (uses Gemini if configured, graceful fallback otherwise)
     let aiReply = '';
     try {
       const resp = await fetch('/api/ai/discover-leads', {
@@ -978,7 +937,6 @@ export const leadService = {
         }
       }
     } catch {
-      // Fallback below
     }
 
     if (!aiReply) {

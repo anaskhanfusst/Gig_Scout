@@ -35,7 +35,6 @@ export const RunsView: React.FC<RunsViewProps> = ({
 
   return (
     <div className="p-8 space-y-8 max-w-5xl mx-auto">
-      {/* Title */}
       <div>
         <h2 className="text-2xl font-bold text-[#F4EBD9] tracking-tight font-serif">Runs</h2>
         <p className="text-xs text-[#9E9084] mt-1 max-w-2xl leading-relaxed">
@@ -43,9 +42,7 @@ export const RunsView: React.FC<RunsViewProps> = ({
         </p>
       </div>
 
-      {/* Available Run Actions */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        {/* Run 1: Run the pipeline x2 */}
         <div className="bg-[#181512] border border-[#2B241D] rounded-xl p-5 flex flex-col justify-between hover:border-[#E07A5F]/40 transition-all">
           <div>
             <div className="flex items-center justify-between text-xs text-[#E07A5F] font-mono">
@@ -66,7 +63,6 @@ export const RunsView: React.FC<RunsViewProps> = ({
           </button>
         </div>
 
-        {/* Run 2: Find leads */}
         <div className="bg-[#181512] border border-[#2B241D] rounded-xl p-5 flex flex-col justify-between hover:border-[#E07A5F]/40 transition-all">
           <div>
             <div className="flex items-center justify-between text-xs text-[#C4A482] font-mono">
@@ -87,7 +83,6 @@ export const RunsView: React.FC<RunsViewProps> = ({
           </button>
         </div>
 
-        {/* Run 3: Follow-ups */}
         <div className="bg-[#181512] border border-[#2B241D] rounded-xl p-5 flex flex-col justify-between hover:border-[#E07A5F]/40 transition-all">
           <div>
             <div className="flex items-center justify-between text-xs text-[#68D391] font-mono">
@@ -108,7 +103,6 @@ export const RunsView: React.FC<RunsViewProps> = ({
           </button>
         </div>
 
-        {/* Run 4: Warm leads */}
         <div className="bg-[#181512] border border-[#2B241D] rounded-xl p-5 flex flex-col justify-between hover:border-[#E07A5F]/40 transition-all">
           <div>
             <div className="flex items-center justify-between text-xs text-[#D4A373] font-mono">
@@ -130,10 +124,8 @@ export const RunsView: React.FC<RunsViewProps> = ({
         </div>
       </div>
 
-      {/* Live Terminal / Execution Console */}
       {currentRun && (
         <div className="bg-[#14110E] border border-[#2B241D] rounded-xl overflow-hidden shadow-2xl">
-          {/* Header */}
           <div className="px-6 py-4 border-b border-[#26211C] flex items-center justify-between bg-[#181512]">
             <div className="flex items-center gap-3">
               <div className="flex items-center gap-2">
@@ -170,7 +162,6 @@ export const RunsView: React.FC<RunsViewProps> = ({
             </div>
           </div>
 
-          {/* Next up Banner */}
           <div className="p-6 border-b border-[#26211C] bg-[#161310]">
             <p className="text-xs font-mono text-[#8C7F73]">Target Focus</p>
             <p className="text-sm text-[#F4EBD9] font-medium mt-1">
@@ -182,7 +173,6 @@ export const RunsView: React.FC<RunsViewProps> = ({
             </div>
           </div>
 
-          {/* Terminal Step-by-Step Output */}
           <div className="p-6 font-mono text-xs space-y-3.5 bg-[#12100E]">
             {currentRun.steps.map((st, idx) => (
               <div key={idx} className="flex items-start gap-3 leading-relaxed">
@@ -200,7 +190,6 @@ export const RunsView: React.FC<RunsViewProps> = ({
             ))}
           </div>
 
-          {/* Live site ready box */}
           {currentRun.status === 'COMPLETED' && (
             <div className="p-5 bg-[#1A1612] border-t border-[#26211C] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div>

@@ -149,7 +149,6 @@ export const FreelancerStudioPage: React.FC = () => {
 
   return (
     <div className="p-4 sm:p-6 space-y-4">
-      {/* Toolbar */}
       <div className="rounded-2xl bg-[#181512] border border-[#2B241D] p-3 flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-2">
           <select
@@ -197,7 +196,6 @@ export const FreelancerStudioPage: React.FC = () => {
       </div>
 
       <div className="grid xl:grid-cols-[320px_1fr] gap-4 items-start">
-        {/* Editor panel */}
         <div className="rounded-2xl bg-[#181512] border border-[#2B241D] p-4 space-y-4">
           <div className="space-y-2">
             <label className="text-[11px] font-mono uppercase text-[#8C7F73]">Mock AI Generator</label>
@@ -257,7 +255,6 @@ export const FreelancerStudioPage: React.FC = () => {
           )}
         </div>
 
-        {/* Live Preview */}
         <div className="rounded-2xl bg-[#181512] border border-[#2B241D] overflow-hidden">
           <div className="px-4 py-2.5 border-b border-[#241E19] flex items-center justify-between">
             <span className="text-xs text-[#9E9084] truncate">Live Preview · {activeLead.business.name}</span>

@@ -183,7 +183,6 @@ export const proposalService = {
         prop.updatedAt = nowIso();
         req.status = 'IN_PROGRESS';
 
-        // Close other competing proposals
         draft.proposals.forEach((other) => {
           if (other.requirementId === req.id && other.id !== prop.id && (other.status === 'SUBMITTED' || other.status === 'COUNTERED')) {
             other.status = 'NOT_SELECTED';

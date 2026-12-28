@@ -159,7 +159,6 @@ export const formatMoney = (amount: number, currency: string = 'PKR') => {
   return `PKR ${amount.toLocaleString()}`;
 };
 
-/** Dev-only floating role switcher for testing cross-portal journeys quickly. */
 export const DevRoleSwitcher: React.FC = () => {
   const [open, setOpen] = useState(false);
   const [forceErr, setForceErr] = useState(() => isForceErrorEnabled());

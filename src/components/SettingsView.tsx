@@ -23,7 +23,6 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
 }) => {
   return (
     <div className="p-8 space-y-8 max-w-4xl mx-auto">
-      {/* Title */}
       <div>
         <h2 className="text-2xl font-bold text-[#F4EBD9] tracking-tight font-serif">Settings</h2>
         <p className="text-xs text-[#9E9084] mt-1">
@@ -32,7 +31,6 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
       </div>
 
       <div className="space-y-6">
-        {/* Autonomy Setting (Mirroring video at 02:20) */}
         <div className="p-6 rounded-2xl bg-[#181512] border border-[#2B241D] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="space-y-1">
             <h3 className="text-sm font-semibold text-[#F4EBD9]">Autonomy Mode</h3>
@@ -51,7 +49,6 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
           </select>
         </div>
 
-        {/* AI Model Setting (Mirroring video at 02:21) */}
         <div className="p-6 rounded-2xl bg-[#181512] border border-[#2B241D] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="space-y-1">
             <h3 className="text-sm font-semibold text-[#F4EBD9]">Intelligence Model</h3>
@@ -64,7 +61,6 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
           </span>
         </div>
 
-        {/* Currency & Region (Pakistan PKR vs Global USD) */}
         <div className="p-6 rounded-2xl bg-[#181512] border border-[#2B241D] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="space-y-1">
             <h3 className="text-sm font-semibold text-[#F4EBD9]">Default Currency & Localization</h3>
@@ -96,7 +92,6 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
           </div>
         </div>
 
-        {/* Announce Runs Out Loud (Mirroring video at 02:22) */}
         <div className="p-6 rounded-2xl bg-[#181512] border border-[#2B241D] flex items-center justify-between gap-4">
           <div className="space-y-1">
             <h3 className="text-sm font-semibold text-[#F4EBD9]">Announce runs out loud</h3>
@@ -118,7 +113,6 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
           </button>
         </div>
 
-        {/* Daily Follow-ups Schedule (Mirroring video at 02:25) */}
         <div className="p-6 rounded-2xl bg-[#181512] border border-[#2B241D] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="space-y-1">
             <h3 className="text-sm font-semibold text-[#F4EBD9]">Daily follow-ups schedule</h3>
@@ -134,7 +128,6 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
           </div>
         </div>
 
-        {/* Integration Statuses */}
         <div className="p-6 rounded-2xl bg-[#181512] border border-[#2B241D] space-y-4">
           <h3 className="text-sm font-semibold text-[#F4EBD9] flex items-center gap-2">
             <Key className="w-4 h-4 text-[#D4A373]" />

@@ -155,11 +155,9 @@ export const MyLeadsHub: React.FC = () => {
   const [innerTab, setInnerTab] = useState<InnerTab>('demo');
   const [previewDevice, setPreviewDevice] = useState<'desktop' | 'mobile'>('desktop');
 
-  // Demo generation / publishing states
   const [buildingDemo, setBuildingDemo] = useState(false);
   const [publishingDemo, setPublishingDemo] = useState(false);
 
-  // Conversation / Outreach states
   const [channel, setChannel] = useState<'WHATSAPP' | 'EMAIL'>('WHATSAPP');
   const [subject, setSubject] = useState('');
   const [message, setMessage] = useState('');
@@ -169,7 +167,6 @@ export const MyLeadsHub: React.FC = () => {
   const [clientReplyText, setClientReplyText] = useState('');
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
 
-  // Notes state
   const [notesDraft, setNotesDraft] = useState('');
   const chatScrollRef = useRef<HTMLDivElement | null>(null);
 
@@ -242,7 +239,6 @@ export const MyLeadsHub: React.FC = () => {
       : `${window.location.origin}${activeLead.business.website.deployedUrl}`
     : '';
 
-  // Sync draft composer & notes when switching active business
   useEffect(() => {
     if (!activeLead) return;
     setSubject(activeLead.business.pitch?.subject || `Website idea for ${activeLead.business.name}`);
@@ -252,7 +248,6 @@ export const MyLeadsHub: React.FC = () => {
     setClientReplyText('');
   }, [activeLead?.business.id]);
 
-  // Auto-scroll conversation when new messages arrive
   useEffect(() => {
     if (innerTab === 'conversation' && chatScrollRef.current) {
       chatScrollRef.current.scrollTop = chatScrollRef.current.scrollHeight;
@@ -417,7 +412,6 @@ export const MyLeadsHub: React.FC = () => {
 
   return (
     <div className="p-4 sm:p-6 max-w-[1500px] mx-auto space-y-4">
-      {/* Top Stage Filter Strip */}
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex flex-wrap items-center gap-1.5">
           {[
@@ -460,9 +454,7 @@ export const MyLeadsHub: React.FC = () => {
         </button>
       </div>
 
-      {/* Main Master-Detail Split */}
       <div className="grid grid-cols-1 lg:grid-cols-[320px_1fr] xl:grid-cols-[350px_1fr] gap-4 items-start">
-        {/* LEFT COLUMN: Leads List */}
         <div className="rounded-2xl bg-[#181512] border border-[#2B241D] overflow-hidden flex flex-col lg:max-h-[calc(100vh-11rem)] lg:sticky lg:top-20">
           <div className="p-3 border-b border-[#241E19] bg-[#15120F]">
             <div className="relative">
@@ -533,10 +525,8 @@ export const MyLeadsHub: React.FC = () => {
           </div>
         </div>
 
-        {/* RIGHT COLUMN: Selected Business All-in-One Workspace */}
         {activeLead && (
           <div className="space-y-4 min-w-0">
-            {/* Business Header + Visual Progress Tracker */}
             <div className="rounded-2xl bg-[#181512] border border-[#2B241D] p-4 sm:p-5 space-y-4">
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div className="space-y-1 min-w-0">
@@ -631,7 +621,6 @@ export const MyLeadsHub: React.FC = () => {
                 </div>
               </div>
 
-              {/* Interactive 5-Step Progress Tracker */}
               <div className="pt-2 border-t border-[#241E19]">
                 <div className="flex items-center justify-between text-[11px] text-[#8C7F73] mb-2">
                   <span>Deal Progress (click any step to update)</span>
@@ -679,7 +668,6 @@ export const MyLeadsHub: React.FC = () => {
               </div>
             </div>
 
-            {/* Inner Workspace Tabs: Demo Website | Conversation & Pitch | Details & Notes */}
             <div className="rounded-2xl bg-[#181512] border border-[#2B241D] overflow-hidden">
               <div className="px-4 pt-3 border-b border-[#26211C] bg-[#15120F] flex flex-wrap items-center gap-2">
                 <button
@@ -734,7 +722,6 @@ export const MyLeadsHub: React.FC = () => {
                 </button>
               </div>
 
-              {/* TAB 1: DEMO WEBSITE */}
               {innerTab === 'demo' && (
                 <div className="p-4 space-y-4">
                   {previewWebsite ? (
@@ -822,7 +809,6 @@ export const MyLeadsHub: React.FC = () => {
                         </div>
                       </div>
 
-                      {/* Embedded Live Website Renderer */}
                       <div className="rounded-xl bg-[#0D0B09] border border-[#2B241D] p-3 flex justify-center overflow-auto max-h-[560px]">
                         <div
                           className={`bg-white text-[#1A1A1A] rounded-xl overflow-hidden shadow-2xl border border-[#2B241D] transition-all ${
@@ -869,10 +855,8 @@ export const MyLeadsHub: React.FC = () => {
                 </div>
               )}
 
-              {/* TAB 2: CONVERSATION & PITCH (OUTREACH) */}
               {innerTab === 'conversation' && (
                 <div className="p-4 space-y-4">
-                  {/* Conversation History */}
                   <div className="space-y-2">
                     <div className="flex items-center justify-between gap-2">
                       <span className="text-xs font-semibold text-[#F4EBD9]">
@@ -961,10 +945,8 @@ export const MyLeadsHub: React.FC = () => {
                     </div>
                   </div>
 
-                  {/* Message / Pitch Composer */}
                   <div className="rounded-xl bg-[#14110E] border border-[#2B241D] p-3.5 space-y-3">
                     <div className="flex flex-wrap items-center justify-between gap-2">
-                      {/* Channel Toggle: WhatsApp vs Email */}
                       <div className="inline-flex rounded-lg bg-[#100E0C] border border-[#2B241D] p-0.5">
                         <button
                           type="button"
@@ -990,7 +972,6 @@ export const MyLeadsHub: React.FC = () => {
                         </button>
                       </div>
 
-                      {/* Quick 1-Click Templates + AI Write */}
                       <div className="flex flex-wrap items-center gap-1.5">
                         <button
                           type="button"
@@ -1102,10 +1083,8 @@ export const MyLeadsHub: React.FC = () => {
                 </div>
               )}
 
-              {/* TAB 3: DETAILS & NOTES */}
               {innerTab === 'details' && (
                 <div className="p-4 grid md:grid-cols-2 gap-4">
-                  {/* Contact & Notes */}
                   <div className="space-y-4">
                     <div className="rounded-xl bg-[#14110E] border border-[#26211C] p-4 space-y-2.5 text-xs">
                       <h4 className="font-semibold text-[#F4EBD9]">Contact Information</h4>
@@ -1167,7 +1146,6 @@ export const MyLeadsHub: React.FC = () => {
                     </div>
                   </div>
 
-                  {/* Opportunity Score Breakdown */}
                   {breakdown && (
                     <div className="rounded-xl bg-[#14110E] border border-[#26211C] p-4 space-y-3">
                       <div className="flex items-center justify-between">

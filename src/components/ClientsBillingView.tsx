@@ -44,7 +44,6 @@ export const ClientsBillingView: React.FC<ClientsBillingViewProps> = ({
 
   return (
     <div className="p-8 space-y-8 max-w-6xl mx-auto">
-      {/* Title */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h2 className="text-2xl font-bold text-[#F4EBD9] tracking-tight font-serif">Clients & Billing</h2>
@@ -54,7 +53,6 @@ export const ClientsBillingView: React.FC<ClientsBillingViewProps> = ({
         </div>
       </div>
 
-      {/* Financial Summary Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         <div className="bg-[#181512] border border-[#2B241D] rounded-xl p-5">
           <span className="text-xs font-mono text-[#8C7F73] uppercase tracking-wider">Collected Revenue</span>
@@ -81,7 +79,6 @@ export const ClientsBillingView: React.FC<ClientsBillingViewProps> = ({
         </div>
       </div>
 
-      {/* Converted Clients Section */}
       <div className="space-y-4">
         <h3 className="text-sm font-semibold text-[#F4EBD9] flex items-center gap-2">
           <Users className="w-4 h-4 text-[#E07A5F]" />
@@ -104,7 +101,6 @@ export const ClientsBillingView: React.FC<ClientsBillingViewProps> = ({
                 </span>
               </div>
 
-              {/* Service tags */}
               <div className="space-y-1.5">
                 <span className="text-[10px] font-mono text-[#8C7F73] uppercase">Retainer Services:</span>
                 <div className="flex flex-wrap gap-1.5">
@@ -116,7 +112,6 @@ export const ClientsBillingView: React.FC<ClientsBillingViewProps> = ({
                 </div>
               </div>
 
-              {/* Bottom links */}
               <div className="pt-3 border-t border-[#26211C] flex items-center justify-between text-xs">
                 <div className="font-mono text-[#68D391] font-semibold">
                   {client.clientProfile?.currency} {client.clientProfile?.agreedPrice.toLocaleString()}
@@ -142,7 +137,6 @@ export const ClientsBillingView: React.FC<ClientsBillingViewProps> = ({
         </div>
       </div>
 
-      {/* Invoices List */}
       <div className="bg-[#181512] border border-[#2B241D] rounded-xl overflow-hidden space-y-0">
         <div className="p-5 border-b border-[#26211C] flex items-center justify-between">
           <h3 className="text-sm font-semibold text-[#F4EBD9] flex items-center gap-2">
@@ -209,7 +203,6 @@ export const ClientsBillingView: React.FC<ClientsBillingViewProps> = ({
         </div>
       </div>
 
-      {/* Agency Service Upsell Catalog */}
       <div className="space-y-4 pt-4 border-t border-[#26211C]">
         <h3 className="text-sm font-semibold text-[#F4EBD9] flex items-center gap-2">
           <Layers className="w-4 h-4 text-[#D4A373]" />

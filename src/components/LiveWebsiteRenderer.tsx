@@ -55,44 +55,36 @@ export const LiveWebsiteRenderer: React.FC<LiveWebsiteRendererProps> = ({
   isInteractive = true,
   defaultCurrency = 'PKR',
 }) => {
-  // Navigation & Page State
   const pages = website.pages && website.pages.length > 0 ? website.pages : ['Home', 'Offerings', 'About', 'Contact'];
   const [currentPage, setCurrentPage] = useState<string>(propActivePage || pages[0]);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
-  // Currency State
   const [currency, setCurrency] = useState<'PKR' | 'USD'>(defaultCurrency);
 
-  // E-commerce Cart State
   const [cartItems, setCartItems] = useState<Array<{ id: string; name: string; pricePKR: number; priceUSD: number; quantity: number; image?: string }>>([
     { id: 'item-1', name: 'Signature Offering', pricePKR: 4500, priceUSD: 18, quantity: 1 }
   ]);
   const [isCartOpen, setIsCartOpen] = useState(false);
   const [cartToast, setCartToast] = useState<string | null>(null);
 
-  // Interactive Booking / Reservation State
   const [reservationDate, setReservationDate] = useState('Today, 7:30 PM');
   const [reservationGuests, setReservationGuests] = useState('2 Guests');
   const [reservationName, setReservationName] = useState('');
   const [reservationPhone, setReservationPhone] = useState('');
   const [reservationConfirmed, setReservationConfirmed] = useState(false);
 
-  // Car Showroom Financing Calculator State
   const [carPrice, setCarPrice] = useState(245000);
   const [downPayment, setDownPayment] = useState(45000);
   const [loanTermMonths, setLoanTermMonths] = useState(48);
 
-  // Active Category / Filter
   const [activeCategory, setActiveCategory] = useState<string>('All');
   const [lightboxImage, setLightboxImage] = useState<string | null>(null);
 
-  // Contact Form State
   const [contactSubmitted, setContactSubmitted] = useState(false);
   const [contactName, setContactName] = useState('');
   const [contactEmail, setContactEmail] = useState('');
   const [contactMessage, setContactMessage] = useState('');
 
-  // Handle Page Navigation
   const handlePageChange = (page: string) => {
     setCurrentPage(page);
     setIsMobileMenuOpen(false);
@@ -128,7 +120,6 @@ export const LiveWebsiteRenderer: React.FC<LiveWebsiteRendererProps> = ({
   const isRealEstate = industry.toLowerCase().includes('real estate') || businessName.toLowerCase().includes('skyline');
   const isTrades = industry.toLowerCase().includes('electric') || industry.toLowerCase().includes('plumb') || businessName.toLowerCase().includes('hartford');
 
-  // Trigger simulated cart add
   const addToCart = (name: string, pricePKR: number, priceUSD: number) => {
     setCartItems(prev => {
       const existing = prev.find(i => i.name === name);
@@ -145,9 +136,8 @@ export const LiveWebsiteRenderer: React.FC<LiveWebsiteRendererProps> = ({
   const totalCartUSD = cartItems.reduce((acc, item) => acc + item.priceUSD * item.quantity, 0);
   const totalCartCount = cartItems.reduce((acc, item) => acc + item.quantity, 0);
 
-  // Monthly financing calculation
   const loanPrincipal = Math.max(0, carPrice - downPayment);
-  const monthlyRate = 0.059 / 12; // 5.9% APR
+  const monthlyRate = 0.059 / 12;
   const estimatedMonthly = loanPrincipal > 0 
     ? Math.round((loanPrincipal * monthlyRate * Math.pow(1 + monthlyRate, loanTermMonths)) / (Math.pow(1 + monthlyRate, loanTermMonths) - 1))
     : 0;
@@ -161,7 +151,6 @@ export const LiveWebsiteRenderer: React.FC<LiveWebsiteRendererProps> = ({
         fontFamily: designSystem.fontPairing?.body ? `"${designSystem.fontPairing.body}", sans-serif` : 'sans-serif'
       }}
     >
-      {/* Interactive Cart Notification Toast */}
       {cartToast && (
         <div className="fixed top-20 right-6 z-50 px-4 py-2.5 rounded-xl bg-[#181512] text-[#F4EBD9] border border-[#E07A5F]/40 shadow-xl text-xs flex items-center gap-2 animate-in fade-in duration-200">
           <Check className="w-4 h-4 text-[#68D391]" />
@@ -175,7 +164,6 @@ export const LiveWebsiteRenderer: React.FC<LiveWebsiteRendererProps> = ({
         </div>
       )}
 
-      {/* Slide-over Mini Cart Drawer (For E-commerce and Retail Demos) */}
       {isCartOpen && (
         <div className="fixed inset-0 z-50 flex justify-end bg-black/60 backdrop-blur-xs animate-in fade-in duration-200">
           <div className="w-full max-w-md bg-[#181512] text-[#F4EBD9] h-full flex flex-col justify-between border-l border-[#2B241D] shadow-2xl p-6">
@@ -193,7 +181,6 @@ export const LiveWebsiteRenderer: React.FC<LiveWebsiteRendererProps> = ({
                 </button>
               </div>
 
-              {/* Items List */}
               <div className="py-4 space-y-3 max-h-[60vh] overflow-y-auto">
                 {cartItems.map((item) => (
                   <div key={item.id} className="p-3.5 rounded-xl bg-[#14110E] border border-[#26211C] flex items-center justify-between">
@@ -227,7 +214,6 @@ export const LiveWebsiteRenderer: React.FC<LiveWebsiteRendererProps> = ({
               </div>
             </div>
 
-            {/* Cart Footer */}
             <div className="pt-4 border-t border-[#26211C] space-y-3">
               <div className="flex items-center justify-between text-xs">
                 <span className="text-[#8C7F73]">Estimated Subtotal</span>
@@ -252,7 +238,6 @@ export const LiveWebsiteRenderer: React.FC<LiveWebsiteRendererProps> = ({
         </div>
       )}
 
-      {/* Lightbox Image Preview Modal */}
       {lightboxImage && (
         <div 
           onClick={() => setLightboxImage(null)}
@@ -270,7 +255,6 @@ export const LiveWebsiteRenderer: React.FC<LiveWebsiteRendererProps> = ({
         </div>
       )}
 
-      {/* TOP ANNOUNCEMENT BAR (For Offers, Opening Hours, or Multi-Currency) */}
       <div 
         className="px-4 sm:px-8 py-2 text-[11px] flex items-center justify-between border-b transition-colors select-none"
         style={{
@@ -291,7 +275,6 @@ export const LiveWebsiteRenderer: React.FC<LiveWebsiteRendererProps> = ({
           </span>
         </div>
 
-        {/* Currency Switcher */}
         <div className="flex items-center gap-2">
           <span className="text-[10px] opacity-75 hidden sm:inline">Currency:</span>
           <div className="flex items-center bg-black/30 p-0.5 rounded border border-white/10 text-[10px] font-mono">
@@ -320,7 +303,6 @@ export const LiveWebsiteRenderer: React.FC<LiveWebsiteRendererProps> = ({
         </div>
       </div>
 
-      {/* MAIN WEBSITE HEADER & NAVIGATION BAR */}
       <header 
         className="sticky top-0 z-30 px-4 sm:px-8 py-4 backdrop-blur-md border-b flex items-center justify-between transition-all"
         style={{
@@ -328,7 +310,6 @@ export const LiveWebsiteRenderer: React.FC<LiveWebsiteRendererProps> = ({
           borderColor: 'rgba(0,0,0,0.06)'
         }}
       >
-        {/* Brand / Logo */}
         <div 
           onClick={() => handlePageChange('Home')}
           className="flex items-center gap-3 cursor-pointer group"
@@ -411,7 +392,6 @@ export const LiveWebsiteRenderer: React.FC<LiveWebsiteRendererProps> = ({
           )}
         </div>
 
-        {/* Desktop Navigation Links */}
         <nav className="hidden md:flex items-center gap-6 text-xs font-medium">
           {pages.map((p, idx) => {
             const isActive = currentPage.toLowerCase() === p.toLowerCase();
@@ -440,7 +420,6 @@ export const LiveWebsiteRenderer: React.FC<LiveWebsiteRendererProps> = ({
           })}
         </nav>
 
-        {/* Header Right Action CTA */}
         <div className="hidden sm:flex items-center gap-3">
           {isRestaurant ? (
             <button
@@ -502,7 +481,6 @@ export const LiveWebsiteRenderer: React.FC<LiveWebsiteRendererProps> = ({
           )}
         </div>
 
-        {/* Mobile Hamburger Toggle Button */}
         <div className="flex md:hidden items-center gap-2">
           {isEcommerce && (
             <button
@@ -522,7 +500,6 @@ export const LiveWebsiteRenderer: React.FC<LiveWebsiteRendererProps> = ({
         </div>
       </header>
 
-      {/* MOBILE EXPANDED MENU DRAWER */}
       {isMobileMenuOpen && (
         <div 
           className="md:hidden border-b px-6 py-5 space-y-4 shadow-xl animate-in slide-in-from-top-2 duration-150 sticky top-[69px] z-20"
@@ -572,15 +549,10 @@ export const LiveWebsiteRenderer: React.FC<LiveWebsiteRendererProps> = ({
         </div>
       )}
 
-      {/* ========================================================
-          PAGE 1: HOME PAGE
-          ======================================================== */}
       {currentPage.toLowerCase() === 'home' && (
         <main className="space-y-12 sm:space-y-16 pb-16">
-          {/* HERO BANNER SECTION */}
           <section className="px-4 sm:px-8 pt-8 sm:pt-14 pb-10 max-w-6xl mx-auto">
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
-              {/* Left Hero Content */}
               <div className="lg:col-span-7 space-y-6">
                 <div className="flex flex-wrap items-center gap-2">
                   <span 
@@ -616,7 +588,6 @@ export const LiveWebsiteRenderer: React.FC<LiveWebsiteRendererProps> = ({
                     : `Meticulously crafted for discerning guests. Every interaction is tailored with uncompromising attention to detail and authentic local hospitality.`}
                 </p>
 
-                {/* Primary & Secondary Action Buttons */}
                 <div className="flex flex-wrap items-center gap-3 pt-2">
                   <button
                     onClick={() => {
@@ -643,7 +614,6 @@ export const LiveWebsiteRenderer: React.FC<LiveWebsiteRendererProps> = ({
                 </div>
               </div>
 
-              {/* Right Hero Image Card */}
               <div className="lg:col-span-5">
                 <div className="relative rounded-2xl overflow-hidden shadow-2xl border border-black/10 group">
                   <img
@@ -672,7 +642,6 @@ export const LiveWebsiteRenderer: React.FC<LiveWebsiteRendererProps> = ({
             </div>
           </section>
 
-          {/* VALUE / CONVERSION PILLARS STRIP */}
           <section 
             className="py-8 px-4 sm:px-8 border-y"
             style={{
@@ -700,7 +669,6 @@ export const LiveWebsiteRenderer: React.FC<LiveWebsiteRendererProps> = ({
             </div>
           </section>
 
-          {/* SIGNATURE HIGHLIGHTS SECTION */}
           <section className="px-4 sm:px-8 max-w-6xl mx-auto space-y-8">
             <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
               <div>
@@ -801,7 +769,6 @@ export const LiveWebsiteRenderer: React.FC<LiveWebsiteRendererProps> = ({
             </div>
           </section>
 
-          {/* VERIFIED CUSTOMER REVIEWS */}
           <section className="px-4 sm:px-8 max-w-6xl mx-auto space-y-6">
             <div className="text-center space-y-2">
               <span className="text-[10px] font-mono uppercase tracking-widest text-[#D4A373]">
@@ -858,7 +825,6 @@ export const LiveWebsiteRenderer: React.FC<LiveWebsiteRendererProps> = ({
             </div>
           </section>
 
-          {/* CTA BAR */}
           <section className="px-4 sm:px-8 max-w-5xl mx-auto">
             <div 
               className="p-8 sm:p-12 rounded-3xl text-center space-y-4 shadow-xl"
@@ -899,9 +865,6 @@ export const LiveWebsiteRenderer: React.FC<LiveWebsiteRendererProps> = ({
         </main>
       )}
 
-      {/* ========================================================
-          PAGE 2: MENU / OFFERINGS / INVENTORY / CATALOG PAGE
-          ======================================================== */}
       {currentPage.toLowerCase() !== 'home' && 
        (currentPage.toLowerCase().includes('menu') || 
         currentPage.toLowerCase().includes('catalog') || 
@@ -924,7 +887,6 @@ export const LiveWebsiteRenderer: React.FC<LiveWebsiteRendererProps> = ({
             </p>
           </div>
 
-          {/* Category Filter Pills */}
           <div className="flex items-center justify-center gap-2 overflow-x-auto pb-2">
             {['All', 'Signatures', 'Seasonal', 'Classic', 'Private Reserve'].map((cat) => (
               <button
@@ -945,7 +907,6 @@ export const LiveWebsiteRenderer: React.FC<LiveWebsiteRendererProps> = ({
             ))}
           </div>
 
-          {/* Items Grid */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             {[
               {
@@ -1017,9 +978,6 @@ export const LiveWebsiteRenderer: React.FC<LiveWebsiteRendererProps> = ({
         </main>
       )}
 
-      {/* ========================================================
-          PAGE 3: RESERVATIONS / BOOKING / FINANCING PAGE
-          ======================================================== */}
       {currentPage.toLowerCase() !== 'home' && 
        (currentPage.toLowerCase().includes('reserv') || 
         currentPage.toLowerCase().includes('book') || 
@@ -1039,7 +997,6 @@ export const LiveWebsiteRenderer: React.FC<LiveWebsiteRendererProps> = ({
             </p>
           </div>
 
-          {/* Interactive Reservation Form Card */}
           <div className="p-6 sm:p-10 rounded-3xl bg-white border border-black/10 shadow-xl space-y-6">
             {reservationConfirmed ? (
               <div className="text-center py-8 space-y-4 animate-in zoom-in-95 duration-200">
@@ -1201,9 +1158,6 @@ export const LiveWebsiteRenderer: React.FC<LiveWebsiteRendererProps> = ({
         </main>
       )}
 
-      {/* ========================================================
-          PAGE 4: ABOUT & HERITAGE STORY
-          ======================================================== */}
       {currentPage.toLowerCase() !== 'home' && 
        (currentPage.toLowerCase().includes('about') || 
         currentPage.toLowerCase().includes('story') || 
@@ -1246,9 +1200,6 @@ export const LiveWebsiteRenderer: React.FC<LiveWebsiteRendererProps> = ({
         </main>
       )}
 
-      {/* ========================================================
-          PAGE 5: GALLERY & AMBIANCE
-          ======================================================== */}
       {currentPage.toLowerCase() !== 'home' && 
        (currentPage.toLowerCase().includes('gallery') || 
         currentPage.toLowerCase().includes('photo') || 
@@ -1294,9 +1245,6 @@ export const LiveWebsiteRenderer: React.FC<LiveWebsiteRendererProps> = ({
         </main>
       )}
 
-      {/* ========================================================
-          PAGE 6: CONTACT & LOCATION
-          ======================================================== */}
       {currentPage.toLowerCase() !== 'home' && 
        (currentPage.toLowerCase().includes('contact') || 
         currentPage.toLowerCase().includes('hours') || 
@@ -1315,7 +1263,6 @@ export const LiveWebsiteRenderer: React.FC<LiveWebsiteRendererProps> = ({
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-            {/* Contact Details Card */}
             <div className="p-8 rounded-3xl bg-white border border-black/10 shadow-lg space-y-6">
               <div className="space-y-4">
                 <div className="flex items-start gap-3">
@@ -1368,7 +1315,6 @@ export const LiveWebsiteRenderer: React.FC<LiveWebsiteRendererProps> = ({
               </div>
             </div>
 
-            {/* Interactive Send Message Form */}
             <div className="p-8 rounded-3xl bg-white border border-black/10 shadow-lg space-y-4">
               <h3 className="font-serif font-bold text-lg text-[#1C2618]">Send a Direct Message</h3>
               {contactSubmitted ? (
@@ -1437,7 +1383,6 @@ export const LiveWebsiteRenderer: React.FC<LiveWebsiteRendererProps> = ({
         </main>
       )}
 
-      {/* GLOBAL FOOTER */}
       <footer 
         className="mt-16 border-t px-6 sm:px-12 py-12 transition-colors text-xs"
         style={{
@@ -1498,7 +1443,6 @@ export const LiveWebsiteRenderer: React.FC<LiveWebsiteRendererProps> = ({
         </div>
       </footer>
 
-      {/* FLOATING WHATSAPP VIP CHAT TRIGGER */}
       <a
         href="https://wa.me/923001234567"
         target="_blank"

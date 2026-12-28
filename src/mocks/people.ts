@@ -1,6 +1,5 @@
 import type { User, FreelancerProfile, CustomerProfile } from '../types/index.ts';
 
-// Demo password for every seed account (mock auth only).
 export const DEMO_PASSWORD = 'demo123';
 
 const d = (daysAgo: number) => new Date(Date.now() - daysAgo * 86400000).toISOString();

@@ -292,7 +292,7 @@ export const NotFoundPage: React.FC = () => (
 
 export const DemoPublicPage: React.FC = () => {
   const { slug = '' } = useParams();
-  useDb(); // reactive when demo is published/unpublished
+  useDb();
   const found = demoService.getPublicBySlug(slug);
 
   if (!found) {

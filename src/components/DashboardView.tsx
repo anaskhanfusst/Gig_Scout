@@ -31,13 +31,11 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
   onNavigateTab,
   onStartRun
 }) => {
-  // Compute real metrics from businesses
   const totalTracked = businesses.length;
   const sitesLive = businesses.filter(b => b.status === 'DEPLOYED' || b.status === 'OUTREACH_SENT' || b.status === 'RESPONDED' || b.status === 'CONVERTED').length;
   const repliesWaiting = businesses.filter(b => b.status === 'RESPONDED' && b.needsAction).length;
   const customersWon = businesses.filter(b => b.status === 'CONVERTED').length;
 
-  // Pipeline stage breakdown
   const stages: { label: string; status: BusinessStatus; count: number }[] = [
     { label: 'FOUND', status: 'FOUND', count: businesses.filter(b => b.status === 'FOUND').length },
     { label: 'GATHERED', status: 'GATHERED', count: businesses.filter(b => b.status === 'GATHERED').length },
@@ -53,7 +51,6 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
 
   return (
     <div className="p-4 sm:p-8 space-y-6 sm:space-y-8 max-w-7xl mx-auto">
-      {/* Top Welcome Title */}
       <div>
         <h2 className="text-2xl font-bold text-[#F4EBD9] tracking-tight font-serif">Dashboard</h2>
         <p className="text-xs text-[#9E9084] mt-1">
@@ -61,9 +58,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
         </p>
       </div>
 
-      {/* 4 Big Metric Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        {/* Card 1: Businesses Tracked */}
         <div 
           onClick={() => onNavigateTab('pipeline')}
           className="bg-[#181512] border border-[#2B241D] rounded-xl p-5 hover:border-[#3D3328] transition-all cursor-pointer group"
@@ -78,7 +73,6 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
           <p className="text-xs text-[#C4B5A5] font-medium mt-1 uppercase tracking-wider text-[11px]">Businesses Tracked</p>
         </div>
 
-        {/* Card 2: Sites Live */}
         <div 
           onClick={() => onNavigateTab('website-studio')}
           className="bg-[#181512] border border-[#2B241D] rounded-xl p-5 hover:border-[#3D3328] transition-all cursor-pointer group"
@@ -93,7 +87,6 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
           <p className="text-xs text-[#E07A5F] font-medium mt-1 uppercase tracking-wider text-[11px]">Sites Live</p>
         </div>
 
-        {/* Card 3: Replies Waiting */}
         <div 
           onClick={() => onNavigateTab('inbox')}
           className="bg-[#181512] border border-[#2B241D] rounded-xl p-5 hover:border-[#3D3328] transition-all cursor-pointer group"
@@ -108,7 +101,6 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
           <p className="text-xs text-[#C4B5A5] font-medium mt-1 uppercase tracking-wider text-[11px]">Replies Waiting on You</p>
         </div>
 
-        {/* Card 4: Customers Won */}
         <div 
           onClick={() => onNavigateTab('clients')}
           className="bg-[#181512] border border-[#2B241D] rounded-xl p-5 hover:border-[#3D3328] transition-all cursor-pointer group"
@@ -124,7 +116,6 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
         </div>
       </div>
 
-      {/* Pipeline Right Now - Stage Bar */}
       <div className="bg-[#181512] border border-[#2B241D] rounded-xl p-6">
         <div className="flex items-center justify-between mb-4">
           <div>
@@ -140,7 +131,6 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
           </button>
         </div>
 
-        {/* Grid of stages */}
         <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-3 pt-2">
           {stages.map((st) => (
             <div 
@@ -158,7 +148,6 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
         </div>
       </div>
 
-      {/* Gemini Model Limits / Platform Usage */}
       <div className="bg-[#181512] border border-[#2B241D] rounded-xl p-6 space-y-4">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
@@ -169,7 +158,6 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          {/* 5-hour limit */}
           <div>
             <div className="flex justify-between text-xs mb-1.5">
               <span className="text-[#C4B5A5] font-medium">5-hour quota</span>
@@ -180,7 +168,6 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
             </div>
           </div>
 
-          {/* Weekly limit */}
           <div>
             <div className="flex justify-between text-xs mb-1.5">
               <span className="text-[#C4B5A5] font-medium">Weekly throughput</span>
@@ -193,7 +180,6 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
         </div>
       </div>
 
-      {/* Recent Businesses Table */}
       <div className="bg-[#181512] border border-[#2B241D] rounded-xl overflow-hidden">
         <div className="p-5 border-b border-[#26211C] flex items-center justify-between">
           <h3 className="text-sm font-semibold text-[#F4EBD9]">Recent businesses</h3>

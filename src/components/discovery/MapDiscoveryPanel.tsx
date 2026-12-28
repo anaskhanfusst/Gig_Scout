@@ -92,7 +92,6 @@ function buildCorridorPolygon(a: LatLng, b: LatLng, widthKm: number): L.LatLngEx
   const dx = (b.lng - a.lng) * kx;
   const dy = (b.lat - a.lat) * ky;
   const len = Math.hypot(dx, dy) || 1;
-  // Unit perpendicular vector in km
   const px = (-dy / len) * widthKm;
   const py = (dx / len) * widthKm;
   const dLng = px / kx;
@@ -140,7 +139,6 @@ export const MapDiscoveryPanel: React.FC<MapDiscoveryPanelProps> = ({
 
   const [activeLeadId, setActiveLeadId] = useState<string | null>(null);
 
-  // Refs to read latest state inside Leaflet click listener without re-creating map
   const modeRef = useRef(mapMode);
   modeRef.current = mapMode;
   const pointARef = useRef(pointA);
@@ -151,7 +149,6 @@ export const MapDiscoveryPanel: React.FC<MapDiscoveryPanelProps> = ({
   const activeLead = activeLeadId ? leads.find((l) => l.business.id === activeLeadId) || null : null;
   const spanKm = pointA && pointB ? Number(haversineKm(pointA, pointB).toFixed(2)) : null;
 
-  // Initialize Leaflet map once
   useEffect(() => {
     if (!mapContainerRef.current || mapRef.current) return;
 
@@ -191,7 +188,6 @@ export const MapDiscoveryPanel: React.FC<MapDiscoveryPanelProps> = ({
     };
   }, []);
 
-  // Update tile layer when dark/street theme toggles
   useEffect(() => {
     const map = mapRef.current;
     if (!map) return;
@@ -213,7 +209,6 @@ export const MapDiscoveryPanel: React.FC<MapDiscoveryPanelProps> = ({
     }).addTo(map);
   }, [tileTheme]);
 
-  // Redraw Radius Circle OR 2-Point Corridor/Box overlays
   useEffect(() => {
     const group = overlayLayerRef.current;
     if (!group) return;
@@ -275,7 +270,6 @@ export const MapDiscoveryPanel: React.FC<MapDiscoveryPanelProps> = ({
             }
           ).addTo(group);
         } else {
-          // Corridor band + centerline A -> B
           L.polygon(buildCorridorPolygon(pointA, pointB, corridorKm), {
             color: '#E07A5F',
             weight: 1.5,
@@ -299,7 +293,6 @@ export const MapDiscoveryPanel: React.FC<MapDiscoveryPanelProps> = ({
     }
   }, [mapMode, center, radiusKm, pointA, pointB, twoPointShape, corridorKm]);
 
-  // Redraw discovered business markers on map
   useEffect(() => {
     const group = businessLayerRef.current;
     if (!group) return;
@@ -328,7 +321,6 @@ export const MapDiscoveryPanel: React.FC<MapDiscoveryPanelProps> = ({
   };
 
   const handleQuickTwoPointDemo = () => {
-    // Set Point A (DHA Lahore) and Point B (Gulberg Lahore) relative to current view
     const a: LatLng = { lat: Number((center.lat - 0.018).toFixed(5)), lng: Number((center.lng + 0.014).toFixed(5)) };
     const b: LatLng = { lat: Number((center.lat + 0.022).toFixed(5)), lng: Number((center.lng - 0.016).toFixed(5)) };
     setPointA(a);
@@ -369,10 +361,8 @@ export const MapDiscoveryPanel: React.FC<MapDiscoveryPanelProps> = ({
 
   return (
     <div className="rounded-2xl bg-[#181512] border border-[#2B241D] overflow-hidden">
-      {/* Top Map Controls Bar */}
       <div className="p-4 border-b border-[#26211C] space-y-3 bg-[#15120F]">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          {/* Sub-mode Toggle: Radius vs 2-Points */}
           <div className="flex items-center gap-1.5 p-1 rounded-xl bg-[#100E0C] border border-[#2B241D]">
             <button
               type="button"
@@ -400,7 +390,6 @@ export const MapDiscoveryPanel: React.FC<MapDiscoveryPanelProps> = ({
             </button>
           </div>
 
-          {/* Right Controls: Jump Area + Category + Theme */}
           <div className="flex flex-wrap items-center gap-2">
             <div className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-[#12100E] border border-[#332A22]">
               <Navigation className="w-3.5 h-3.5 text-[#E07A5F]" />
@@ -444,7 +433,6 @@ export const MapDiscoveryPanel: React.FC<MapDiscoveryPanelProps> = ({
           </div>
         </div>
 
-        {/* Mode-specific Controls */}
         {mapMode === 'RADIUS' ? (
           <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
             <div className="flex flex-wrap items-center gap-3 flex-1 min-w-[240px]">
@@ -573,11 +561,9 @@ export const MapDiscoveryPanel: React.FC<MapDiscoveryPanelProps> = ({
         )}
       </div>
 
-      {/* Interactive Map Canvas */}
       <div className="relative h-[430px] w-full bg-[#12100E]">
         <div ref={mapContainerRef} className="h-full w-full z-0" />
 
-        {/* Floating Live Instruction Pill */}
         <div className="absolute top-3 left-14 z-[400] max-w-[calc(100%-5rem)] pointer-events-none">
           <div className="inline-flex flex-wrap items-center gap-2 px-3 py-1.5 rounded-xl bg-[#14110E]/90 backdrop-blur-md border border-[#332A22] text-[11px] text-[#E5D7C3] shadow-lg">
             {mapMode === 'RADIUS' ? (
@@ -608,7 +594,6 @@ export const MapDiscoveryPanel: React.FC<MapDiscoveryPanelProps> = ({
           </div>
         </div>
 
-        {/* Selected Business Pin Inspector Card */}
         {activeLead && (
           <div className="absolute bottom-3 left-3 right-3 sm:left-auto sm:right-3 sm:w-80 z-[400] rounded-xl bg-[#181512]/95 backdrop-blur-md border border-[#E07A5F]/50 p-3.5 shadow-2xl space-y-2.5">
             <div className="flex items-start justify-between gap-2">
@@ -680,7 +665,6 @@ export const MapDiscoveryPanel: React.FC<MapDiscoveryPanelProps> = ({
         )}
       </div>
 
-      {/* Bottom Legend Bar */}
       <div className="px-4 py-2.5 border-t border-[#26211C] bg-[#14110E] flex flex-wrap items-center justify-between gap-3 text-[11px] text-[#8C7F73]">
         <div className="flex flex-wrap items-center gap-4">
           <span className="inline-flex items-center gap-1.5">

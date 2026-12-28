@@ -72,7 +72,6 @@ export const Sidebar: React.FC<SidebarProps> = ({
   const sidebarContent = (
     <div className="flex flex-col justify-between h-full bg-[#14110E] select-none">
       <div>
-        {/* Brand Header */}
         <div className="p-6 flex items-center justify-between">
           <div className="flex items-center gap-3">
             <BrandLogoBadge size="lg" />
@@ -95,7 +94,6 @@ export const Sidebar: React.FC<SidebarProps> = ({
           )}
         </div>
 
-        {/* Navigation list */}
         <nav className="px-3 space-y-1">
           {navItems.map((item) => {
             const Icon = item.icon;
@@ -125,7 +123,6 @@ export const Sidebar: React.FC<SidebarProps> = ({
         </nav>
       </div>
 
-      {/* Bottom Autonomy / Engine Status Card */}
       <div className="p-4 m-3 rounded-xl bg-[#1A1612] border border-[#2B241D]">
         <div className="flex items-center justify-between text-xs mb-2">
           <div className="flex items-center gap-1.5 text-[#D4A373]">
@@ -150,12 +147,10 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
   return (
     <>
-      {/* Desktop Persistent Sidebar */}
       <aside className="hidden lg:flex w-64 shrink-0 border-r border-[#26211C] flex-col h-screen sticky top-0 select-none z-20">
         {sidebarContent}
       </aside>
 
-      {/* Mobile Off-Canvas Drawer with Backdrop */}
       {isMobileOpen && (
         <div className="fixed inset-0 z-50 lg:hidden flex">
           <div 
